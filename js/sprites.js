@@ -1,0 +1,255 @@
+// 대를 잇는 검: 도트 그림. 모두 코드로 직접 그린다(그림 파일 없음).
+(function () {
+  const OUT = '#15121d';
+  const LOOKS = {
+    hero:  { name: '연서진', robe: '#3f72b8', robe2: '#2b4f86', belt: '#e9dba6', hair: '#20242e', style: 'topknot', weapon: 'sword' },
+    haram: { name: '연하람', robe: '#3d8f6a', robe2: '#2a664b', belt: '#e9dba6', hair: '#2b1d1a', style: 'pony', weapon: 'sword' },
+    soyul: { name: '연소율', robe: '#e0a03a', robe2: '#a86f22', belt: '#7a3b2a', hair: '#3a2416', style: 'buns', weapon: 'sword' },
+    seok:  { name: '문석', robe: '#8d8f9c', robe2: '#626472', belt: '#b33a3a', hair: '#1d1d24', style: 'band', band: '#b33a3a', weapon: 'sword' },
+    gu:    { name: '구 노인', robe: '#8a6a45', robe2: '#5f4830', belt: '#3a2a1c', hair: '#e6e6ea', style: 'topknot', beard: true, weapon: 'staff', skin: '#e2b48c' },
+    mae:   { name: '매향', robe: '#9a5fb0', robe2: '#6b3f7e', belt: '#f0d27a', hair: '#1f1a2a', style: 'long', weapon: 'none' },
+    // 2장
+    maeOld:   { name: '매향', robe: '#9a5fb0', robe2: '#6b3f7e', belt: '#f0d27a', hair: '#dcdce4', style: 'long', weapon: 'none', ally: true },
+    jangchil: { name: '장칠', robe: '#7b5a3a', robe2: '#553c26', belt: '#e9dba6', hair: '#2a1c14', style: 'bald', weapon: 'none', skin: '#d9a57c', ally: true },
+    jangsun:  { name: '장순', robe: '#a0703a', robe2: '#6f4c26', belt: '#e9dba6', hair: '#2a1c14', style: 'buns', weapon: 'none', skin: '#d9a57c', ally: true },
+    seorang:  { name: '서랑', robe: '#3a3a4c', robe2: '#262634', belt: '#8a8fa8', hair: '#c8c8d4', style: 'pony', weapon: 'sword', fur: '#8a8fa8', ally: true },
+    eunseol:  { name: '은설', robe: '#e6ecf2', robe2: '#b4c0cc', belt: '#5fa86e', hair: '#1f1a2a', style: 'long', weapon: 'none', ally: true },
+    dohyeon:  { name: '강도현', robe: '#b0563f', robe2: '#7d3a2a', belt: '#2a2018', hair: '#20242e', style: 'band', band: '#e9dba6', weapon: 'none', ally: true },
+    iseo:     { name: '한이서', robe: '#5b8fb0', robe2: '#3d6480', belt: '#f3efe2', hair: '#20242e', style: 'topknot', weapon: 'none', ally: true },
+    cheolu:   { name: '모철우', robe: '#5a5a62', robe2: '#3c3c44', belt: '#c98a3a', hair: '#2a1c14', style: 'bald', weapon: 'none', skin: '#d9a57c', beard: true, ally: true },
+    patrol:   { name: '순찰조', robe: '#dfe6f2', robe2: '#aab6cc', belt: '#3f72b8', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    lancer:   { name: '창수', robe: '#dfe6f2', robe2: '#aab6cc', belt: '#3f72b8', hair: '#15151c', style: 'band', band: '#3f72b8', weapon: 'spear', angry: true },
+    hunter:   { name: '사냥꾼', robe: '#6a5a4a', robe2: '#4a3e32', belt: '#b33a3a', hair: '#2a1c14', style: 'hat', weapon: 'saber', beard: true, angry: true },
+    monk:     { name: '무각', robe: '#c98a3a', robe2: '#94622a', belt: '#5a3e24', hair: '#15151c', style: 'bald', weapon: 'club', skin: '#d9a57c', angry: true },
+    yeomun:   { name: '여문', robe: '#dfe6f2', robe2: '#aab6cc', belt: '#e2b84a', hair: '#15151c', style: 'topknot', weapon: 'saber', beard: true, angry: true },
+    seolyeon: { name: '설연', robe: '#f3f6fb', robe2: '#c2cee0', belt: '#3f72b8', hair: '#1f1a2a', style: 'long', weapon: 'sword', fur: '#ffffff' },
+    swordsman:{ name: '정예 검수', robe: '#c2cee0', robe2: '#8e9cb6', belt: '#2b4f86', hair: '#15151c', style: 'pony', weapon: 'sword', angry: true },
+    sisters:  { name: '쌍검 자매', robe: '#e8c2d0', robe2: '#b88e9e', belt: '#2b4f86', hair: '#1f1a2a', style: 'buns', weapon: 'saber', angry: true },
+    guard:    { name: '철갑 위사', robe: '#6a7280', robe2: '#474e5a', belt: '#1c1c22', hair: '#15151c', style: 'bald', weapon: 'club', fur: '#aab6cc', skin: '#c99874', angry: true },
+    dart:     { name: '홍', robe: '#7a3a4a', robe2: '#552632', belt: '#1c1c22', hair: '#15151c', style: 'hat', weapon: 'saber', angry: true },
+    danmok:   { name: '단목', robe: '#2b4f86', robe2: '#1d365c', belt: '#e2b84a', hair: '#1a1a20', style: 'topknot', weapon: 'spear', beard: true, fur: '#dfe6f2', angry: true },
+    baek:     { name: '백무극', robe: '#f3f6fb', robe2: '#c2cee0', belt: '#e2b84a', hair: '#f0f0f6', style: 'topknot', weapon: 'saber', beard: true, fur: '#e2b84a', skin: '#e2c2a4', angry: true },
+    jumo:  { name: '주모', robe: '#b0563f', robe2: '#7d3a2a', belt: '#e9dba6', hair: '#2a1c14', style: 'buns', weapon: 'none' },
+    yeom:  { name: '염호', robe: '#4a6a72', robe2: '#324a50', belt: '#c9a45c', hair: '#1d1d24', style: 'hat', weapon: 'sword' },
+    bandit:{ name: '장삼', robe: '#7b5a3a', robe2: '#553c26', belt: '#2a2018', hair: '#2a1c14', style: 'bald', beard: true, weapon: 'club', fur: '#a58a66', skin: '#d9a57c', angry: true },
+    doyun: { name: '도윤', robe: '#2c2c3a', robe2: '#1d1d28', belt: '#8a8fa8', hair: '#15151c', style: 'pony', weapon: 'sword', fur: '#8a8fa8' },
+    doyunOld: { name: '도윤', robe: '#2c2c3a', robe2: '#1d1d28', belt: '#8a8fa8', hair: '#15151c', style: 'hat', weapon: 'sword' },
+    dojin: { name: '도진', robe: '#33222a', robe2: '#22161c', belt: '#c23b3b', hair: '#15151c', style: 'band', band: '#c23b3b', weapon: 'saber', fur: '#8a8fa8', angry: true },
+    chaser:{ name: '추격대', robe: '#2c2c3a', robe2: '#1d1d28', belt: '#8a8fa8', hair: '#15151c', style: 'hat', weapon: 'spear', angry: true },
+    hobeop:{ name: '철담', robe: '#5b6270', robe2: '#3c424d', belt: '#1c1c22', hair: '#15151c', style: 'bald', weapon: 'club', fur: '#8a8fa8', skin: '#c99874', angry: true, beard: true },
+    gwak:  { name: '곽창', robe: '#8a2f35', robe2: '#5c1e24', belt: '#1c1c22', hair: '#1a1a20', style: 'topknot', beard: true, weapon: 'saber', fur: '#6f7388', angry: true },
+    heukrang: { name: '흑랑', robe: '#1e1e28', robe2: '#12121a', belt: '#b33a3a', hair: '#dcdce4', style: 'long', weapon: 'saber', fur: '#e8e8f0', angry: true, skin: '#d8b89c' },
+  };
+
+  function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+  function outline(cv) {
+    const g = cv.getContext('2d'), w = cv.width, h = cv.height;
+    const d = g.getImageData(0, 0, w, h), a = d.data, add = [];
+    const op = (x, y) => x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!op(x, y) && (op(x - 1, y) || op(x + 1, y) || op(x, y - 1) || op(x, y + 1))) add.push(x, y);
+    }
+    g.fillStyle = OUT;
+    for (let i = 0; i < add.length; i += 2) g.fillRect(add[i], add[i + 1], 1, 1);
+  }
+
+  // 48×48, 오른쪽을 보는 무사. 발바닥은 y=46.
+  function drawFighter(key) {
+    const L = LOOKS[key] || LOOKS.hero;
+    const cv = mk(48, 48), g = cv.getContext('2d');
+    const p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
+    const skin = L.skin || '#f1c9a2', skin2 = '#c98f6a';
+
+    // 다리와 신
+    p(L.robe2, 17, 36, 4, 8); p(L.robe2, 23, 36, 4, 8);
+    p('#1b1820', 16, 44, 6, 2); p('#1b1820', 22, 44, 6, 2);
+    // 뒤쪽 팔
+    p(L.robe2, 12, 21, 4, 8); p(skin2, 12, 29, 3, 2);
+    // 몸통(도포)
+    for (let y = 20; y <= 38; y++) {
+      const k = (y > 27 ? 1 : 0) + (y > 33 ? 1 : 0);
+      p(L.robe, 15 - k, y, 12 + k * 2, 1);
+      p(L.robe2, 15 - k, y, 3, 1);
+    }
+    p('#f3efe2', 20, 20, 1, 1); p('#f3efe2', 21, 21, 1, 2); p('#f3efe2', 22, 20, 1, 1);
+    p(L.belt, 14, 28, 14, 2); p(L.belt, 19, 30, 2, 4);
+    // 털 망토(흑랑문)
+    if (L.fur) {
+      p(L.fur, 13, 19, 16, 3);
+      for (let x = 13; x < 29; x += 2) p(L.fur, x, 22, 1, 1);
+      p('#ffffff55', 14, 19, 14, 1);
+    }
+    // 머리
+    p(skin, 17, 10, 8, 9); p(skin2, 17, 18, 8, 1); p(skin2, 17, 10, 1, 9);
+    p('#15121d', 21, 14, 1, 2); p('#15121d', 24, 14, 1, 2);
+    if (L.angry) { p('#15121d', 20, 12, 2, 1); p('#15121d', 23, 13, 2, 1); }
+    // 머리카락
+    const H = L.hair;
+    if (L.style !== 'bald') { p(H, 16, 8, 10, 3); p(H, 16, 10, 2, 6); p(H, 17, 7, 8, 1); }
+    if (L.style === 'topknot') { p(H, 19, 4, 4, 3); p('#b33a3a', 19, 7, 4, 1); }
+    if (L.style === 'pony') { p(H, 13, 9, 3, 3); p(H, 12, 11, 3, 9); p(H, 11, 18, 2, 4); p('#e9dba6', 15, 9, 1, 2); }
+    if (L.style === 'long') { p(H, 14, 9, 3, 15); p(H, 13, 14, 2, 12); p(H, 25, 10, 1, 4); }
+    if (L.style === 'buns') { p(H, 15, 5, 4, 4); p(H, 23, 5, 4, 4); p('#b33a3a', 16, 8, 2, 1); p('#b33a3a', 24, 8, 2, 1); }
+    if (L.style === 'band') { p(L.band, 16, 11, 10, 1); p(L.band, 12, 11, 4, 1); p(L.band, 11, 12, 2, 3); }
+    if (L.style === 'bald') { p(skin, 18, 9, 6, 1); p('#ffffff66', 20, 10, 2, 1); }
+    if (L.style === 'hat') {
+      for (let r = 0; r < 6; r++) p(r % 2 ? '#c9a45c' : '#dcb970', 20 - r * 2 - 1, 4 + r, 4 + r * 4, 1);
+      p('#8a6a35', 10, 10, 22, 1);
+    }
+    if (L.beard) { p(H, 19, 17, 6, 2); p(H, 20, 19, 4, 2); p(H, 21, 21, 2, 1); }
+
+    // 앞쪽 팔과 무기
+    if (L.weapon !== 'none') {
+      p(L.robe, 24, 21, 6, 4); p(L.robe2, 24, 24, 6, 1); p(skin, 30, 22, 2, 2);
+    } else {
+      p(L.robe, 24, 21, 4, 8); p(skin, 25, 29, 3, 2); p('#f0d27a', 24, 31, 5, 4); p('#b89a4a', 24, 31, 5, 1);
+    }
+    if (L.weapon === 'sword') {
+      p('#3a2a1c', 31, 21, 2, 5); p('#e2b84a', 29, 20, 6, 1);
+      for (let i = 0; i < 16; i++) { const x = 31 + Math.floor(i / 3); p('#dfe6f2', x, 19 - i, 2, 1); p('#ffffff', x, 19 - i, 1, 1); }
+    }
+    if (L.weapon === 'saber') {
+      p('#3a2a1c', 31, 21, 2, 5); p('#e2b84a', 29, 20, 6, 1);
+      for (let i = 0; i < 17; i++) { const x = 30 + Math.floor(i / 2.4), w = i > 13 ? 2 : 4; p('#c9d0de', x, 19 - i, w, 1); p('#ffffff', x, 19 - i, 1, 1); }
+    }
+    if (L.weapon === 'spear') {
+      for (let i = 0; i < 40; i++) p('#7a5a36', 30 + Math.floor(i / 8), 43 - i, 1, 1);
+      p('#dfe6f2', 34, 0, 2, 4); p('#ffffff', 35, 0, 1, 2); p('#b33a3a', 33, 4, 4, 2);
+    }
+    if (L.weapon === 'club') {
+      for (let i = 0; i < 9; i++) p('#6a4a2c', 31 + Math.floor(i / 4), 25 - i, 2, 1);
+      p('#7d5a38', 31, 5, 6, 12); p('#5a3e24', 31, 5, 2, 12);
+      p('#c9d0de', 33, 7, 1, 1); p('#c9d0de', 35, 10, 1, 1); p('#c9d0de', 33, 13, 1, 1); p('#c9d0de', 36, 15, 1, 1);
+    }
+    if (L.weapon === 'staff') {
+      p('#7a5a36', 31, 8, 2, 38); p('#5a3e24', 31, 8, 1, 38);
+      p('#c98a3a', 33, 12, 4, 5); p('#a86f22', 34, 10, 2, 2); // 호리병
+    }
+    outline(cv);
+    return cv;
+  }
+
+  // ---------- 배경 (320×180) ----------
+  const BG = {
+    home:  { sky: ['#f6c98e', '#f3dba8', '#e8e6c4', '#cfe3d0'], orb: [250, 40, 14, '#fff3d0'], far: '#9db8b0', mid: '#6f9a82', gr: '#8a7a5a', gr2: '#7a6b4e', extra: 'dojo' },
+    road:  { sky: ['#8fc4e8', '#a9d4ee', '#c6e3f0', '#e4f1ee'], orb: [60, 34, 12, '#fffbe0'], far: '#8fb0c8', mid: '#5d9070', gr: '#9a8a62', gr2: '#857650', extra: 'bamboo' },
+    gate:  { sky: ['#7a3a52', '#b8524e', '#e0803f', '#f2b45a'], orb: [240, 78, 16, '#ffe9a8'], far: '#6a3d55', mid: '#4a2e45', gr: '#5a4350', gr2: '#4a3642', extra: 'gate' },
+    field: { sky: ['#5a4a7a', '#a8648a', '#e89a6a', '#f6d08a'], orb: [200, 84, 15, '#fff0c0'], far: '#6a5a8a', mid: '#58705a', gr: '#7a8a52', gr2: '#66764a', extra: 'reeds' },
+    peak:  { sky: ['#6a8ab8', '#8aa8cc', '#b4c8de', '#dfe8f2'], orb: [70, 36, 11, '#ffffff'], far: '#e8eef6', mid: '#aabbd0', gr: '#cfd8e4', gr2: '#b4c0d0', extra: 'peak' },
+    hall:  { sky: ['#12121f', '#1a1a2e', '#22223a', '#2c2c48'], orb: [70, 30, 13, '#e8e8f4'], far: '#1e1e33', mid: '#18182a', gr: '#3a3440', gr2: '#2e2a35', extra: 'hall' },
+  };
+  function rnd(i) { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); }
+
+  function drawBg(kind) {
+    const P = BG[kind] || BG.road, cv = mk(320, 180), g = cv.getContext('2d');
+    const p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
+    const HZ = 104; // 지평선
+    for (let i = 0; i < 4; i++) {
+      p(P.sky[i], 0, i * 26, 320, 26);
+      if (i < 3) for (let x = (i % 2); x < 320; x += 2) p(P.sky[i + 1], x, i * 26 + 24, 1, 1), p(P.sky[i], x + 1, i * 26 + 27, 1, 1);
+    }
+    const [ox, oy, or, oc] = P.orb;
+    g.fillStyle = oc; for (let y = -or; y <= or; y++) { const w = Math.round(Math.sqrt(or * or - y * y)); g.fillRect(ox - w, oy + y, w * 2, 1); }
+    if (kind === 'hall') for (let i = 0; i < 40; i++) p('#ffffff', Math.floor(rnd(i) * 320), Math.floor(rnd(i + 99) * 70), 1, 1);
+    for (let x = 0; x < 320; x++) {
+      const h1 = 34 + 16 * Math.sin(x * 0.021 + 1) + 9 * Math.sin(x * 0.057);
+      p(P.far, x, Math.round(HZ - h1), 1, 60);
+    }
+    for (let x = 0; x < 320; x++) {
+      const h2 = 14 + 8 * Math.sin(x * 0.034 + 4) + 4 * Math.sin(x * 0.09 + 2);
+      p(P.mid, x, Math.round(HZ - h2), 1, 40);
+    }
+    // 땅
+    p(P.gr, 0, HZ, 320, 76); p(P.gr2, 0, HZ, 320, 2);
+    for (let i = 0; i < 160; i++) p(P.gr2, Math.floor(rnd(i + 7) * 320), HZ + 4 + Math.floor(rnd(i + 31) * 70), 2 + Math.floor(rnd(i) * 3), 1);
+
+    if (P.extra === 'bamboo') {
+      for (let i = 0; i < 9; i++) {
+        const x = 8 + Math.floor(rnd(i + 3) * 300), top = 18 + Math.floor(rnd(i + 5) * 40), c = i % 2 ? '#3f7a4c' : '#4f9460';
+        p(c, x, top, 3, HZ + 6 - top); p('#2e5a38', x, top, 1, HZ + 6 - top);
+        for (let y = top + 8; y < HZ; y += 11) p('#2e5a38', x, y, 3, 1);
+        for (let k = 0; k < 4; k++) p('#5fa86e', x - 6 + k * 4, top + k * 3 - 2, 6, 2);
+      }
+    }
+    if (P.extra === 'reeds') {
+      for (let i = 0; i < 46; i++) {
+        const x = Math.floor(rnd(i + 11) * 320), hgt = 8 + Math.floor(rnd(i + 21) * 12);
+        p('#8a9a5a', x, HZ - hgt + 4, 1, hgt); p('#e9dba6', x - 1, HZ - hgt + 2, 3, 3);
+      }
+      p('#8ab0c8', 0, HZ + 30, 320, 10); for (let x = 0; x < 320; x += 9) p('#c8e0ee', x + (x % 2), HZ + 33, 5, 1);
+    }
+    if (P.extra === 'peak') {
+      for (let x = 0; x < 320; x++) { const h1 = 34 + 16 * Math.sin(x * 0.021 + 1) + 9 * Math.sin(x * 0.057); p('#ffffff', x, Math.round(HZ - h1), 1, 5); }
+      p('#8e9cb6', 84, 28, 152, 6); p('#c2cee0', 76, 22, 168, 6); p('#f3f6fb', 76, 20, 168, 2);
+      for (const x of [96, 150, 164, 218]) { p('#c2cee0', x, 34, 8, 72); p('#f3f6fb', x + 2, 34, 3, 72); }
+      for (const x of [40, 272]) { p('#5a3e24', x, 40, 2, 66); p('#f3f6fb', x + 2, 42, 14, 24); p('#3f72b8', x + 6, 48, 6, 2); p('#3f72b8', x + 8, 46, 2, 12); }
+      for (let i = 0; i < 30; i++) p('#ffffff', Math.floor(rnd(i + 3) * 320), Math.floor(rnd(i + 17) * 100), 1, 1);
+    }
+    if (P.extra === 'dojo') {
+      p('#5a3a2a', 30, 64, 120, 42); p('#e9dcc0', 36, 72, 108, 34); p('#5a3a2a', 60, 72, 2, 34); p('#5a3a2a', 116, 72, 2, 34); p('#3a2a22', 80, 82, 20, 24);
+      for (let r = 0; r < 10; r++) p(r % 2 ? '#3d4654' : '#4a5566', 20 + r * 2 - (r > 7 ? 6 : 0), 62 - r * 1.6, 140 - r * 4 + (r > 7 ? 12 : 0), 2);
+      for (let x = 170; x < 320; x += 12) { p('#7a5a36', x, 92, 2, 16); } p('#7a5a36', 170, 96, 150, 2);
+      p('#5a3e24', 268, 60, 4, 46); g.fillStyle = '#d98a8a'; for (let i = 0; i < 26; i++) g.fillRect(250 + Math.floor(rnd(i) * 40), 44 + Math.floor(rnd(i + 9) * 24), 4, 3);
+    }
+    if (P.extra === 'gate') {
+      p('#3a1e22', 96, 30, 8, 78); p('#3a1e22', 216, 30, 8, 78); p('#8a2f35', 98, 30, 4, 78); p('#8a2f35', 218, 30, 4, 78);
+      p('#22161c', 84, 24, 152, 8); p('#3a1e22', 76, 18, 168, 6); p('#22161c', 100, 40, 120, 4);
+      p('#15121d', 138, 44, 44, 16); p('#e8e8f0', 150, 48, 20, 2); p('#e8e8f0', 154, 52, 12, 2); p('#e8e8f0', 158, 56, 4, 2);
+      p('#f2b45a', 88, 50, 6, 8); p('#f2b45a', 226, 50, 6, 8); p('#b33a3a', 88, 49, 6, 1); p('#b33a3a', 226, 49, 6, 1);
+    }
+    if (P.extra === 'hall') {
+      p('#101018', 0, 40, 320, 66);
+      for (let x = 20; x < 320; x += 70) { p('#3a1e22', x, 34, 10, 74); p('#5c1e24', x + 2, 34, 4, 74); }
+      p('#1e1e28', 130, 44, 60, 50); p('#e8e8f0', 146, 54, 28, 3); p('#e8e8f0', 152, 60, 16, 3); p('#e8e8f0', 157, 66, 6, 3); p('#b33a3a', 150, 76, 20, 2);
+      for (const x of [56, 264]) { p('#5a3e24', x, 70, 2, 36); p('#f2b45a', x - 2, 62, 6, 8); p('#ffe9a8', x - 1, 58, 4, 5); p('#fff', x, 60, 2, 2); }
+      p('#2a2630', 0, HZ, 320, 3);
+    }
+    return cv;
+  }
+
+  // ---------- 작은 아이콘 (9×9) ----------
+  const ICON = {
+    atk:  ['......##.', '.....###.', '....###..', '...###...', '#.###....', '.###.....', '.##......', '#..#.....', '.........'],
+    def:  ['.#######.', '.#######.', '.#######.', '.#######.', '.#######.', '..#####..', '..#####..', '...###...', '....#....'],
+    skill:['....#....', '....#....', '..#.#.#..', '...###...', '#######..', '...###...', '..#.#.#..', '....#....', '....#....'],
+    bond: ['.........', '.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'],
+    buff: ['....#....', '...###...', '..#####..', '.#######.', '...###...', '...###...', '...###...', '...###...', '.........'],
+    debuff: ['...###...', '...###...', '...###...', '...###...', '.#######.', '..#####..', '...###...', '....#....', '.........'],
+    curse: ['..#####..', '.#######.', '.#.###.#.', '.#.###.#.', '.#######.', '..##.##..', '..#####..', '..#.#.#..', '.........'],
+    drop: ['....#....', '....#....', '...###...', '...###...', '..#####..', '.#######.', '.#######.', '..#####..', '...###...'],
+  };
+  const iconCache = {};
+  function icon(name, color) {
+    const k = name + color; if (iconCache[k]) return iconCache[k];
+    const cv = mk(9, 9), g = cv.getContext('2d'); g.fillStyle = color;
+    (ICON[name] || ICON.skill).forEach((row, y) => { for (let x = 0; x < 9; x++) if (row[x] === '#') g.fillRect(x, y, 1, 1); });
+    return (iconCache[k] = cv.toDataURL());
+  }
+
+  // 인물 그림: img/chars/ (PixelLab). 그림이 없는 인물만 코드로 그린다.
+  const ART = ('hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu jumo yeom bandit doyun doyunOld dojin chaser ' +
+    'hobeop gwak heukrang patrol lancer hunter monk yeomun seolyeon swordsman sisters guard dart danmok baek').split(' ');
+  const POOL = { m: [0, 1, 2, 3, 4, 5].map((i) => 'heir_m' + i), f: [0, 1, 2, 3, 4, 5].map((i) => 'heir_f' + i) };
+  const url = (n) => 'img/chars/' + n + '.webp';
+  ART.concat(POOL.m, POOL.f).forEach((n) => { const i = new Image(); i.src = url(n); });
+  function artFor(key) {
+    const L = LOOKS[key];
+    if (L && L.img) return url(L.img);
+    if (ART.indexOf(key) >= 0) return url(key);
+    if (!L) return null;
+    // 예전 저장에서 만들어진 후계자: 머리 모양에 맞춰 늘 같은 그림을 고른다
+    const set = POOL[['pony', 'buns', 'long'].indexOf(L.style) >= 0 ? 'f' : 'm'];
+    let n = 0; for (let i = 0; i < key.length; i++) n = (n * 31 + key.charCodeAt(i)) % 997;
+    return url(set[n % set.length]);
+  }
+
+  const fCache = {}, bCache = {};
+  window.Sprites = {
+    LOOKS,
+    fighter(key) { return artFor(key) || fCache[key] || (fCache[key] = drawFighter(key).toDataURL()); },
+    POOL,
+    bg(kind) { return bCache[kind] || (bCache[kind] = drawBg(kind).toDataURL()); },
+    icon,
+  };
+})();

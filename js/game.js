@@ -1,0 +1,898 @@
+// 대를 잇는 검: 화면 흐름 (제목 → 수련 → 원정 → 갈림길 → 계승 → 2대 → 결말 → 족보)
+(function () {
+  const D = window.DATA, E = window.Engine, SP = window.Sprites, ST = window.STORY, SFX = window.SFX;
+  const $ = (s) => document.querySelector(s);
+  const stage = $('#stage'), scene = $('#scene'), topbar = $('#topbar'), modal = $('#modal');
+
+  function h(tag, cls, html) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  let lowFx = store('dik_lowfx') === '1';
+  const sleep = (ms) => new Promise((r) => setTimeout(r, lowFx ? ms * 0.6 : ms));
+  const pickN = (arr, n) => E.shuffle(arr.slice(), Math.random).slice(0, n);
+
+  // ---------- 화면 맞춤 ----------
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit); window.addEventListener('orientationchange', fit); fit();
+  document.addEventListener('pointerdown', () => { SFX.init(); BGM.init(); }, { passive: true });
+  document.addEventListener('click', () => BGM.init(), true); // 사파리는 click에서 소리가 켜지는 일이 있다
+  document.addEventListener('click', (ev) => { if (ev.target.closest('button,.card,.opt,a')) SFX.play('click'); }, true);
+
+  // ---------- 상태와 저장 ----------
+  let S = null;
+  function mkHero(look, name, trait) {
+    return { look, name, trait, hp: D.HERO_HP, maxHp: D.HERO_HP, deck: D.STARTER.slice(), deeds: [] };
+  }
+  function newGame() {
+    S = { log: [], gen: 1, at: 'intro', hero: mkHero('hero', '연서진', null), bondGu: 0, mae: false, killed: null, bossWin: false, lineage: [], ending: null };
+  }
+  function save() { store('dik_save', JSON.stringify(S)); }
+
+  // ---------- 대화 기록 ----------
+  const LOG_MAX = 500;
+  // 보여 줄 때의 이름과 글을 그대로 남긴다(대가 바뀌어도 1대의 말이 그대로 남게).
+  function logAdd(name, text, kind) {
+    if (!S) return;
+    S.log = S.log || [];
+    S.log.push({ n: name, t: text, k: kind || '' });
+    if (S.log.length > LOG_MAX) S.log.splice(0, S.log.length - LOG_MAX);
+  }
+  function speaker(who) {
+    if (who === 'n') return '';
+    return who === 'h' ? S.hero.name : SP.LOOKS[who].name;
+  }
+  function logModal() {
+    const w = h('div', 'loglist');
+    const log = (S && S.log) || [];
+    if (!log.length) w.appendChild(h('div', 'lg narr', '아직 남은 대화가 없다.'));
+    log.forEach((e) => {
+      const row = h('div', 'lg ' + (e.k || (e.n ? '' : 'narr')));
+      if (e.n) row.appendChild(h('span', 'lgname', e.n));
+      row.appendChild(h('span', 'lgtext', e.t));
+      w.appendChild(row);
+    });
+    openModal('대화 기록', w);
+    w.scrollTop = w.scrollHeight;
+  }
+  function load() { try { const s = JSON.parse(store('dik_save')); return s && s.hero && s.at ? s : null; } catch (e) { return null; } }
+
+  function josa(w, pair) {
+    const c = w.charCodeAt(w.length - 1);
+    const has = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
+    const m = { '은는': ['은', '는'], '이가': ['이', '가'], '을를': ['을', '를'], '과와': ['과', '와'] }[pair];
+    return w + (has ? m[0] : m[1]);
+  }
+  function fmt(t) {
+    const P = S.hero.pcall || (S.hero.look === 'seok' ? '스승님' : '아버지');
+    const PN = S.lineage.length ? S.lineage[S.lineage.length - 1].name : '';
+    return t.replace(/\{(H|PN|P)(?::([^}]+))?\}/g, (m, k, j) => { const w = k === 'H' ? S.hero.name : k === 'PN' ? PN : P; return j ? josa(w, j) : w; });
+  }
+
+  // ---------- 공통 부품 ----------
+  const TYPE_ICON = { atk: ['atk', '#ffd9c2'], def: ['def', '#cfe6ff'], skill: ['skill', '#e9dba6'], curse: ['curse', '#d9c2ff'] };
+  function cardEl(id, b) {
+    const c = D.CARDS[id];
+    const el = h('div', 'card t-' + c.type + (c.kind ? ' special' : ''));
+    const ic = c.kind === '인연' ? ['bond', '#ffc2d4'] : TYPE_ICON[c.type];
+    el.innerHTML =
+      '<div class="cost">' + (c.unplayable ? '✕' : c.cost) + '</div>' +
+      '<div class="cname">' + c.name + '</div>' +
+      '<img class="cicon" alt="" src="' + SP.icon(ic[0], ic[1]) + '">' +
+      '<div class="cdesc">' + E.describe(id, b) + '</div>' +
+      (c.kind ? '<div class="ckind">' + c.kind + '</div>' : '');
+    return el;
+  }
+  function setScene(cls, bg) {
+    scene.className = cls || '';
+    scene.innerHTML = '';
+    // 장면에 맞는 곡. 싸움 곡은 battle()에서 상대에 따라 고른다.
+    if (cls !== 'battle') BGM.play(cls === 'title' || cls === 'lineage' ? 'title' : 'road');
+    if (bg) { const b = h('div', 'bg'); b.style.backgroundImage = 'url(' + SP.bg(bg) + ')'; scene.appendChild(b); }
+  }
+  function refreshTop() {
+    if (!S || scene.classList.contains('title')) { topbar.hidden = true; return; }
+    topbar.hidden = false;
+    $('#topInfo').textContent = S.gen + '대 · ' + S.hero.name + ' · 체력 ' + S.hero.hp + '/' + S.hero.maxHp;
+  }
+
+  function openModal(title, body, buttons) {
+    modal.innerHTML = '';
+    const box = h('div', 'mbox');
+    box.appendChild(h('h2', '', title));
+    if (typeof body === 'string') box.appendChild(h('div', 'mbody', body)); else { body.classList.add('mbody'); box.appendChild(body); }
+    const row = h('div', 'mrow');
+    (buttons || [{ label: '닫기' }]).forEach((bt) => {
+      const b = h('button', 'btn' + (bt.sub ? ' sub' : ''), bt.label);
+      b.onclick = () => { if (!bt.keep) closeModal(); if (bt.fn) bt.fn(); };
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    modal.appendChild(box); modal.hidden = false;
+  }
+  function closeModal() { modal.hidden = true; modal.innerHTML = ''; }
+  modal.addEventListener('click', (ev) => { if (ev.target === modal) closeModal(); });
+
+  function deckModal() {
+    const wrap = h('div');
+    const sect = (title, ids) => {
+      wrap.appendChild(h('div', 'dsect', title + ' (' + ids.length + '장)'));
+      const g = h('div', 'dgrid');
+      ids.slice().sort((a, b) => Object.keys(D.CARDS).indexOf(a) - Object.keys(D.CARDS).indexOf(b)).forEach((id) => g.appendChild(cardEl(id)));
+      wrap.appendChild(g);
+    };
+    if (B) { sect('뽑을 더미', B.b.draw); sect('버린 더미', B.b.discard); if (B.b.exhaust.length) sect('소멸', B.b.exhaust); }
+    else sect('덱', S.hero.deck);
+    openModal(S.hero.name + '의 덱', wrap);
+  }
+  function settingsModal() {
+    const w = h('div', 'setlist');
+    const tog = (label, get, set) => {
+      const b = h('button', 'btn sub wide');
+      const paint = () => { b.textContent = label + ': ' + (get() ? '켜짐' : '꺼짐'); };
+      b.onclick = () => { set(!get()); paint(); }; paint(); w.appendChild(b);
+    };
+    tog('효과음', () => SFX.isOn(), (v) => SFX.setOn(v));
+    tog('배경음악', () => BGM.isOn(), (v) => BGM.setOn(v));
+    tog('효과 줄이기', () => lowFx, (v) => { lowFx = v; store('dik_lowfx', v ? '1' : '0'); document.body.classList.toggle('lowfx', v); });
+    const t = h('button', 'btn sub wide', '처음 화면으로 (저장은 남음)');
+    t.onclick = () => location.reload();
+    w.appendChild(t);
+    w.appendChild(h('div', 'credit', '<a href="credits.html" target="_blank" rel="noopener">출처와 라이선스</a> · Created by gamtudyssam using AI · ' + D.VERSION));
+    openModal('설정', w);
+  }
+  function helpModal() {
+    openModal('싸우는 법',
+      '<p><b>카드를 누르면 쓴다.</b> 왼쪽 위 숫자만큼 <b>기</b>가 든다. 기는 매 턴 3.</p>' +
+      '<p><b>방어</b>: 내 다음 턴이 올 때까지 피해를 막는다.</p>' +
+      '<p><b>힘</b>: 공격 한 번마다 피해 +1.</p>' +
+      '<p><b>취약</b>: 받는 피해 1.5배. <b>약화</b>: 주는 피해가 4분의 1 줄어든다.</p>' +
+      '<p><b>출혈</b>: 턴이 시작될 때 그 수만큼 체력을 잃고, 1 줄어든다.</p>' +
+      '<p><b>소멸</b>: 이번 싸움에서 한 번만 쓸 수 있다.</p>' +
+      '<p>적 머리 위 그림은 <b>적이 다음에 할 일</b>이다. 칼은 공격, 방패는 방어.</p>' +
+      '<p>쓰러져도 끝이 아니다. 검은 다음 대가 잇는다.</p>');
+  }
+  $('#btnDeck').onclick = deckModal;
+  $('#btnLog').onclick = logModal;
+  $('#btnSet').onclick = settingsModal;
+  document.body.classList.toggle('lowfx', lowFx);
+
+  // ---------- 대사 ----------
+  function dialog(lines, bg) {
+    return new Promise((done) => {
+      setScene('dialog', bg || 'home'); refreshTop();
+      const port = h('img', 'port'); port.alt = ''; scene.appendChild(port);
+      const box = h('div', 'dbox'); const name = h('div', 'dname'); const text = h('div', 'dtext'); const hint = h('div', 'dhint', '▼');
+      box.append(name, text, hint); scene.appendChild(box);
+      const skip = h('button', 'btn sub skip', '건너뛰기 ≫'); scene.appendChild(skip);
+      let i = -1, typing = null, full = '';
+      function show() {
+        i++;
+        if (i >= lines.length) { cleanup(); done(); return; }
+        const who = lines[i][0]; full = fmt(lines[i][1]);
+        const key = who === 'h' ? S.hero.look : who;
+        if (who === 'n') { port.style.display = 'none'; name.textContent = ''; box.classList.add('narr'); }
+        else {
+          box.classList.remove('narr');
+          port.style.display = ''; port.src = SP.fighter(key);
+          const ally = SP.LOOKS[key].ally || ['hero', 'haram', 'soyul', 'seok', 'gu', 'mae', 'doyunOld'].includes(key);
+          port.className = 'port ' + (ally ? 'left' : 'right');
+          name.textContent = who === 'h' ? S.hero.name : SP.LOOKS[key].name;
+        }
+        logAdd(speaker(who), full);
+        text.textContent = ''; let n = 0;
+        clearInterval(typing);
+        typing = setInterval(() => { n += 1; text.textContent = full.slice(0, n); if (n >= full.length) { clearInterval(typing); typing = null; } }, lowFx ? 8 : 22);
+        SFX.play('page');
+      }
+      function adv() { if (typing) { clearInterval(typing); typing = null; text.textContent = full; } else show(); }
+      function key(ev) { if ((ev.key === ' ' || ev.key === 'Enter') && modal.hidden) { ev.preventDefault(); adv(); } }
+      function cleanup() { clearInterval(typing); document.removeEventListener('keydown', key); }
+      const tap = h('div', 'dtap'); scene.insertBefore(tap, skip); tap.addEventListener('click', adv);
+      // 건너뛴 말도 기록에서 읽을 수 있게 남긴다.
+      skip.onclick = () => { lines.slice(i + 1).forEach((l) => logAdd(speaker(l[0]), fmt(l[1]))); cleanup(); done(); };
+      document.addEventListener('keydown', key);
+      show();
+    });
+  }
+
+  function choice(titleText, opts, bg) {
+    return new Promise((done) => {
+      setScene('choice', bg); refreshTop();
+      scene.appendChild(h('div', 'ctitle', titleText));
+      const row = h('div', 'crow');
+      opts.forEach((o, i) => {
+        const b = h('button', opts.length > 2 ? 'opt pic' : 'opt big', (o.img ? '<img alt="" src="' + SP.fighter(o.img) + '">' : '') + '<b>' + o.label + '</b><span>' + o.sub + '</span>');
+        b.onclick = () => { logAdd('', '▶ ' + titleText + ' — ' + o.label, 'pickline'); done(i); };
+        row.appendChild(b);
+      });
+      scene.appendChild(row);
+    });
+  }
+
+  // 카드 고르기. need장을 고르면 끝. allowSkip이면 건너뛸 수 있다.
+  function cardPick(titleText, ids, need, allowSkip, bg) {
+    return new Promise((done) => {
+      setScene('pick', bg || 'home'); refreshTop();
+      scene.appendChild(h('div', 'ctitle', titleText));
+      const row = h('div', 'prow'); const chosen = new Set();
+      const ok = h('button', 'btn', '정했다'); ok.disabled = true;
+      ids.forEach((id, i) => {
+        const c = cardEl(id);
+        c.onclick = () => {
+          if (need === 1) { done([id]); return; }
+          if (chosen.has(i)) chosen.delete(i); else if (chosen.size < need) chosen.add(i);
+          c.classList.toggle('sel', chosen.has(i));
+          ok.disabled = chosen.size !== need;
+        };
+        row.appendChild(c);
+      });
+      scene.appendChild(row);
+      const foot = h('div', 'pfoot');
+      if (need > 1) { ok.onclick = () => done([...chosen].map((i) => ids[i])); foot.appendChild(ok); }
+      if (allowSkip) { const s = h('button', 'btn sub', '익히지 않는다'); s.onclick = () => done([]); foot.appendChild(s); }
+      scene.appendChild(foot);
+    });
+  }
+
+  // ---------- 수련 ----------
+  async function trainScene(season) {
+    const key = await new Promise((done) => {
+      setScene('train', 'home'); refreshTop();
+      scene.appendChild(h('div', 'ctitle', season.name + ' · 이번 계절은 무엇에 힘을 쏟을까'));
+      const row = h('div', 'crow');
+      season.picks.forEach((k) => {
+        const T = D.TRAININGS[k];
+        const col = { atk: '#ffd9c2', def: '#cfe6ff', bond: '#ffc2d4', skill: '#e9dba6' }[T.icon];
+        const b = h('button', 'opt tall', '<img alt="" src="' + SP.icon(T.icon, col) + '"><b>' + T.name + '</b><span>' + T.text + '</span>');
+        b.onclick = () => done(k);
+        row.appendChild(b);
+      });
+      scene.appendChild(row);
+      const me = h('img', 'trainme'); me.alt = ''; me.src = SP.fighter(S.hero.look); scene.appendChild(me);
+    });
+    const H = S.hero;
+    await dialog(ST.train[key === 'cook' && S.gen === 4 ? 'cook4' : key], 'home');
+    if (key === 'cook') H.deck.push('lid');
+    if (key === 'seoSpar') { const got = await cardPick('서랑에게서 건진 한 수', pickN(D.RARE_POOL, 3), 1, false); H.deck.push(got[0]); }
+    if (key === 'grave') { H.deck.push('ally'); H.maxHp += 3; H.hp += 3; }
+    if (key === 'teach') { H.deck.push('read'); H.maxHp += 5; H.hp += 5; }
+    if (key === 'sword') { const got = await cardPick('익힐 초식을 고른다', pickN(D.ATTACK_POOL, 3), 1, false); H.deck.push(got[0]); }
+    if (key === 'inner') { H.maxHp += 8; H.hp += 8; }
+    if (key === 'spar') { H.deck.push('counter'); S.bondGu++; }
+    if (key === 'chicken') { H.deck.push('chicken'); H.deeds.push("씨암탉 '대장군'을 반나절 쫓음"); }
+    if (key === 'drink') { H.deck.push('drunk'); S.bondGu++; H.deeds.push('주막 지붕 위에서 깨어남'); }
+    if (key === 'herb') { S.mae = true; H.maxHp += 4; H.hp += 4; }
+    if (key === 'copy') ['slash', 'guard'].forEach((id) => { const i = H.deck.indexOf(id); if (i >= 0) H.deck.splice(i, 1); });
+  }
+
+  async function rewardAndRest() {
+    const H = S.hero;
+    const heal = Math.min(H.maxHp - H.hp, Math.round(H.maxHp * (S.mae ? D.REST_HEAL_MAE : D.REST_HEAL)));
+    H.hp += heal; SFX.heal();
+    const msg = (S.mae ? '매향의 약으로 ' : '숨을 돌려 ') + '체력 +' + heal + ' · 싸움에서 배운 초식 하나를 익힌다';
+    const got = await cardPick(msg, pickN(D.REWARD_POOL, 3), 1, true, 'road');
+    if (got.length) H.deck.push(got[0]);
+  }
+
+  // ---------- 전투 ----------
+  let B = null; // { b, view, busy, done }
+  const POS = { p: { x: 374, y: 250 }, e: { x: 906, y: 250 } };
+
+  function battle(enemyId) {
+    return new Promise((done) => {
+      const EN = D.ENEMIES[enemyId];
+      setScene('battle', EN.bg);
+      BGM.play(EN.boss ? 'boss' : 'battle');
+      const r = E.newBattle({ hp: S.hero.hp, maxHp: S.hero.maxHp, deck: S.hero.deck, trait: S.hero.trait }, enemyId, E.mkRng((Date.now() ^ (Math.random() * 1e9)) >>> 0));
+      B = { b: r.b, busy: true, done, view: null };
+      if (store('dik_test') === 'win') r.b.p.str = 99; // 점검 봇 전용(tools/bot.py win): 이기는 길을 끝까지 확인
+      scene.innerHTML +=
+        '<div class="unit up" id="uP"><img class="spr" alt="" src="' + SP.fighter(S.hero.look) + '"></div>' +
+        '<div class="unit ue' + (EN.boss ? ' boss' : '') + '" id="uE"><img class="spr" alt="" src="' + SP.fighter(EN.look) + '"></div>' +
+        '<div class="hud hp" id="hudP"></div><div class="hud he" id="hudE"></div>' +
+        '<div id="intent"></div>' +
+        '<div id="energy"><span>기</span><b></b></div><div id="piles"></div>' +
+        '<div id="hand"></div>' +
+        '<button class="btn" id="endTurn">턴 넘기기</button>' +
+        '<button class="btn sub" id="helpBtn" aria-label="싸우는 법">?</button>' +
+        '<div id="floaters"></div><div id="banner"></div>';
+      $('#endTurn').onclick = endTurn;
+      $('#helpBtn').onclick = helpModal;
+      syncView(); renderAll(); refreshTop();
+      SFX.play('draw');
+      (async () => {
+        await banner(EN.name, 900);
+        await playEvents(r.ev);
+        B.busy = false; renderAll();
+        if (S.gen === 1 && !store('dik_help')) { store('dik_help', '1'); helpModal(); }
+      })();
+    });
+  }
+  function syncView() {
+    const b = B.b, c = (u) => ({ hp: u.hp, maxHp: u.maxHp, block: u.block, str: u.str, weak: u.weak, vuln: u.vuln, bleed: u.bleed });
+    B.view = { p: c(b.p), e: c(b.e) };
+  }
+  function hudHtml(name, u) {
+    const chips = [];
+    if (u.block) chips.push('<i class="c-block">방어 ' + u.block + '</i>');
+    if (u.str) chips.push('<i class="c-str">힘 ' + u.str + '</i>');
+    if (u.weak) chips.push('<i class="c-bad">약화 ' + u.weak + '</i>');
+    if (u.vuln) chips.push('<i class="c-bad">취약 ' + u.vuln + '</i>');
+    if (u.bleed) chips.push('<i class="c-bleed">출혈 ' + u.bleed + '</i>');
+    return '<div class="hname">' + name + '</div><div class="hbar' + (u.block ? ' shield' : '') + '"><div style="width:' + (100 * u.hp / u.maxHp) + '%"></div><span>' + u.hp + ' / ' + u.maxHp + '</span></div><div class="chips">' + chips.join('') + '</div>';
+  }
+  function renderUnits() {
+    if (!B) return;
+    $('#hudP').innerHTML = hudHtml(S.hero.name, B.view.p);
+    $('#hudE').innerHTML = hudHtml(D.ENEMIES[B.b.enemyId].name, B.view.e);
+  }
+  function renderIntent() {
+    const b = B.b, el = $('#intent');
+    if (b.over) { el.innerHTML = ''; return; }
+    const m = E.intent(b), parts = [];
+    const ic = (n, c) => '<img alt="" src="' + SP.icon(n, c) + '">';
+    if (m.atk != null) parts.push('<span class="i-atk">' + ic('atk', '#ffb0a0') + E.intentDmg(b) + (m.times > 1 ? '×' + m.times : '') + '</span>');
+    if (m.block) parts.push('<span>' + ic('def', '#cfe6ff') + m.block + '</span>');
+    if (m.str) parts.push('<span>' + ic('buff', '#ffe08a') + '힘+' + m.str + '</span>');
+    if (m.weak) parts.push('<span>' + ic('debuff', '#d9c2ff') + '약화</span>');
+    if (m.vuln) parts.push('<span>' + ic('debuff', '#d9c2ff') + '취약</span>');
+    if (m.bleed) parts.push('<span>' + ic('drop', '#ff9a9a') + '출혈</span>');
+    if (m.wait) parts.push('<span>망설인다</span>');
+    el.innerHTML = parts.join('');
+  }
+  function renderHand() {
+    const b = B.b, hand = $('#hand');
+    hand.innerHTML = '';
+    const n = b.hand.length, w = 150, gap = n > 6 ? Math.floor((900 - w) / (n - 1)) - w : 10;
+    b.hand.forEach((id, i) => {
+      const c = cardEl(id, b);
+      c.style.marginLeft = i ? gap + 'px' : '0';
+      if (!E.canPlay(b, i)) c.classList.add('no');
+      c.onclick = () => playCard(i, c);
+      hand.appendChild(c);
+    });
+    $('#energy b').textContent = b.energy;
+    $('#energy').classList.toggle('empty', b.energy === 0);
+    $('#piles').textContent = '뽑을 카드 ' + b.draw.length + ' · 버린 카드 ' + b.discard.length;
+    const et = $('#endTurn');
+    et.disabled = B.busy || !!b.over;
+    et.classList.toggle('glow', !B.busy && !b.hand.some((_, i) => E.canPlay(b, i)));
+  }
+  function renderAll() { renderUnits(); renderIntent(); renderHand(); }
+
+  function floater(who, text, cls) {
+    const f = h('div', 'float ' + (cls || ''), text);
+    f.style.left = (POS[who].x + (Math.random() * 60 - 30)) + 'px'; f.style.top = (POS[who].y + (Math.random() * 30 - 15)) + 'px';
+    $('#floaters').appendChild(f);
+    setTimeout(() => f.remove(), 1000);
+  }
+  async function banner(text, ms) {
+    const el = $('#banner'); if (!el) return;
+    el.textContent = text; el.className = 'on';
+    await sleep(ms);
+    el.className = '';
+  }
+  function anim(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
+
+  async function playEvents(ev) {
+    const V = B.view;
+    for (const e of ev) {
+      if (!B) return;
+      const tgt = e.to ? $(e.to === 'p' ? '#uP' : '#uE') : null;
+      if (e.t === 'card') SFX.play('card');
+      else if (e.t === 'hit') {
+        const atk = $(e.to === 'e' ? '#uP' : '#uE');
+        anim(atk, 'lunge', 260);
+        await sleep(110);
+        V[e.to].block -= e.blk; V[e.to].hp = Math.max(0, V[e.to].hp - e.n); // 넘치는 피해는 0에서 멈춘다
+        if (e.n > 0) {
+          const sl = h('div', 'slash' + (e.to === 'p' ? ' rev' : '')); sl.style.left = POS[e.to].x + 'px'; sl.style.top = POS[e.to].y + 'px';
+          $('#floaters').appendChild(sl); setTimeout(() => sl.remove(), 260);
+          anim(tgt, 'hurt', 300);
+          floater(e.to, '-' + e.n, 'dmg' + (e.n >= 15 ? ' bigd' : ''));
+          SFX.play(e.to === 'p' ? 'hurt' : (e.n >= 15 ? 'heavy' : Math.random() < 0.5 ? 'slash1' : 'slash2'));
+          if (e.to === 'p' ? e.n >= 8 : e.n >= 15) { if (!lowFx) anim(scene, 'shake', 300); }
+          renderUnits();
+          await sleep(e.n >= 15 ? 150 : 80); // 히트스톱
+        } else { floater(e.to, '막음', 'blk'); SFX.play('block'); renderUnits(); }
+        await sleep(150);
+      } else if (e.t === 'lose') {
+        V[e.to].hp = Math.max(0, V[e.to].hp - e.n); floater(e.to, (e.why === 'bleed' ? '출혈 -' : '업 -') + e.n, 'dmg'); anim(tgt, 'hurt', 300); await sleep(300);
+      } else if (e.t === 'block') { V[e.to].block += e.n; floater(e.to, '방어 +' + e.n, 'blk'); SFX.play('block', 1.3); await sleep(120); }
+      else if (e.t === 'status') {
+        V[e.to][e.k] += e.n;
+        floater(e.to, { vuln: '취약', weak: '약화', bleed: '출혈', str: '힘' }[e.k] + ' +' + e.n, e.k === 'str' ? 'buff' : 'bad'); await sleep(160);
+      } else if (e.t === 'heal') { V[e.to].hp += e.n; if (e.n) { floater(e.to, '+' + e.n, 'heal'); SFX.heal(); } await sleep(120); }
+      else if (e.t === 'curse') { floater('p', "'업'이 쌓인다", 'bad'); await sleep(200); }
+      else if (e.t === 'enemyTurn') { V.e.block = 0; renderHand(); await sleep(350); }
+      else if (e.t === 'move') { anim($('#intent'), 'pop', 300); await sleep(280); }
+      else if (e.t === 'playerTurn') { V.p.block = 0; await sleep(200); }
+      else if (e.t === 'phase') { renderUnits(); if (!lowFx) anim(scene, 'shake', 300); SFX.play('heavy', 0.7); await banner(D.ENEMIES[B.b.enemyId].phaseText || '기세가 바뀐다!', 1100); }
+      else if (e.t === 'over') { renderUnits(); anim($(e.r === 'win' ? '#uE' : '#uP'), 'fall', 5000); await sleep(500); }
+      renderUnits();
+    }
+    syncView(); renderAll();
+  }
+
+  async function afterEvents() {
+    const b = B.b;
+    if (b.over) {
+      B.busy = true; renderHand();
+      if (b.over === 'win') { SFX.win(); await banner('승리', 1200); } else { SFX.lose(); await banner(D.ENEMIES[b.enemyId].spar ? '졌다…' : '쓰러졌다…', 1500); }
+      const done = B.done, win = b.over === 'win';
+      S.hero.hp = Math.max(0, b.p.hp);
+      if (win && S.hero.trait === 'mend') S.hero.hp = Math.min(S.hero.maxHp, S.hero.hp + 6);
+      B = null; done(win);
+      return;
+    }
+    B.busy = false; renderAll();
+  }
+  async function playCard(i, el) {
+    if (!B || B.busy || !modal.hidden) return;
+    if (!E.canPlay(B.b, i)) { anim(el, 'nope', 300); return; }
+    B.busy = true;
+    el.classList.add('played');
+    const ev = E.play(B.b, i);
+    await sleep(90);
+    renderHand();
+    await playEvents(ev);
+    await afterEvents();
+  }
+  async function endTurn() {
+    if (!B || B.busy || !modal.hidden) return;
+    B.busy = true; renderHand();
+    const ev = E.endTurn(B.b);
+    $('#hand').innerHTML = '';
+    await playEvents(ev);
+    await afterEvents();
+  }
+  document.addEventListener('keydown', (ev) => {
+    if (!B || B.busy || !modal.hidden) return;
+    if (ev.key >= '1' && ev.key <= '9') { const c = $('#hand').children[+ev.key - 1]; if (c) playCard(+ev.key - 1, c); }
+    if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); endTurn(); }
+  });
+
+  // ---------- 계승 ----------
+  function heirPick(list) {
+    list = list || Object.keys(D.HEIRS).map((k) => Object.assign({ key: k }, D.HEIRS[k]));
+    return new Promise((done) => {
+      setScene('heir', 'home'); refreshTop();
+      scene.appendChild(h('div', 'ctitle', '누구에게 검을 물려줄 것인가'));
+      const row = h('div', 'crow');
+      list.forEach((H) => {
+        const k = H.key;
+        const b = h('button', 'opt heir', '<img alt="" src="' + SP.fighter(H.look) + '"><b>' + H.name + '</b><em>' + H.role + '</em><span>' + H.desc + '</span><i>' + H.traitName + ' · ' + H.traitText + '</i>');
+        b.onclick = () => done(k);
+        row.appendChild(b);
+      });
+      scene.appendChild(row);
+    });
+  }
+
+  async function succession() {
+    const old = S.hero;
+    await dialog(ST.succession.lines, 'home');
+    const k = await heirPick();
+    const HR = D.HEIRS[k];
+    const elig = old.deck.filter((id) => !D.STARTER.includes(id) && !['grudge', 'karma', 'ally', 'debt', 'yeonbi'].includes(id));
+    let inherit = elig;
+    if (elig.length > 2) inherit = await cardPick(old.name + '의 검에서 물려줄 비전 2장을 고른다', elig, 2, false);
+    const bonus = Math.floor((old.maxHp - D.HERO_HP) / 2);
+    const nh = mkHero(HR.look, HR.name, HR.trait);
+    nh.maxHp += bonus + (HR.trait === 'sturdy' ? 12 : 0); nh.hp = nh.maxHp;
+    nh.deck.push(...inherit);
+    const lines = [['n', HR.name + ' — ' + HR.traitName + '. ' + josa(HR.name, '이가') + ' 물려받은 것:']];
+    if (inherit.length) lines.push(['n', '비전: ' + inherit.map((id) => "'" + D.CARDS[id].name + "'").join(', ')]);
+    if (bonus) lines.push(['n', '어깨너머로 배운 내공: 최대 체력 +' + bonus]);
+    if (S.bossWin) { nh.deck.push('yeonbi'); lines.push(['n', "가전검법: '연비' (" + E.describe('yeonbi') + ')']); }
+    if (S.killed === true) { nh.deck.push('grudge', 'karma'); lines.push(['n', "원한: '원한의 일격'과 '업'. 그리고 어디선가 자라난 복수."]); }
+    if (S.killed === false) { nh.deck.push('debt'); lines.push(['n', "인연: '빚진 목숨' (" + E.describe('debt') + '). 그리고 삿갓 쓴 누군가.']); }
+    if (S.bondGu >= 2) { nh.deck.push('ally'); lines.push(['gu', '나도 물려받게. 술값은 대를 이어 갚는 법이지.']); }
+    S.lineage.push({ gen: 1, name: old.name, look: old.look, deeds: old.deeds });
+    S.hero = nh; S.gen = 2;
+    await dialog(lines, 'home');
+  }
+
+  // ---------- 2장: 혼인·계승·원정 ----------
+  function regLooks() {
+    if (!S || !S.looks) return;
+    // 예전 저장의 후계자: 성별을 아는 인물은 그에 맞는 그림을 한 번 정해 저장한다
+    const give = (key, g) => {
+      const l = S.looks[key];
+      if (!l || l.img || !g) return;
+      const worn = Object.values(S.looks).map((x) => x.img);
+      l.img = SP.POOL[g].find((p) => !worn.includes(p)) || SP.POOL[g][0];
+    };
+    if (S.hero) {
+      give(S.hero.look, S.hero.g);
+      const prev = (S.lineage || [])[(S.lineage || []).length - 1];
+      if (prev) give(prev.look, { '어머니': 'f', '아버지': 'm' }[S.hero.pcall]);
+    }
+    Object.keys(S.looks).forEach((k) => { SP.LOOKS[k] = S.looks[k]; });
+  }
+  function arc1Group() { return S.ending === 'endLose' ? 'lose' : (S.ending === 'endKK' || S.ending === 'endSK') ? 'killed' : 'spared'; }
+  function heroFell() { return S.fell != null ? S.fell : S.ending === 'endLose'; }
+  function gender(hero) { return hero.g || (hero.look === 'haram' ? 'f' : 'm'); }
+  function seoState() { return S.seoCut ? 'foe' : arc1Group() === 'spared' ? 'ally' : 'torn'; }
+
+  function makeHeirs(old, spouse, ng) {
+    S.looks = S.looks || {};
+    const used = S.lineage.map((l) => l.name).concat([old.name]);
+    const names = pickN(D.NAMES.filter((n) => !used.includes('연' + n)), 3);
+    const all = Object.keys(D.TRAITS);
+    const traits = spouse ? [old.trait || 'sturdy', spouse.trait] : pickN(all, 2);
+    if (traits[0] === traits[1]) traits[1] = pickN(all.filter((t) => t !== traits[0]), 1)[0];
+    traits.push(pickN(all.filter((t) => !traits.includes(t)), 1)[0]);
+    const roles = spouse ? ['첫째', '둘째', '제자'] : ['조카', '조카', '제자'];
+    const robes = pickN(D.ROBES, 3), styles = pickN(['topknot', 'pony', 'buns', 'band', 'long'], 3), blurbs = pickN(D.BLURBS, 3);
+    const tag = Math.floor(Math.random() * 1e6).toString(36);
+    const genders = [0, 1, 2].map(() => (Math.random() < 0.5 ? 'f' : 'm'));
+    const worn = Object.values(S.looks).map((l) => l.img);
+    const art = [];
+    genders.forEach((g) => {
+      let pool = SP.POOL[g].filter((p) => !art.includes(p) && !worn.includes(p));
+      if (!pool.length) pool = SP.POOL[g].filter((p) => !art.includes(p));
+      art.push(pickN(pool, 1)[0]);
+    });
+    return names.map((nm, i) => {
+      const name = (i === 2 ? pickN(D.SURNAMES, 1)[0] : '연') + nm, key = 'h' + ng + '_' + i + '_' + tag;
+      const look = { name, robe: robes[i][0], robe2: robes[i][1], belt: '#e9dba6', hair: i === 1 ? '#3a2416' : '#20242e', style: styles[i], band: '#b33a3a', weapon: 'sword', ally: true, img: art[i] };
+      S.looks[key] = look; SP.LOOKS[key] = look;
+      const T = D.TRAITS[traits[i]];
+      return { key, name, role: roles[i], desc: blurbs[i], trait: traits[i], traitName: T.name, traitText: T.text, look: key,
+        g: genders[i], pcall: i === 2 ? '스승님' : !spouse ? '선대' : gender(old) === 'f' ? '어머니' : '아버지' };
+    });
+  }
+
+  // 세월 → 혼인 → 후계자 → 비전. ng = 다음 대(3 또는 4)
+  async function interlude(ng) {
+    const old = S.hero, fell = heroFell();
+    const years = ng === 3 ? ST.yearsG3.concat(ST[{ spared: 'seoSpared', killed: 'seoKilled', lose: 'seoLose' }[arc1Group()]], ST.seoName) : ST.yearsG4;
+    await dialog(years, 'home');
+    let sp = null;
+    if (!fell) {
+      await dialog(ng === 3 ? ST.marry : ST.marry4, 'home');
+      const keys = pickN(Object.keys(D.SPOUSES).filter((k) => k !== S.spouseKey), 3);
+      const c = await choice('누구와 혼인할 것인가', keys.map((k) => {
+        const p = D.SPOUSES[k], T = D.TRAITS[p.trait];
+        return { label: p.name, sub: p.house + '<br>아이가 물려받는 것:<br>' + T.name + ' · ' + T.text, img: p.look };
+      }), 'home');
+      S.spouseKey = keys[c]; sp = D.SPOUSES[keys[c]];
+      old.deeds.push(sp.house + ' ' + josa(sp.name, '과와') + ' 혼인함');
+      await dialog([['n', ST.spouse[keys[c]]]].concat(ST.grown), 'home');
+    } else await dialog(ST.noMarry, 'home');
+    const cands = makeHeirs(old, sp, ng);
+    const key = await heirPick(cands);
+    const pick = cands.find((x) => x.key === key);
+    const elig = old.deck.filter((id) => !D.STARTER.includes(id) && id !== 'karma' && D.CARDS[id].kind !== '가전');
+    let inh = elig;
+    if (elig.length > 3) inh = await cardPick(old.name + '의 검에서 물려줄 비전 3장을 고른다', elig, 3, false);
+    const bonus = Math.floor((old.maxHp - D.HERO_HP) / 2);
+    const nh = mkHero(pick.look, pick.name, pick.trait);
+    nh.g = pick.g; nh.pcall = pick.pcall;
+    nh.maxHp += bonus + (pick.trait === 'sturdy' ? 12 : 0); nh.hp = nh.maxHp;
+    const fam = old.deck.filter((id) => D.CARDS[id].kind === '가전');
+    nh.deck.push(...inh, ...fam);
+    const sum = [['n', pick.name + ' — ' + pick.traitName + '. ' + josa(pick.name, '이가') + ' 물려받은 것:']];
+    if (inh.length) sum.push(['n', '비전: ' + inh.map((id) => "'" + D.CARDS[id].name + "'").join(', ')]);
+    if (fam.length) sum.push(['n', '가전검법: ' + fam.map((id) => "'" + D.CARDS[id].name.replace('가전검법 · ', '') + "'").join(', ')]);
+    if (bonus) sum.push(['n', '어깨너머로 배운 내공: 최대 체력 +' + bonus]);
+    if (old.deck.includes('karma')) { nh.deck.push('karma'); sum.push(['n', "그리고 '업'. 업은 고르지 않아도 따라온다."]); }
+    S.lineage.push({ gen: S.gen, name: old.name, look: old.look, deeds: old.deeds });
+    S.hero = nh; S.gen = ng; S.fell = false;
+    await dialog(sum, 'home');
+  }
+
+  const NODE = { fight: ['싸움', '이기면 초식 하나를 익힌다.'], elite: ['강적', '강하다. 이기면 귀한 초식을 얻고 최대 체력 +5'],
+    rest: ['쉼', '체력을 35% 회복한다.'], event: ['사건', '무슨 일이 있을지 모른다.'] };
+  function makeFork(st, P) {
+    const X = S.exp, out = [];
+    S.evSeen = S.evSeen || [];
+    st.fork.forEach((t) => {
+      if (t === 'fight') {
+        let pool = P.pool.filter((id) => !X.seen.includes(id) && !out.some((o) => o.id === id));
+        if (!pool.length) pool = P.pool;
+        out.push({ t, id: pickN(pool, 1)[0] });
+      } else if (t === 'elite') out.push({ t, id: P.elite });
+      else if (t === 'event') {
+        let pool = Object.keys(D.EVENTS).filter((id) => !S.evSeen.includes(id));
+        if (!pool.length) pool = Object.keys(D.EVENTS);
+        out.push({ t, id: pickN(pool, 1)[0] });
+      } else out.push({ t });
+    });
+    return out;
+  }
+  async function afterFight(elite, bg) {
+    const H = S.hero;
+    const heal = Math.min(H.maxHp - H.hp, Math.round(H.maxHp * (S.mae ? D.FIGHT_HEAL_MAE : D.FIGHT_HEAL)));
+    H.hp += heal; SFX.heal();
+    const got = await cardPick('숨을 돌려 체력 +' + heal + ' · 싸움에서 배운 초식 하나를 익힌다', pickN(D.REWARD_POOL2, 3), 1, true, bg);
+    if (got.length) H.deck.push(got[0]);
+    if (elite) {
+      H.maxHp += D.ELITE_HP; H.hp += D.ELITE_HP;
+      const r = await cardPick('강적에게서 얻은 귀한 초식 · 최대 체력 +' + D.ELITE_HP, pickN(D.RARE_POOL, 3), 1, true, bg);
+      if (r.length) H.deck.push(r[0]);
+    }
+  }
+  async function runEvent(id, bg) {
+    const EV = ST.events[id], H = S.hero;
+    S.evSeen.push(id);
+    await dialog(EV.lines, bg);
+    const c = await choice('어찌할 것인가', EV.opts.map((o) => ({ label: o[0], sub: o[1] })), bg);
+    const o = D.EVENTS[id].opts[c];
+    await dialog(EV.res[c], bg);
+    if (o.hp) H.hp = Math.max(1, H.hp + o.hp);
+    if (o.maxHp) { H.maxHp += o.maxHp; H.hp += o.maxHp; }
+    if (o.heal) { H.hp = Math.min(H.maxHp, H.hp + o.heal); SFX.heal(); }
+    if (o.card) H.deck.push(o.card);
+    if (o.remove) { const i = H.deck.indexOf(o.remove); if (i >= 0) H.deck.splice(i, 1); }
+    if (o.rare) { const got = await cardPick('귀한 초식 하나를 익힌다', pickN(D.RARE_POOL, 3), 1, false, bg); H.deck.push(got[0]); }
+  }
+  // 정해진 장면. 쓰러지면 false
+  const BEAT = {
+    async g3cross() {
+      await dialog(ST.g3Cross.lines, 'field');
+      const c = await choice('서랑을 어찌할 것인가', [
+        { label: '내친다', sub: "연가의 검보를 넘긴 자다. 오늘부로 남이다.<br>지금 '끊어 낸 정'을 얻는다." },
+        { label: '믿는다', sub: '"다녀와라. 대문은 열어 두마."<br>지금 얻는 것은 없다.' },
+      ], 'field');
+      S.seoCut = c === 0;
+      if (S.seoCut) { S.hero.deck.push('sever'); S.hero.deeds.push('서랑을 내침'); await dialog(ST.g3Cut, 'field'); }
+      else { S.hero.deeds.push('서랑을 믿고 보냄'); await dialog(ST.g3Trust, 'field'); }
+      return true;
+    },
+    async g4seo() {
+      const seo = seoState();
+      if (seo === 'ally') { await dialog(ST.g4SeoAlly.lines, 'peak'); S.hero.deck.push('backsword'); S.hero.deeds.push('돌아온 서랑에게서 검보를 돌려받음'); return true; }
+      await dialog(ST[seo === 'torn' ? 'g4SeoTorn' : 'g4SeoFoe'].lines, 'peak');
+      if (!(await battle(seo === 'torn' ? 'seorangTorn' : 'seorang'))) { S.hero.deeds.push('서랑에게 쓰러짐'); return false; }
+      if (seo === 'torn') { S.hero.deck.push('backsword'); S.hero.deeds.push('망설이는 서랑을 꺾고 검보를 돌려받음'); await dialog(ST.g4SeoTornWin.lines, 'peak'); }
+      else { S.hero.deeds.push('호법이 된 서랑을 벰'); await dialog(ST.g4SeoFoeWin.lines, 'peak'); }
+      const H = S.hero; H.hp = Math.min(H.maxHp, H.hp + Math.round(H.maxHp * (S.mae ? D.FIGHT_HEAL_MAE : D.FIGHT_HEAL)));
+      return true;
+    },
+  };
+  async function expStep() {
+    const X = S.exp, P = D.PLANS[S.gen], st = P.stages[X.i], fall = S.gen === 3 ? 'g3fall' : 'g4fall';
+    if (st.story) { if (!(await BEAT[st.story]())) return fall; X.i++; return 'exp'; }
+    if (st.boss) {
+      await dialog(ST[st.boss].lines, D.ENEMIES[st.boss].bg);
+      if (await battle(st.boss)) return S.gen === 3 ? 'g3win' : 'g4win';
+      S.hero.deeds.push(D.ENEMIES[st.boss].name + '에게 쓰러짐'); return fall;
+    }
+    if (!X.opts) { X.opts = makeFork(st, P); save(); }
+    const c = await choice('원정 ' + (X.i + 1) + '/' + (P.stages.length - 1) + ' · 어느 길로 갈 것인가', X.opts.map((n) => ({
+      label: NODE[n.t][0] + (n.t === 'fight' || n.t === 'elite' ? ' · ' + D.ENEMIES[n.id].name : ''), sub: NODE[n.t][1] })), P.bg);
+    const n = X.opts[c];
+    if (n.t === 'fight' || n.t === 'elite') {
+      const EN = D.ENEMIES[n.id];
+      await dialog([[EN.look, EN.say]], EN.bg);
+      if (!(await battle(n.id))) { S.hero.deeds.push(EN.name + '에게 쓰러짐'); X.opts = null; return fall; }
+      X.seen.push(n.id);
+      if (n.t === 'elite') S.hero.deeds.push(josa(EN.name, '을를') + ' 꺾음');
+      await afterFight(n.t === 'elite', EN.bg);
+    } else if (n.t === 'rest') {
+      const H = S.hero, heal = Math.min(H.maxHp - H.hp, Math.round(H.maxHp * D.CAMP_HEAL));
+      H.hp += heal; SFX.heal();
+      await dialog(pickN(ST.rest, 1)[0].concat([['n', '체력 +' + heal]]), P.bg);
+    } else await runEvent(n.id, P.bg);
+    X.opts = null; X.i++;
+    return 'exp';
+  }
+
+  // 대련: 이기든 지든 체력은 싸움 전으로 돌아온다.
+  async function spar(enemyId, prize, deed) {
+    const hp = S.hero.hp;
+    const win = await battle(enemyId);
+    S.hero.hp = hp;
+    if (win) { S.hero.deck.push(prize); S.hero.deeds.push(deed); }
+    return win;
+  }
+
+  // ---------- 흐름 ----------
+  const lose1 = (who) => { S.hero.deeds.push(who + '에게 쓰러져 돌아오지 못함'); return 'fallen'; };
+  const FLOW = {
+    async intro() { await dialog(ST.intro.lines, 'home'); return 't0'; },
+    async t0() { await trainScene(D.SEASONS[0]); return 'e0'; },
+    async e0() { await dialog(ST.eve0.lines, 'home'); return 't1'; },
+    async t1() { await trainScene(D.SEASONS[1]); return 'e1'; },
+    async e1() { await dialog(ST.eve1.lines, 'home'); return 't2'; },
+    async t2() { await trainScene(D.SEASONS[2]); return 'e2'; },
+    async e2() {
+      await dialog(ST.eve2.lines, 'home');
+      const win = await spar('guSpar', 'focus', '구 노인과의 대련에서 이김');
+      await dialog(win ? ST.sparWin.lines : ST.sparLose.lines, 'home');
+      return 'depart';
+    },
+    async depart() {
+      await dialog(ST.depart.lines, 'home');
+      if (S.bondGu >= 2) { S.hero.deck.push('ally'); await dialog(ST.departAlly, 'home'); }
+      return 'bandit';
+    },
+    async bandit() { await dialog(ST.bandit.lines, 'road'); return (await battle('bandit')) ? 'banditR' : lose1('산적 장삼'); },
+    async banditR() { S.hero.deeds.push('산적 장삼을 꺾고 떡 하나를 나눠 줌'); await dialog(ST.banditWin.lines, 'road'); await rewardAndRest(); return 'inn'; },
+    async inn() {
+      await dialog(ST.inn.lines, 'road');
+      const c = await choice('주모의 부탁', [
+        { label: '부엌으로 들어간다', sub: "'국자 휘두르기'를 익힌다." },
+        { label: '국밥부터 먹는다', sub: '체력을 14 회복한다.' },
+      ], 'road');
+      if (c === 0) { S.hero.deck.push('ladle'); S.hero.deeds.push('주막 부엌에서 멧돼지를 국자로 몰아냄'); await dialog(ST.innHelp, 'road'); }
+      else { S.hero.hp = Math.min(S.hero.maxHp, S.hero.hp + 14); await dialog(ST.innRest, 'road'); }
+      return 'duel';
+    },
+    async duel() {
+      await dialog(ST.yeom.lines, 'road');
+      const win = await spar('yeom', 'guest', '나그네 검객 염호와의 비무에서 이김');
+      await dialog(win ? ST.yeomWin.lines : ST.yeomLose.lines, 'road');
+      return 'doyun';
+    },
+    async doyun() { await dialog(ST.doyun.lines, 'gate'); return (await battle('doyun')) ? 'cross' : lose1('문지기 도윤'); },
+    async cross() {
+      await dialog(ST.cross.lines, 'gate');
+      const c = await choice('도윤을 어찌할 것인가', [
+        { label: '벤다', sub: "흑랑문의 이름으로 진 빚은 흑랑문의 피로 받는다.<br>지금 '원한의 일격'을 얻는다." },
+        { label: '살려 보낸다', sub: '불을 놓은 것은 이 아이가 아니다.<br>지금 얻는 것은 없다.' },
+      ], 'gate');
+      S.killed = c === 0;
+      if (S.killed) { S.hero.deck.push('grudge'); S.hero.deeds.push('문지기 도윤을 벰'); await dialog(ST.crossKill, 'gate'); }
+      else { S.hero.deeds.push('문지기 도윤을 살려 보냄'); await dialog(ST.crossSpare, 'gate'); }
+      await rewardAndRest();
+      return 'night';
+    },
+    async night() { await dialog(ST.night.lines, 'road'); return 'gwak'; },
+    async gwak() {
+      await dialog(ST.gwak.lines, 'hall');
+      if (await battle('gwak')) { S.bossWin = true; S.hero.deeds.push("부문주 곽창을 꺾고 오른팔을 잃음. '연비'를 남김"); return 'gwakWin'; }
+      return lose1('부문주 곽창');
+    },
+    async gwakWin() { await dialog(ST.gwakWin.lines, 'hall'); return 'succ'; },
+    async fallen() { await dialog(ST.fallen.lines, 'home'); return 'succ'; },
+    async succ() { await succession(); return 'g2t'; },
+    async g2t() { await trainScene(D.SEASON_G2); return 'g2e'; },
+    async g2e() { await dialog(ST.g2Eve.lines, 'home'); return 'g2a'; },
+    async g2a() {
+      const k = S.killed === true ? 'g2Kill' : S.killed === false ? 'g2Spare' : 'g2None';
+      await dialog(ST[k].lines, 'road');
+      const en = S.killed === true ? 'dojin' : 'chasers';
+      if (await battle(en)) return 'g2aR';
+      S.hero.deeds.push(D.ENEMIES[en].name + '에게 쓰러짐'); return 'endLose';
+    },
+    async g2aR() {
+      const k = S.killed === true ? 'g2FirstWinKill' : S.killed === false ? 'g2FirstWinSpare' : 'g2FirstWinNone';
+      S.hero.deeds.push(S.killed === true ? '복수귀 도진을 꺾음' : S.killed === false ? '도윤과 함께 추격대를 물리침' : '추격대를 물리침');
+      await dialog(ST[k].lines, 'road'); await rewardAndRest(); return 'hobeop';
+    },
+    async hobeop() {
+      await dialog(ST.hobeop.lines, 'gate');
+      if (await battle('hobeop')) return 'hobeopR';
+      S.hero.deeds.push('호법 철담에게 쓰러짐'); return 'endLose';
+    },
+    async hobeopR() { S.hero.deeds.push('서른 해 닫혀 있던 붉은 문을 엶'); await rewardAndRest(); return 'final'; },
+    async final() {
+      await dialog(ST.final.lines, 'hall');
+      if (await battle('heukrang')) return 'finalWin';
+      S.hero.deeds.push('문주 흑랑에게 쓰러짐'); return 'endLose';
+    },
+    async finalWin() {
+      await dialog(ST.finalWin.lines, 'hall');
+      const c = await choice('흑랑을 어찌할 것인가', [
+        { label: '벤다', sub: '여기서 끝낸다.' },
+        { label: '검을 거둔다', sub: '이 불을 다음 대에 넘기지 않는다.' },
+      ], 'hall');
+      const kill = c === 0;
+      S.hero.deeds.push(kill ? '문주 흑랑을 벰' : '문주 흑랑 앞에서 검을 거둠');
+      const key = kill ? (S.killed === false ? 'endSK' : 'endKK') : (S.killed === true ? 'endKS' : S.killed === false ? 'endSS' : 'endNS');
+      S.ending = key;
+      if (key === 'endKS') S.hero.deck = S.hero.deck.filter((id) => id !== 'karma');
+      await dialog(ST[key], 'hall');
+      return 'lineage';
+    },
+    async endLose() { S.ending = 'endLose'; await dialog(ST.endLose, 'home'); return 'lineage'; },
+    async lineage() { await lineage(); return null; },
+
+    // ----- 2장 -----
+    async g3i() { await interlude(3); await dialog(ST.g3Intro.lines, 'home'); return 'g3t0'; },
+    async g3t0() { await trainScene(D.SEASONS_G3[0]); await dialog(ST.g3Eve0.lines, 'home'); return 'g3t1'; },
+    async g3t1() { await trainScene(D.SEASONS_G3[1]); await dialog(ST.g3Eve1.lines, 'home'); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
+    async exp() { return expStep(); },
+    async g3win() {
+      S.hero.deeds.push("지부장 설연을 꺾고 걷혀 간 검패를 돌려보냄. '쌍연비'를 남김"); S.hero.deck.push('yeonbi2');
+      await dialog(ST.g3Win.lines, 'peak'); return 'g4i';
+    },
+    async g3fall() { S.fell = true; await dialog(ST.g3Fall.lines, 'home'); return 'g4i'; },
+    async g4i() { await interlude(4); await dialog(ST.g4Intro.lines, 'home'); return 'g4t0'; },
+    async g4t0() { await trainScene(D.SEASONS_G4[0]); await dialog(ST.g4Eve0.lines, 'home'); return 'g4t1'; },
+    async g4t1() { await trainScene(D.SEASONS_G4[1]); await dialog(ST.g4Eve1.lines, 'home'); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
+    async g4win() {
+      await dialog(ST.g4Win.lines, 'peak');
+      const c = await choice('맹주의 자리', [
+        { label: '앉는다', sub: '연가가 강호의 검을 쥔다.' },
+        { label: '흩는다', sub: '검패를 주인에게 돌려보낸다.<br>뒷일은 저마다의 몫이다.' },
+      ], 'peak');
+      const sit = c === 0, seo = seoState();
+      S.ending2 = sit ? 'sit' : 'scatter';
+      S.hero.deeds.push(sit ? '맹주 백무극을 꺾고 그 자리에 앉음' : '맹주 백무극을 꺾고 검패를 주인들에게 돌려보냄');
+      const tail = ST[{ ally: 'endSeoAlly', torn: 'endSeoTorn', foe: 'endSeoFoe' }[seo]];
+      await dialog((sit ? ST.endSit : ST.endScatter).concat(tail, sit ? ST.endSitTail : ST.endScatterTail), sit ? 'peak' : 'home');
+      return 'lineage';
+    },
+    async g4fall() { S.fell = true; S.ending2 = 'lose2'; await dialog(ST.g4Fall, 'home'); return 'lineage'; },
+  };
+  const END2_NAME = { sit: '검 위의 자리', scatter: '대문 안의 검', lose2: '검은 또 돌아왔다' };
+  const END_NAME = { endKK: '원한은 대를 잇는다', endKS: '내려놓은 업', endSK: '끝내 내리친 검', endSS: '두 번 거둔 검', endNS: '거둔 검', endLose: '검은 돌아왔다' };
+
+  async function run() {
+    while (S && S.at) {
+      const mine = S;
+      const next = await FLOW[S.at]();
+      if (S !== mine) return;
+      S.at = next;
+      if (next) save();
+    }
+  }
+
+  function lineage() {
+    return new Promise(() => {
+      setScene('lineage', 'home'); topbar.hidden = true;
+      const all = S.lineage.concat([{ gen: S.gen, name: S.hero.name, look: S.hero.look, deeds: S.hero.deeds }]);
+      const sc = h('div', 'scroll');
+      sc.appendChild(h('h1', '', '연가 족보'));
+      all.forEach((g) => {
+        const row = h('div', 'lrow');
+        row.innerHTML = '<img alt="" src="' + SP.fighter(g.look) + '"><div><b>' + g.gen + '대 ' + g.name + '</b><ul>' + (g.deeds.length ? g.deeds : ['조용히 검을 닦음']).map((d) => '<li>' + d + '</li>').join('') + '</ul></div>';
+        sc.appendChild(row);
+      });
+      sc.appendChild(h('div', 'lend', '1장 결말 · ' + END_NAME[S.ending]));
+      if (S.ending2) sc.appendChild(h('div', 'lend', '2장 결말 · ' + END2_NAME[S.ending2]));
+      const more = S.gen === 2;
+      sc.appendChild(h('div', 'lnote', more ? '연가의 이야기는 아직 끝나지 않았다.' : '5대의 이야기는 아직 쓰이지 않았다. (지금은 여기까지)<br>다른 수련, 다른 갈림길, 다른 후계자를 고르면 다른 족보가 남는다.'));
+      const b = h('button', 'btn' + (more ? ' sub' : ''), '새 가문으로 다시 시작');
+      b.onclick = () => { store('dik_save', null); newGame(); save(); run(); };
+      const t = h('button', 'btn sub', '처음 화면으로');
+      t.onclick = () => { store('dik_save', null); location.reload(); };
+      const lg = h('button', 'btn sub', '대화 기록'); lg.onclick = logModal;
+      const foot = h('div', 'pfoot');
+      if (more) { const c = h('button', 'btn cont', '대를 잇는다 · 3대로'); c.onclick = () => { S.at = 'g3i'; save(); run(); }; foot.append(c); }
+      foot.append(b, lg, t); sc.appendChild(foot);
+      scene.appendChild(sc);
+    });
+  }
+
+  // ---------- 제목 ----------
+  function title() {
+    S = null; B = null;
+    setScene('title', 'home'); topbar.hidden = true;
+    const saved = load();
+    const box = h('div', 'tbox');
+    box.innerHTML = '<div class="tsub">몰락한 검가, 대를 이어 벼리는 한 자루</div><h1>대를 잇는 검</h1>';
+    const men = h('div', 'tmen');
+    ['gu', 'haram', 'hero', 'soyul', 'mae'].forEach((k) => { const i = h('img'); i.alt = ''; i.src = SP.fighter(k); men.appendChild(i); });
+    box.appendChild(men);
+    const row = h('div', 'trow');
+    if (saved) {
+      const c = h('button', 'btn', '이어서 하기 (' + saved.gen + '대 ' + saved.hero.name + ')');
+      c.onclick = () => { S = saved; regLooks(); run(); };
+      row.appendChild(c);
+    }
+    const n = h('button', 'btn' + (saved ? ' sub' : ''), '새로 시작');
+    n.onclick = () => {
+      const go = () => { newGame(); save(); run(); };
+      if (saved) openModal('새로 시작', '이어 하던 가문의 기록이 지워진다. 새로 시작할까?', [{ label: '새로 시작', fn: go }, { label: '그만두기', sub: true }]);
+      else go();
+    };
+    row.appendChild(n);
+    box.appendChild(row);
+    scene.appendChild(box);
+    scene.appendChild(h('div', 'credit tfoot', '<a href="credits.html" target="_blank" rel="noopener">출처와 라이선스</a> · Created by gamtudyssam using AI · ' + D.VERSION));
+  }
+
+  title();
+})();

@@ -1,0 +1,52 @@
+대를 잇는 검 — 외부 자료 고지문 (THIRD-PARTY NOTICES)
+==========================================================
+
+이 게임의 코드, 이야기, 배경·아이콘·효과 그림은 직접 만들었습니다.
+인물 그림과 배경음악은 AI로 만들었습니다(4번).
+아래는 밖에서 가져와 쓴 자료입니다.
+
+
+1. 효과음
+---------
+Kenney (www.kenney.nl) — RPG Audio, Impact Sounds, Interface Sounds
+License: Creative Commons Zero, CC0 1.0
+http://creativecommons.org/publicdomain/zero/1.0/
+
+원본 ogg를 mp3(96kbps)로 바꿔 sounds/ 폴더에 넣었습니다.
+  click.mp3   ← Interface Sounds / click_002.ogg
+  card.mp3    ← RPG Audio / bookFlip2.ogg
+  page.mp3    ← RPG Audio / bookOpen.ogg
+  draw.mp3    ← RPG Audio / drawKnife2.ogg
+  slash1.mp3  ← RPG Audio / knifeSlice.ogg
+  slash2.mp3  ← RPG Audio / knifeSlice2.ogg
+  hurt.mp3    ← Impact Sounds / impactPunch_heavy_001.ogg
+  block.mp3   ← Impact Sounds / impactMetal_light_002.ogg
+  heavy.mp3   ← Impact Sounds / impactPlate_heavy_002.ogg
+
+승리·패배·회복 가락은 코드(Web Audio)로 직접 만들었습니다.
+
+
+2. 글꼴 (인터넷으로 불러옴, 파일을 함께 넣지 않음)
+--------------------------------------------------
+Galmuri11, Galmuri14
+Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev),
+with Reserved Font Name "Galmuri".
+This font software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://scripts.sil.org/OFL
+
+불러오는 곳: https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css
+원본: https://galmuri.quiple.dev
+인터넷이 연결되지 않으면 기기 기본 글꼴로 보입니다.
+
+
+3. 프로그램 라이브러리
+----------------------
+사용하지 않았습니다.
+
+
+4. AI로 만든 그림·음악
+----------------------
+PixelLab (https://www.pixellab.ai) 의 AI 생성 도구로 만들었습니다.
+  img/chars/*.webp  인물 도트 그림
+  music/*.mp3       배경음악 4곡
+이용약관: https://pixellab.ai/termsofservice
