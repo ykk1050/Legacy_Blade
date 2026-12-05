@@ -15,7 +15,7 @@ window.STORY = {
     // 대청 앞
     { bg: 'night', fx: 'ember', tone: 'fire', flames: [90], actors: [{ k: 'seo_draw', x: 240, y: 236, s: 232 }, { k: 'pro_father', x: 540, y: 236, s: 240, cls: 'sway' }, { k: 'pro_torch', x: 880, y: 236, s: 208, flip: true, sil: true }, { k: 'gwak', x: 990, y: 236, s: 256, flip: true, sil: true }],
       lines: ['검당이 탔다.', '아버지가 검을 들고 대청 앞을 막아섰다.', ['아버지', '서진아. 아이들을 데리고 가거라.'], '서진의 손이 검자루로 갔다.', ['아버지', '뽑지 마라. 네가 여기서 죽으면, 저 아이들은 누가 기르느냐.']] },
-    { bg: 'night', fx: 'ember', tone: 'fire', flames: [90], cut: true, actors: [{ k: 'seo_kneel', x: 270, y: 236, s: 192, flip: true }, { k: 'pro_father', x: 540, y: 236, s: 240, cls: 'sway' }, { k: 'pro_torch', x: 880, y: 236, s: 208, flip: true, sil: true }, { k: 'gwak', x: 990, y: 236, s: 256, flip: true, sil: true }],
+    { bg: 'night', fx: 'ember', tone: 'fire', flames: [90], cut: true, actors: [{ k: 'seo_kneel', x: 300, y: 236, s: 192 }, { k: 'pro_father', x: 540, y: 236, s: 240, cls: 'sway' }, { k: 'pro_torch', x: 880, y: 236, s: 208, flip: true, sil: true }, { k: 'gwak', x: 990, y: 236, s: 256, flip: true, sil: true }],
       lines: [['서진', '…아버지. 죄송합니다.'], ['아버지', '죄송할 것 없다. 가거라. 돌아보지 마라.']] },
     { bg: 'night', fx: 'ember', tone: 'fire', flames: [90], cut: true, actors: [{ k: 'wife_baby', x: 60, y: 236, s: 208, flip: true, cls: 'flee' }, { k: 'kid_haram_run', x: 220, y: 236, s: 136, flip: true, cls: 'flee' }, { k: 'seo_still', x: 320, y: 236, s: 208, flip: true, cls: 'flee' }, { k: 'pro_father', x: 540, y: 236, s: 240, cls: 'sway' }, { k: 'pro_torch', x: 880, y: 236, s: 208, flip: true, sil: true }, { k: 'gwak', x: 990, y: 236, s: 256, flip: true, sil: true }],
       lines: ['서진은 아내와 아이들을 데리고 뒷마당으로 달렸다.'] },
