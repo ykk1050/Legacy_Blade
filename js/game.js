@@ -493,6 +493,10 @@
       syncView(); renderAll(); refreshTop();
       SFX.play('draw');
       (async () => {
+        if (S.gen === 1 && enemyId === 'guSpar') {
+          store('dik_help', '1'); helpModal();
+          await new Promise((r) => { const t = setInterval(() => { if (modal.hidden) { clearInterval(t); r(); } }, 100); });
+        }
         await banner(EN.name, 900);
         await playEvents(r.ev);
         B.busy = false; renderAll();
