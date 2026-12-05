@@ -40,6 +40,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; touch-action: ma
 /* 전투 */
 .unit { position: absolute; bottom: 272px; }
 .up { left: 230px; } .ue { right: 230px; }
+.buddy { position: absolute; left: 64px; bottom: 272px; width: 192px; height: 192px; }
 .spr { width: 256px; height: 256px; display: block; animation: bob 1.2s steps(2) infinite; }
 .ue .spr { animation-name: bobE; }
 .boss .spr { width: 320px; height: 320px; }
@@ -134,6 +135,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; touch-action: ma
 .lrow b { font-size: 22px; font-weight: normal; }
 .lrow ul { margin: 6px 0 0; padding-left: 22px; font-size: 17px; line-height: 1.6; }
 .lend { text-align: center; font-size: 26px; color: #8a2f35; border-top: 2px dashed #5a3a2a; padding-top: 12px; font-family: 'Galmuri14', inherit; }
+.lside { border-top: 2px dashed #5a3a2a; padding: 10px 0; font-size: 17px; line-height: 1.6; } .lside b { font-size: 22px; font-weight: normal; color: #8a2f35; } .lside p { margin: 4px 0; }
 .lnote { text-align: center; font-size: 16px; line-height: 1.6; margin-top: 8px; }
 .scroll .pfoot { position: static; margin-top: 16px; flex-wrap: wrap; gap: 12px; }
 .pfoot .btn { white-space: nowrap; }
@@ -167,6 +169,108 @@ button { font-family: inherit; color: inherit; cursor: pointer; touch-action: ma
 
 body.lowfx .spr, body.lowfx #endTurn.glow { animation: none; }
 body.lowfx .ue .spr { transform: scaleX(-1); }
+.cname.long { font-size: 12px; letter-spacing: -1px; padding-left: 28px; }
+
+/* 도입 장면(시네마틱) */
+.dprop { position: absolute; left: 50%; bottom: 180px; width: 288px; transform: translateX(-50%); z-index: 3; }
+.cine .lbar { position: absolute; left: 0; right: 0; background: #000; z-index: 4; }
+.cine .lbar.t { top: 0; height: 84px; } .cine .lbar.b { bottom: 0; height: 176px; }
+.ctext { position: absolute; left: 120px; right: 120px; bottom: 30px; height: 116px; z-index: 5; font-size: 26px; line-height: 1.6; color: #e9dba6; text-align: center; display: flex; align-items: center; justify-content: center; }
+.chint { z-index: 5; right: 60px; bottom: 30px; }
+.cact { position: absolute; z-index: 2; transform: scaleX(var(--f, 1)); }
+.cact.sil { filter: brightness(0); }
+.cact.in, .ctorch.in { animation: cin 1.4s ease-out both; }
+@keyframes cin { from { margin-left: 420px; opacity: 0; } }
+.ctorch { position: absolute; bottom: 400px; width: 16px; height: 24px; background: #ffe08a; box-shadow: 0 0 0 4px #ff9a4a, 0 0 40px 24px #ff9a4a55; z-index: 2; animation: cin 1.4s ease-out both, flame .3s steps(2) 1.4s infinite alternate; }
+.ctone { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ctone.dusk { background: linear-gradient(90deg, #00000000 40%, #ff5a1a33); }
+.ctone.fire { background: linear-gradient(#ff3a0a55, #ffb04a2e 55%, #ff3a0a66); animation: flick .45s steps(3) infinite; }
+.ctone.cold { background: #8090b01f; }
+.ctone.black { background: radial-gradient(circle at 50% 45%, #2a1418 0, #07060a 60%); z-index: 1; }
+@keyframes flick { 50% { opacity: .72; } }
+.cact.grief { filter: brightness(.8) saturate(.7); }
+.cact.run { animation: crun 2.2s ease-out both; }
+@keyframes crun { from { margin-left: -360px; } }
+.cact.glint { filter: drop-shadow(0 0 18px #ff9a4a66); }
+.cflame { position: absolute; bottom: 300px; width: 56px; z-index: 1; background: linear-gradient(to top, #ffe08a, #ff9a4a 35%, #c8401a 80%); clip-path: polygon(50% 0, 62% 18%, 58% 30%, 80% 46%, 74% 60%, 100% 78%, 100% 100%, 0 100%, 0 74%, 22% 58%, 16% 44%, 40% 28%, 38% 14%); transform-origin: bottom; animation: flame .4s steps(2) infinite alternate; }
+@keyframes flame { from { transform: scaleY(1); } to { transform: scaleY(.72) translateX(6px); } }
+.csnow, .cember { position: absolute; width: 6px; height: 6px; z-index: 3; animation-timing-function: linear; animation-iteration-count: infinite; pointer-events: none; }
+.csnow { top: 70px; background: #fff; opacity: .8; animation-name: snow; }
+.cember { bottom: 190px; background: #ffb04a; animation-name: ember; }
+@keyframes snow { to { transform: translate(-70px, 520px); } }
+@keyframes ember { to { transform: translate(50px, -480px); opacity: 0; } }
+.cfade { position: absolute; inset: 0; background: #000; z-index: 6; pointer-events: none; animation: cfade .7s forwards; }
+@keyframes cfade { to { opacity: 0; } }
+body.lowfx .ctone.fire, body.lowfx .cflame, body.lowfx .ctorch { animation: none; }
+
+/* 계절: 세 가지 일 고르기 */
+.crow.grid { display: grid; grid-template-columns: repeat(3, 384px); gap: 14px 18px; top: 128px; justify-content: center; }
+.opt.act { width: auto; min-height: 170px; display: flex; gap: 14px; align-items: center; text-align: left; padding: 14px 16px; }
+.opt.act img { width: 96px; height: 96px; flex: none; }
+.opt.act img.ic { background: #2a2030; padding: 16px; }
+.opt.act b { font-size: 21px; margin: 0 0 6px; line-height: 1.3; }
+.opt.act span { font-size: 16px; }
+.opt.act em { font-style: normal; font-size: 13px; background: #8a2f35; color: #fff; padding: 1px 8px; }
+.opt.bond { background: #f3e3d3; }
+.train .trainme { left: 20px; bottom: 6px; width: 160px; height: 160px; }
+.tset { position: absolute; right: 16px; top: 12px; min-height: 48px; font-size: 16px; z-index: 3; }
+
+/* 도입 장면: 잔움직임과 분위기 */
+.ctone.warm { background: radial-gradient(circle at 46% 58%, #ffb86a3d 0, #ffb86a14 34%, #0000 62%); }
+.ctone.hush { background: #060a1866; }
+.cact.sway { animation: csway 2.4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes csway { from { transform: scaleX(var(--f, 1)) translateY(0); } to { transform: scaleX(var(--f, 1)) translateY(-5px); } }
+.cact.hop { animation: chop 1.1s ease-in-out infinite; }
+@keyframes chop { 0%, 60%, 100% { transform: scaleX(var(--f, 1)) translateY(0); } 30% { transform: scaleX(var(--f, 1)) translateY(-14px); } }
+.cact.walk { animation: cwalk 3.2s ease-out both; }
+@keyframes cwalk { from { margin-left: 260px; opacity: 0; } 25% { opacity: 1; } }
+body.lowfx .cact.sway, body.lowfx .cact.hop { animation: none; }
+
+/* 도입 장면: 대사 이름, 서서히 암전, 몸짓 */
+.cwho { position: absolute; left: 0; right: 0; bottom: 138px; z-index: 5; text-align: center; font-size: 20px; color: #d98a5a; letter-spacing: 2px; }
+.cout { position: absolute; inset: 0; background: #000; z-index: 6; pointer-events: none; opacity: 0; animation: cout 2.4s ease-in forwards; }
+@keyframes cout { to { opacity: 1; } }
+.ctone.glow { background: linear-gradient(90deg, #ff5a1a40, #ff5a1a14 45%, #0000 75%); animation: flick .45s steps(3) infinite; }
+.ctone.slash { background: #fff; animation: cslash 1.1s ease-out forwards; }
+@keyframes cslash { 0% { opacity: .95; } 18% { opacity: .15; background: #c8201a; } 100% { opacity: .22; background: #5a0a0a; } }
+.cact.inl, .ctorch.inl { animation: cinl 1.6s ease-out both; }
+@keyframes cinl { from { margin-left: -420px; opacity: 0; } }
+.cact.flee { animation: cflee 2.6s ease-in both; }
+@keyframes cflee { to { margin-left: -520px; opacity: 0; } }
+.cact.fleer { animation: cfleer 2.6s ease-in .4s both; }
+@keyframes cfleer { to { margin-left: 520px; opacity: 0; } }
+.cact.pushed { animation: cpushed .9s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes cpushed { from { margin-left: -150px; } 60% { transform: scaleX(var(--f, 1)) rotate(7deg); } }
+.cact.shove { animation: cshove .5s ease-out both; }
+@keyframes cshove { from { margin-left: -70px; } }
+.cact.fall { animation: cfall 1.6s ease-in .5s both; transform-origin: 50% 100%; }
+@keyframes cfall { to { transform: scaleX(var(--f, 1)) rotate(-84deg) translateY(10px); } }
+.cact.pound { animation: cpound .35s ease-in-out 4 alternate; }
+@keyframes cpound { to { margin-left: -14px; } }
+body.lowfx .ctone.glow { animation: none; }
+
+/* 도입 장면: 말하지 않는 사람은 살짝만 어둡게 */
+.cact { transition: filter .25s; }
+.cact.dimd:not(.sil) { filter: brightness(.7); }
+.ctone.glowr { background: linear-gradient(270deg, #ff5a1a40, #ff5a1a14 45%, #0000 75%); animation: flick .45s steps(3) infinite; }
+body.lowfx .ctone.glowr { animation: none; }
+.cact.shovel { animation: cshovel .5s ease-out both; }
+@keyframes cshovel { from { margin-left: 70px; } }
+.cact.pushedl { animation: cpushedl .9s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes cpushedl { from { margin-left: 150px; } 60% { transform: scaleX(var(--f, 1)) rotate(-7deg); } }
+.cact.poundr { animation: cpoundr .35s ease-in-out 4 alternate; }
+@keyframes cpoundr { to { margin-left: 14px; } }
+
+/* 도입 장면: 밀려서 뒷문 안 어둠으로 사라진다 */
+.cact.togate { animation: ctogate 2.4s ease-out .25s both; }
+@keyframes ctogate { 25% { transform: scaleX(var(--f, 1)) rotate(-6deg); } 55% { opacity: 1; } to { margin-left: -170px; opacity: 0; } }
+.cact.togate2 { animation: ctogate2 2.4s ease-out .45s both; }
+@keyframes ctogate2 { 55% { opacity: 1; } to { margin-left: -70px; opacity: 0; } }
+.ctorch.still { animation: flame .3s steps(2) infinite alternate; }
+
+/* 도입 장면: 집 문 쪽으로 가며 서서히 사라진다 */
+.cact.todoor { animation: ctodoor 2.8s ease-in-out .2s both; transform-origin: 50% 100%; }
+@keyframes ctodoor { 65% { opacity: 1; } to { margin-left: -240px; opacity: 0; transform: scaleX(var(--f, 1)) scale(.86) translateY(-34px); } }
 
 /* 터치 설명 */
 .card.lift { transform: translateY(-40px); z-index: 6; outline: 4px solid #f2b45a; }

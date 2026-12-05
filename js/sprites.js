@@ -16,6 +16,10 @@
     eunseol:  { name: '은설', robe: '#e6ecf2', robe2: '#b4c0cc', belt: '#5fa86e', hair: '#1f1a2a', style: 'long', weapon: 'none', ally: true },
     dohyeon:  { name: '강도현', robe: '#b0563f', robe2: '#7d3a2a', belt: '#2a2018', hair: '#20242e', style: 'band', band: '#e9dba6', weapon: 'none', ally: true },
     iseo:     { name: '한이서', robe: '#5b8fb0', robe2: '#3d6480', belt: '#f3efe2', hair: '#20242e', style: 'topknot', weapon: 'none', ally: true },
+    seorae:   { name: '윤서래', robe: '#8a9a52', robe2: '#5f6c36', belt: '#f3efe2', hair: '#20242e', style: 'long', weapon: 'none', ally: true },
+    arang:    { name: '진아랑', robe: '#9a4a3a', robe2: '#6c3228', belt: '#2a2018', hair: '#3a2416', style: 'pony', weapon: 'none', ally: true },
+    soha:     { name: '명소하', robe: '#e8a894', robe2: '#c07c6a', belt: '#f3efe2', hair: '#1f1a2a', style: 'buns', weapon: 'none', ally: true },
+    seonjae:  { name: '남선재', robe: '#8aa678', robe2: '#5f7852', belt: '#2a2018', hair: '#3a2416', style: 'long', weapon: 'none', ally: true },
     cheolu:   { name: '모철우', robe: '#5a5a62', robe2: '#3c3c44', belt: '#c98a3a', hair: '#2a1c14', style: 'bald', weapon: 'none', skin: '#d9a57c', beard: true, ally: true },
     patrol:   { name: '순찰조', robe: '#dfe6f2', robe2: '#aab6cc', belt: '#3f72b8', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
     lancer:   { name: '창수', robe: '#dfe6f2', robe2: '#aab6cc', belt: '#3f72b8', hair: '#15151c', style: 'band', band: '#3f72b8', weapon: 'spear', angry: true },
@@ -29,6 +33,29 @@
     dart:     { name: '홍', robe: '#7a3a4a', robe2: '#552632', belt: '#1c1c22', hair: '#15151c', style: 'hat', weapon: 'saber', angry: true },
     danmok:   { name: '단목', robe: '#2b4f86', robe2: '#1d365c', belt: '#e2b84a', hair: '#1a1a20', style: 'topknot', weapon: 'spear', beard: true, fur: '#dfe6f2', angry: true },
     baek:     { name: '백무극', robe: '#f3f6fb', robe2: '#c2cee0', belt: '#e2b84a', hair: '#f0f0f6', style: 'topknot', weapon: 'saber', beard: true, fur: '#e2b84a', skin: '#e2c2a4', angry: true },
+    // 3장
+    n_torch: { name: '횃불잡이', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_scribe: { name: '먹칠꾼', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_mask: { name: '사십칠호', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_bell: { name: '요령잡이', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_three: { name: '삼호', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_two: { name: '이호', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_guard: { name: '위사', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_sickle: { name: '구호', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_drum: { name: '북잡이', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_old: { name: '늙은 무명객', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_one: { name: '일호', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    mumyeong: { name: '무명', robe: '#e8e2d2', robe2: '#b8b2a2', belt: '#b8b2a2', hair: '#3a3a44', style: 'long', weapon: 'sword' },
+    janggu: { name: '장구', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    jangbaek: { name: '장백', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    gichan: { name: '기찬', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    dalrae: { name: '달래', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    seoha: { name: '서하', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    mantong: { name: '약장수 만통', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    eunchae: { name: '고은채', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    boreum: { name: '탁보름', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    hansol: { name: '지한솔', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    daesan: { name: '우대산', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
     jumo:  { name: '주모', robe: '#b0563f', robe2: '#7d3a2a', belt: '#e9dba6', hair: '#2a1c14', style: 'buns', weapon: 'none' },
     yeom:  { name: '염호', robe: '#4a6a72', robe2: '#324a50', belt: '#c9a45c', hair: '#1d1d24', style: 'hat', weapon: 'sword' },
     bandit:{ name: '장삼', robe: '#7b5a3a', robe2: '#553c26', belt: '#2a2018', hair: '#2a1c14', style: 'bald', beard: true, weapon: 'club', fur: '#a58a66', skin: '#d9a57c', angry: true },
@@ -137,6 +164,28 @@
     gate:  { sky: ['#7a3a52', '#b8524e', '#e0803f', '#f2b45a'], orb: [240, 78, 16, '#ffe9a8'], far: '#6a3d55', mid: '#4a2e45', gr: '#5a4350', gr2: '#4a3642', extra: 'gate' },
     field: { sky: ['#5a4a7a', '#a8648a', '#e89a6a', '#f6d08a'], orb: [200, 84, 15, '#fff0c0'], far: '#6a5a8a', mid: '#58705a', gr: '#7a8a52', gr2: '#66764a', extra: 'reeds' },
     peak:  { sky: ['#6a8ab8', '#8aa8cc', '#b4c8de', '#dfe8f2'], orb: [70, 36, 11, '#ffffff'], far: '#e8eef6', mid: '#aabbd0', gr: '#cfd8e4', gr2: '#b4c0d0', extra: 'peak' },
+    ash:   { sky: ['#3a3038', '#5a4048', '#8a5848', '#c08858'], orb: [236, 82, 13, '#ffb070'], far: '#4a3c44', mid: '#3a3036', gr: '#504848', gr2: '#3c3636', extra: 'ash' },
+    vault: { sky: ['#120e12', '#1c1418', '#2a1a1c', '#3a2220'], orb: [160, 92, 20, '#c8602a'], far: '#241a1c', mid: '#1a1416', gr: '#3a3030', gr2: '#2c2424', extra: 'vault' },
+    // 도입 장면: 열 해 전 겨울밤의 검당, 그리고 이튿날 아침
+    snowday: { sky: ['#c9d6e2', '#d8e2ea', '#e6ecee', '#f0f1ec'], orb: [250, 40, 11, '#fffaf0'], far: '#aebccc', mid: '#94a6b8', gr: '#e4e8ee', gr2: '#ccd4de', extra: 'dojo', winter: true, lit: false },
+    back:  { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'back', gate: 'open', mirror: true },
+    backshut: { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'back', mirror: true },
+    out:   { sky: ['#1a1020', '#2c1626', '#4a1e24', '#7a2c20'], orb: [286, 30, 9, '#e8d0c8'], far: '#241828', mid: '#1c1626', gr: '#5a6480', gr2: '#4a5470', extra: 'out', mirror: true },
+    // 계절에 하는 일의 장소들
+    falls:  { sky: ['#8fc4e8', '#a9d4ee', '#c6e3f0', '#e4f1ee'], orb: [60, 30, 10, '#fffbe0'], far: '#8fb0a0', mid: '#5d9070', gr: '#7f9a66', gr2: '#6a8656', extra: 'falls' },
+    stream: { sky: ['#8fc4e8', '#a9d4ee', '#c6e3f0', '#e4f1ee'], orb: [60, 30, 10, '#fffbe0'], far: '#9db8b0', mid: '#6f9a7a', gr: '#86aa62', gr2: '#6f9450', extra: 'stream' },
+    market: { sky: ['#f6c98e', '#f3dba8', '#e8e6c4', '#cfe3d0'], orb: [250, 40, 14, '#fff3d0'], far: '#9db8b0', mid: '#6f9a7a', gr: '#b89a6a', gr2: '#a08456', extra: 'market' },
+    hill:   { sky: ['#8fc4e8', '#a9d4ee', '#c6e3f0', '#e4f1ee'], orb: [60, 30, 10, '#fffbe0'], far: '#8fb0a0', mid: '#5d9070', gr: '#7fa860', gr2: '#6a9450', extra: 'hill' },
+    grave:  { sky: ['#5a4a7a', '#a8648a', '#e89a6a', '#f6d08a'], orb: [70, 84, 13, '#fff0c0'], far: '#6a5a8a', mid: '#58507a', gr: '#6f8a52', gr2: '#5d7846', extra: 'grave' },
+    roof:   { sky: ['#f6c98e', '#f3dba8', '#e8e6c4', '#cfe3d0'], orb: [250, 40, 14, '#fff3d0'], far: '#9db8b0', mid: '#6f9a7a', gr: '#4a5566', gr2: '#3d4654', extra: 'roof' },
+    door:   { sky: ['#f6c98e', '#f3dba8', '#e8e6c4', '#cfe3d0'], orb: [250, 40, 14, '#fff3d0'], far: '#9db8b0', mid: '#6f9a7a', gr: '#b89a6a', gr2: '#a08456', extra: 'door' },
+    wall:   { sky: ['#8fc4e8', '#a9d4ee', '#c6e3f0', '#e4f1ee'], orb: [60, 30, 10, '#fffbe0'], far: '#8fb0a0', mid: '#5d9070', gr: '#86aa62', gr2: '#6f9450', extra: 'wall' },
+    homenight: { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#4c4a5c', gr2: '#3e3c4e', extra: 'dojo', lit: true },
+    kitchen: { sky: ['#000', '#000', '#000', '#000'], orb: [0, -40, 1, '#000'], far: '#000', mid: '#000', inside: true, wall: '#6a5040', wall2: '#4a3628', beam: '#4a3628', gr: '#8a7052', gr2: '#75603f', extra: 'kitchen' },
+    room:   { sky: ['#000', '#000', '#000', '#000'], orb: [0, -40, 1, '#000'], far: '#000', mid: '#000', inside: true, wall: '#d8c9a8', wall2: '#8a6a50', beam: '#8a6a50', gr: '#b08c5e', gr2: '#9a7850', extra: 'room' },
+    shrine: { sky: ['#000', '#000', '#000', '#000'], orb: [0, -40, 1, '#000'], far: '#000', mid: '#000', inside: true, wall: '#3a2a26', wall2: '#2a1c18', beam: '#2a1c18', gr: '#5a4638', gr2: '#4a382c', extra: 'shrine' },
+    night: { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'dojo', winter: true },
+    dawn:  { sky: ['#3a3a48', '#5a5660', '#8a7e7c', '#c0aa98'], orb: [58, 82, 9, '#f0d8c0'], far: '#4a4a58', mid: '#3c3c48', gr: '#9a9aa6', gr2: '#82828e', extra: 'ruin' },
     hall:  { sky: ['#12121f', '#1a1a2e', '#22223a', '#2c2c48'], orb: [70, 30, 13, '#e8e8f4'], far: '#1e1e33', mid: '#18182a', gr: '#3a3440', gr2: '#2e2a35', extra: 'hall' },
   };
   function rnd(i) { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); }
@@ -190,13 +239,189 @@
       p('#5a3a2a', 30, 64, 120, 42); p('#e9dcc0', 36, 72, 108, 34); p('#5a3a2a', 60, 72, 2, 34); p('#5a3a2a', 116, 72, 2, 34); p('#3a2a22', 80, 82, 20, 24);
       for (let r = 0; r < 10; r++) p(r % 2 ? '#3d4654' : '#4a5566', 20 + r * 2 - (r > 7 ? 6 : 0), 62 - r * 1.6, 140 - r * 4 + (r > 7 ? 12 : 0), 2);
       for (let x = 170; x < 320; x += 12) { p('#7a5a36', x, 92, 2, 16); } p('#7a5a36', 170, 96, 150, 2);
-      p('#5a3e24', 268, 60, 4, 46); g.fillStyle = '#d98a8a'; for (let i = 0; i < 26; i++) g.fillRect(250 + Math.floor(rnd(i) * 40), 44 + Math.floor(rnd(i + 9) * 24), 4, 3);
+      p('#5a3e24', 268, 60, 4, 46);
+      if (P.winter) {
+        // 겨울: 빈 가지와 지붕·담장에 쌓인 눈
+        p('#5a3e24', 258, 56, 12, 2); p('#5a3e24', 270, 50, 12, 2); p('#5a3e24', 262, 48, 2, 8); p('#5a3e24', 280, 44, 2, 6);
+        p('#e8ecf8', 258, 55, 12, 1); p('#e8ecf8', 270, 49, 12, 1);
+        p('#e8ecf8', 26, 45, 128, 2); p('#e8ecf8', 20, 61, 140, 1); p('#e8ecf8', 170, 95, 150, 1);
+        if (P.lit !== false) { p('#ffd08a', 36, 72, 108, 34); p('#5a3a2a', 60, 72, 2, 34); p('#5a3a2a', 116, 72, 2, 34); p('#3a2a22', 80, 82, 20, 24); }
+      } else { g.fillStyle = '#d98a8a'; for (let i = 0; i < 26; i++) g.fillRect(250 + Math.floor(rnd(i) * 40), 44 + Math.floor(rnd(i + 9) * 24), 4, 3); }
+    }
+    if (P.extra === 'back' || P.extra === 'out') {
+      const wall = (x0, w) => {   // 눈 쌓인 돌담
+        p('#6e6a74', x0, 82, w, 24);
+        for (let r = 0; r < 5; r++) { p('#56525c', x0, 86 + r * 5, w, 1); for (let x = x0; x < x0 + w; x += 11) p('#56525c', x + (r % 2) * 5, 82 + r * 5, 1, 4); }
+        p('#3d4654', x0 - 2, 79, w + 4, 3); p('#e8ecf8', x0 - 2, 78, w + 4, 1);
+      };
+      const gate = (x, open) => {   // 뒷문: 빗장은 안쪽에만 있다
+        p('#3d4654', x - 8, 64, 48, 3); p('#4a5566', x - 5, 61, 42, 3); p('#e8ecf8', x - 5, 60, 42, 1);
+        p('#5a3a2a', x - 2, 67, 4, 39); p('#5a3a2a', x + 30, 67, 4, 39); p('#5a3a2a', x - 2, 67, 36, 3);
+        if (open) { p('#0a0c16', x + 2, 70, 28, 36); p('#7a5a36', x + 2, 70, 5, 36); p('#7a5a36', x + 25, 70, 5, 36); }
+        else {
+          p('#7a5a36', x + 2, 70, 28, 36); p('#5a3e24', x + 15, 70, 2, 36);
+          for (const dx of [8, 22]) p('#684a2c', x + dx, 70, 1, 36);
+          if (P.extra === 'back') { p('#2a1c14', x + 3, 87, 26, 3); p('#4a3424', x + 3, 87, 26, 1); }
+        }
+      };
+      if (P.extra === 'back') {
+        // 검당 뒷마당: 뒷벽, 장독대, 돌담과 뒷문
+        p('#5a3a2a', 0, 64, 96, 42); p('#b8ab94', 0, 72, 90, 34); p('#5a3a2a', 40, 72, 2, 34);
+        for (let r = 0; r < 10; r++) p(r % 2 ? '#3d4654' : '#4a5566', 0, 62 - r * 1.6, 106 - r * 2 + (r > 7 ? 6 : 0), 2);
+        p('#e8ecf8', 0, 45, 100, 2); p('#e8ecf8', 0, 61, 108, 1);
+        p('#6a6a74', 108, 104, 44, 3); p('#e8ecf8', 108, 103, 44, 1);
+        for (const [x, w, hh] of [[110, 10, 12], [122, 13, 16], [137, 9, 10]]) { p('#4a3024', x, 103 - hh, w, hh); p('#6a4634', x + 1, 103 - hh, 2, hh); p('#2e1e16', x + 1, 102 - hh, w - 2, 1); p('#e8ecf8', x + 1, 101 - hh, w - 2, 1); }
+        wall(160, 160); gate(238, P.gate === 'open');
+        p('#5a3e24', 300, 44, 4, 35); p('#5a3e24', 290, 52, 12, 2); p('#5a3e24', 302, 46, 12, 2); p('#e8ecf8', 290, 51, 12, 1); p('#e8ecf8', 302, 45, 12, 1);
+      } else {
+        // 담 밖: 담 너머로 불타는 검당, 오른쪽은 산길
+        p('#1a1216', 16, 54, 150, 26); p('#1a1216', 30, 46, 122, 8);
+        for (let x = 4; x < 196; x += 5) { const hh = 6 + Math.floor(rnd(x) * 22); p('#c8401a', x, 79 - hh, 4, hh); p('#ff9a4a', x + 1, 79 - Math.floor(hh * 0.7), 3, Math.floor(hh * 0.7)); p('#ffe08a', x + 1, 79 - Math.floor(hh * 0.35), 2, Math.floor(hh * 0.35)); p('#c8401a', x + 1, 76 - hh, 2, 3); p('#c8401a', x + 2, 73 - hh, 1, 3); }
+        wall(0, 204); gate(70, false);
+        p('#5a3e24', 262, 50, 4, 56); p('#5a3e24', 252, 58, 12, 2); p('#5a3e24', 264, 52, 14, 2); p('#e8ecf8', 252, 57, 12, 1); p('#e8ecf8', 264, 51, 14, 1);
+      }
+    }
+    if (P.extra === 'dojo' && P.lit === true) { p('#ffd08a', 36, 72, 108, 34); p('#5a3a2a', 60, 72, 2, 34); p('#5a3a2a', 116, 72, 2, 34); p('#3a2a22', 80, 82, 20, 24); }
+    if (P.inside) {   // 방 안: 하늘과 산을 벽으로 덮는다
+      p(P.wall, 0, 0, 320, HZ); p(P.wall2, 0, HZ - 3, 320, 3); p(P.beam, 0, 0, 320, 5);
+      for (const x of [0, 316]) p(P.beam, x, 0, 4, HZ);
+    }
+    const pine = (x, y) => { p('#5a3e24', x + 5, y + 24, 3, 82 - y); for (let k = 0; k < 5; k++) p(k % 2 ? '#2f6a44' : '#3f7a4c', x - k * 2 + 2, y + k * 7, 9 + k * 4, 7); };
+    if (P.extra === 'falls') {
+      p('#6c7a80', 150, 14, 170, 92);
+      for (let y = 14; y < 106; y += 4) p('#6c7a80', 145 + Math.floor(rnd(y) * 5), y, 6, 4);
+      for (let i = 0; i < 26; i++) p('#586870', 152 + Math.floor(rnd(i + 2) * 156), 18 + Math.floor(rnd(i + 40) * 84), 6 + Math.floor(rnd(i) * 10), 2);
+      p('#3f6a4a', 148, 10, 172, 5); for (let x = 150; x < 320; x += 7) p('#4f8460', x, 8 + (x % 3), 5, 3);
+      p('#cfe6f2', 214, 14, 24, 96); p('#ffffff', 218, 14, 5, 96); p('#ffffff', 229, 14, 3, 96); p('#a8cfe4', 214, 14, 2, 96); p('#a8cfe4', 236, 14, 2, 96);
+      p('#6aa4c8', 176, 106, 120, 12); p('#8fc0dc', 176, 106, 120, 2);
+      for (let i = 0; i < 14; i++) p('#ffffff', 200 + Math.floor(rnd(i + 8) * 54), 104 + Math.floor(rnd(i + 3) * 6), 4, 2);
+      for (let i = 0; i < 10; i++) p('#c8e0ee', 182 + Math.floor(rnd(i + 21) * 104), 110 + Math.floor(rnd(i + 5) * 6), 5, 1);
+      pine(20, 52); pine(58, 46); pine(104, 56);
+    }
+    if (P.extra === 'stream') {
+      p('#6aa4c8', 0, 106, 320, 11); p('#8fc0dc', 0, 106, 320, 2); p('#4f86ac', 0, 116, 320, 1);
+      for (let i = 0; i < 30; i++) p('#c8e0ee', Math.floor(rnd(i + 4) * 316), 108 + Math.floor(rnd(i + 60) * 8), 5, 1);
+      for (const [x, w] of [[40, 9], [128, 7], [250, 10]]) { p('#7a7f86', x, 111, w, 4); p('#9aa0a8', x + 1, 110, w - 2, 2); }
+      for (let i = 0; i < 40; i++) { const x = Math.floor(rnd(i + 12) * 318), hh = 6 + Math.floor(rnd(i) * 5); p(i % 2 ? '#4f8a4a' : '#6aa860', x, 106 - hh, 1, hh); }
+      p('#5a3e24', 278, 46, 5, 60); p('#5a3e24', 270, 54, 10, 3); p('#6aa860', 250, 36, 64, 9);
+      for (let i = 0; i < 16; i++) p(i % 2 ? '#7fb060' : '#5f9a4c', 250 + i * 4, 40 + (i % 3) * 3, 3, 24 + Math.floor(rnd(i + 2) * 22));
+    }
+    if (P.extra === 'market') {
+      const stall = (x, c1) => {
+        p('#5a3e24', x, 72, 3, 34); p('#5a3e24', x + 55, 72, 3, 34);
+        for (let i = 0; i < 8; i++) p(i % 2 ? c1 : '#e9dcc0', x - 4 + i * 8.25, 64, 9, 10);
+        p('#3a2a22', x - 4, 73, 66, 1);
+        p('#8a6238', x + 2, 92, 54, 5); p('#a87a48', x + 2, 92, 54, 1); p('#5a3e24', x + 4, 97, 3, 9); p('#5a3e24', x + 51, 97, 3, 9);
+      };
+      stall(14, '#b84a3a'); stall(128, '#3f72b8'); stall(240, '#d9a441');
+      for (const x of [22, 34, 46]) { p('#4a3024', x, 85, 8, 7); p('#2e1e16', x + 1, 84, 6, 1); }
+      for (const x of [138, 150, 164]) { p('#c9a060', x, 87, 10, 5); p('#e06a4a', x + 2, 85, 6, 3); }
+      for (const x of [250, 262, 276]) { p('#f3efe2', x, 88, 8, 4); p('#c9c2ae', x, 91, 8, 1); }
+      p('#5a3e24', 104, 40, 2, 66); p('#b84a3a', 106, 42, 12, 22); p('#e9dcc0', 109, 47, 6, 2); p('#e9dcc0', 111, 47, 2, 12); p('#e9dcc0', 109, 57, 6, 2);
+      for (const x of [78, 206]) { p('#3a2a22', x, 58, 1, 6); p('#e0803f', x - 3, 64, 7, 8); p('#ffd08a', x - 1, 66, 3, 4); }
+    }
+    if (P.extra === 'hill' || P.extra === 'grave') {
+      pine(14, 46); pine(60, 52); pine(286, 44);
+      for (let i = 0; i < 26; i++) { const x = Math.floor(rnd(i + 14) * 312), y = 108 + Math.floor(rnd(i + 33) * 60); p('#4f8a4a', x, y, 5, 3); p('#6aa860', x + 1, y - 1, 3, 1); if (i % 3 === 0) p(i % 2 ? '#f3efe2' : '#f2c84a', x + 2, y - 2, 1, 1); }
+      if (P.extra === 'hill') {
+        for (const x of [150, 190, 232]) { p('#4f8a4a', x, 96, 16, 10); p('#6aa860', x + 2, 93, 12, 4); p('#f2c84a', x + 4, 95, 1, 1); p('#f3efe2', x + 10, 97, 1, 1); }
+        p('#c9a060', 118, 99, 12, 7); p('#a8824a', 118, 99, 12, 1); p('#6aa860', 120, 97, 8, 2);
+      } else {
+        for (let y = 0; y < 22; y++) { const w = Math.round(34 * Math.sqrt(1 - Math.pow((21 - y) / 22, 2))); p(y < 5 ? '#8fba6a' : '#6f9a5a', 220 - w, 84 + y, w * 2, 1); }
+        p('#9aa0a8', 170, 90, 8, 16); p('#7a7f86', 170, 90, 2, 16); p('#c8ccd2', 173, 93, 3, 1); p('#c8ccd2', 173, 96, 3, 1);
+        p('#8a6238', 184, 100, 14, 2); p('#5a3e24', 185, 102, 2, 4); p('#5a3e24', 195, 102, 2, 4); p('#f3efe2', 189, 97, 4, 3);
+      }
+    }
+    if (P.extra === 'roof') {
+      for (let r = 0; r < 20; r++) { p(r % 2 ? '#3d4654' : '#4a5566', 0, HZ + 6 + r * 4, 320, 4); for (let x = (r % 2) * 5; x < 320; x += 10) p('#2e3644', x, HZ + 6 + r * 4, 1, 4); }
+      p('#2e3644', 0, HZ + 2, 320, 4); p('#5a6678', 0, HZ + 2, 320, 1);
+      for (let x = 6; x < 320; x += 16) p('#5a6678', x, HZ, 8, 2);
+      p('#5a3e24', 20, 60, 4, 46); for (let i = 0; i < 22; i++) p('#d98a8a', 4 + Math.floor(rnd(i) * 36), 44 + Math.floor(rnd(i + 9) * 22), 4, 3);
+      p('#8a6a50', 262, 84, 14, 22); p('#6a4e3a', 260, 82, 18, 3); for (let i = 0; i < 5; i++) p('#ffffff88', 268 + (i % 2) * 2, 76 - i * 5, 3, 3);
+    }
+    if (P.extra === 'door') {
+      p('#cdb994', 0, 80, 320, 26); p('#b8a27c', 0, 100, 320, 6);
+      for (let i = 0; i < 30; i++) p('#b8a27c', Math.floor(rnd(i + 6) * 316), 83 + Math.floor(rnd(i + 44) * 16), 4, 1);
+      p('#3d4654', 0, 76, 320, 4); p('#4a5566', 0, 74, 320, 2); for (let x = 0; x < 320; x += 6) p('#2e3644', x, 74, 1, 6);
+      p('#3d4654', 176, 56, 76, 4); p('#4a5566', 180, 52, 68, 4); p('#2e3644', 176, 60, 76, 1);
+      p('#5a3a2a', 184, 61, 5, 45); p('#5a3a2a', 239, 61, 5, 45); p('#5a3a2a', 184, 61, 60, 4);
+      p('#7a5a36', 189, 65, 50, 41); p('#5a3e24', 213, 65, 2, 41); for (const x of [197, 205, 222, 230]) p('#684a2c', x, 65, 1, 41);
+      p('#2a1c14', 208, 84, 3, 3); p('#2a1c14', 217, 84, 3, 3);
+      p('#e9dcc0', 191, 67, 6, 14); p('#3a2a22', 193, 69, 2, 3); p('#3a2a22', 193, 74, 2, 4);
+      p('#5a3e24', 40, 40, 4, 40); for (let i = 0; i < 24; i++) p('#d98a8a', 22 + Math.floor(rnd(i) * 40), 26 + Math.floor(rnd(i + 9) * 22), 4, 3);
+    }
+    if (P.extra === 'wall') {
+      const top = (x) => (x > 196 && x < 236 ? 96 : 80);
+      for (let x = 100; x < 320; x += 2) { const t = top(x); p('#8a8478', x, t, 2, 106 - t); if (t === 80) p('#3d4654', x, 77, 2, 3); }
+      for (let r = 0; r < 6; r++) for (let x = 100; x < 320; x += 2) { const y = 85 + r * 4; if (y > top(x)) p('#6e685e', x, y, 2, 1); }
+      for (let r = 0; r < 6; r++) for (let x = 100; x < 320; x += 11) { const xx = x + (r % 2) * 5, y = 82 + r * 4; if (y >= top(xx)) p('#6e685e', xx, y, 1, 4); }
+      for (const [x, y, w] of [[204, 104, 8], [216, 106, 7], [226, 103, 9], [212, 100, 6]]) { p('#8a8478', x, y, w, 5); p('#a8a296', x, y, w, 1); }
+      p('#5a3e24', 60, 50, 4, 56); for (let i = 0; i < 24; i++) p('#6aa860', 42 + Math.floor(rnd(i) * 40), 34 + Math.floor(rnd(i + 9) * 24), 5, 3);
+    }
+    if (P.extra === 'kitchen') {
+      p('#e9dcc0', 190, 22, 44, 30); p('#5a3a2a', 190, 22, 44, 2); p('#5a3a2a', 190, 50, 44, 2); p('#5a3a2a', 190, 22, 2, 30); p('#5a3a2a', 232, 22, 2, 30); p('#5a3a2a', 211, 22, 2, 30); p('#5a3a2a', 190, 36, 44, 1);
+      p('#8a6a50', 14, 76, 110, 30); p('#a8866a', 14, 76, 110, 2); p('#6a4e3a', 14, 104, 110, 2);
+      for (const x of [26, 84]) { for (let y = 0; y < 10; y++) { const w = Math.round(13 * Math.sqrt(1 - Math.pow((9 - y) / 10, 2))); p('#1e1a1c', x + 13 - w, 66 + y, w * 2, 1); } p('#3a3438', x + 6, 68, 6, 1); p('#1e1a1c', x + 11, 63, 4, 3); }
+      p('#1e1a1c', 58, 88, 16, 14); p('#e0803f', 61, 93, 10, 9); p('#ffd08a', 64, 97, 4, 5);
+      p('#5a3a2a', 250, 40, 60, 3); for (const x of [254, 266, 278, 292]) { p('#f3efe2', x, 34, 8, 6); p('#c9c2ae', x, 39, 8, 1); }
+      p('#5a3a2a', 136, 16, 44, 2); for (let i = 0; i < 4; i++) { const x = 142 + i * 9; p('#8a6238', x, 18, 1, 5); p(i === 2 ? '#c8401a' : '#6f9a5a', x - 2, 23, 5, 10); }
+      for (const x of [258, 274, 290]) { p('#4a3024', x, 88, 12, 16); p('#6a4634', x + 1, 88, 2, 16); p('#2e1e16', x + 1, 86, 10, 2); }
+    }
+    if (P.extra === 'room') {
+      p('#f3ecd8', 40, 20, 98, 84); for (let x = 40; x <= 136; x += 16) p('#8a6a50', x, 20, 2, 84); for (let y = 20; y <= 104; y += 14) p('#8a6a50', 40, y, 98, 1); p('#5a3a2a', 87, 20, 3, 84);
+      p('#5a3a2a', 196, 30, 4, 74); p('#5a3a2a', 262, 30, 4, 74); for (const y of [30, 52, 74]) p('#5a3a2a', 196, y, 70, 3);
+      for (let i = 0; i < 7; i++) p(['#b84a3a', '#3f72b8', '#d9a441', '#6f9a5a'][i % 4], 202 + i * 8, 38 + (i % 2) * 2, 6, 14 - (i % 2) * 2);
+      for (let i = 0; i < 5; i++) { p('#e9dcc0', 204 + i * 11, 64, 8, 10); p('#c9c2ae', 204 + i * 11, 64, 8, 2); }
+      p('#4a3024', 208, 86, 14, 16); p('#2e1e16', 209, 84, 12, 2); p('#e9dcc0', 232, 92, 20, 10); p('#c9c2ae', 232, 92, 20, 2);
+      p('#8a6238', 150, 96, 36, 4); p('#a87a48', 150, 96, 36, 1); p('#5a3e24', 152, 100, 3, 6); p('#5a3e24', 181, 100, 3, 6);
+      p('#f3efe2', 156, 93, 14, 3); p('#3a2a22', 158, 94, 8, 1); p('#e9dcc0', 176, 86, 3, 10); p('#ffd08a', 176, 82, 3, 4); p('#ff9a4a', 177, 83, 1, 2);
+    }
+    if (P.extra === 'shrine') {
+      for (let i = 0; i < 6; i++) { const x = 70 + i * 32; p('#8a8a94', x, 24, 22, 2); p('#c8ccd2', x, 24, 22, 1); p('#d9a441', x + 22, 23, 2, 4); p('#5a3a2a', x + 24, 24, 7, 2); p('#b84a3a', x + 30, 26, 1, 5); }
+      for (const x of [78, 238]) { p('#ffd08a22', x - 14, 54, 31, 30); p('#ffd08a22', x - 8, 60, 19, 20); p('#e9dcc0', x, 74, 3, 12); p('#ffd08a', x, 69, 3, 5); p('#ff9a4a', x + 1, 70, 1, 3); }
+      for (let i = 0; i < 7; i++) { const x = 98 + i * 19, up = i === 3 ? 6 : 0; p('#e9dcc0', x, 60 - up, 9, 24 + up); p('#c9c2ae', x, 60 - up, 2, 24 + up); p('#3a2a22', x + 4, 65 - up, 1, 14 + up); p('#5a3a2a', x - 1, 84, 11, 2); }
+      p('#5a3a2a', 70, 86, 180, 5); p('#7a5a36', 70, 86, 180, 1); p('#3a2a22', 76, 91, 6, 15); p('#3a2a22', 238, 91, 6, 15); p('#4a3024', 82, 91, 156, 3);
+      p('#8a6238', 82, 80, 8, 6); p('#6a6870', 85, 70, 1, 10); p('#9a98a0', 84, 64, 2, 6);
+    }
+    if (P.extra === 'ruin') {
+      // 불탄 검당: 그을린 기둥 몇 개와 내려앉은 들보, 가는 연기
+      for (const [x, t] of [[34, 70], [62, 58], [98, 76], [128, 64], [146, 82]]) { p('#1e1a1c', x, t, 4, HZ + 4 - t); p('#2e2628', x + 1, t, 1, HZ + 4 - t); }
+      p('#1e1a1c', 30, 86, 76, 3); p('#2e2628', 30, 86, 76, 1); p('#1e1a1c', 96, 92, 56, 3);
+      for (let i = 0; i < 34; i++) p('#2a2426', 26 + Math.floor(rnd(i + 3) * 130), HZ + Math.floor(rnd(i + 19) * 8), 4, 2);
+      for (let i = 0; i < 18; i++) p('#6a6870', 60 + Math.floor(rnd(i + 5) * 60) + Math.floor(i / 3), 60 - i * 3, 2, 2);
+      for (let x = 170; x < 320; x += 12) { if (rnd(x) > 0.4) p('#2a2426', x, 94, 2, 14); }
+      p('#5a3e24', 268, 62, 4, 44); p('#1e1a1c', 268, 62, 4, 20);
+      for (let i = 0; i < 40; i++) p('#f3f3f8', Math.floor(rnd(i + 51) * 320), HZ + 2 + Math.floor(rnd(i + 67) * 72), 3, 1);
     }
     if (P.extra === 'gate') {
       p('#3a1e22', 96, 30, 8, 78); p('#3a1e22', 216, 30, 8, 78); p('#8a2f35', 98, 30, 4, 78); p('#8a2f35', 218, 30, 4, 78);
       p('#22161c', 84, 24, 152, 8); p('#3a1e22', 76, 18, 168, 6); p('#22161c', 100, 40, 120, 4);
       p('#15121d', 138, 44, 44, 16); p('#e8e8f0', 150, 48, 20, 2); p('#e8e8f0', 154, 52, 12, 2); p('#e8e8f0', 158, 56, 4, 2);
       p('#f2b45a', 88, 50, 6, 8); p('#f2b45a', 226, 50, 6, 8); p('#b33a3a', 88, 49, 6, 1); p('#b33a3a', 226, 49, 6, 1);
+    }
+    if (P.extra === 'ash') {
+      // 불탄 마을: 그을린 기둥과 무너진 지붕, 날리는 불티
+      for (let i = 0; i < 7; i++) {
+        const x = 14 + i * 46 + Math.floor(rnd(i + 2) * 14), hgt = 22 + Math.floor(rnd(i + 8) * 26);
+        p('#1e1a1c', x, HZ - hgt + 4, 4, hgt); p('#2e2628', x + 1, HZ - hgt + 4, 1, hgt);
+        if (i % 2) { p('#1e1a1c', x - 10, HZ - hgt + 8, 24, 3); p('#2e2628', x - 10, HZ - hgt + 8, 24, 1); }
+      }
+      p('#5a3e24', 150, 62, 5, 46); p('#3a2a1c', 146, 58, 13, 8); p('#1e1a1c', 148, 61, 2, 2); p('#1e1a1c', 154, 61, 2, 2);
+      for (let i = 0; i < 46; i++) p(i % 3 ? '#ff9a4a' : '#ffd08a', Math.floor(rnd(i + 5) * 320), 20 + Math.floor(rnd(i + 41) * 120), 1, 1);
+      for (let i = 0; i < 60; i++) p('#6a6264', Math.floor(rnd(i + 61) * 320), HZ + 3 + Math.floor(rnd(i + 77) * 70), 3, 1);
+    }
+    if (P.extra === 'vault') {
+      // 무명각: 천장까지 쌓인 책과 문패, 한가운데 화로
+      p('#161012', 0, 30, 320, 76);
+      for (let c = 0; c < 2; c++) for (let r = 0; r < 9; r++) for (let k = 0; k < 14; k++) {
+        const x = (c ? 204 : 6) + k * 8, y = 34 + r * 8, t = rnd(c * 300 + r * 20 + k);
+        p(['#5a3a2a', '#6a5a3a', '#3a4654', '#7a3a35', '#4a4a3a'][Math.floor(t * 5)], x, y + (t > 0.8 ? 2 : 0), 6, t > 0.8 ? 5 : 7);
+      }
+      for (let r = 0; r < 9; r++) { p('#2a1e1c', 4, 41 + r * 8, 116, 1); p('#2a1e1c', 202, 41 + r * 8, 116, 1); }
+      p('#2a2224', 142, 86, 36, 20); p('#3a3032', 138, 82, 44, 5);
+      for (let i = 0; i < 26; i++) { const t = rnd(i + 13); p(t > 0.5 ? '#ff9a4a' : '#ffd08a', 144 + Math.floor(t * 32), 82 - Math.floor(rnd(i + 3) * 26), 2, 2); }
+      p('#ffe9a8', 154, 74, 12, 8); p('#ff9a4a', 150, 78, 20, 5);
+      p('#2c2424', 0, HZ, 320, 3);
     }
     if (P.extra === 'hall') {
       p('#101018', 0, 40, 320, 66);
@@ -205,6 +430,7 @@
       for (const x of [56, 264]) { p('#5a3e24', x, 70, 2, 36); p('#f2b45a', x - 2, 62, 6, 8); p('#ffe9a8', x - 1, 58, 4, 5); p('#fff', x, 60, 2, 2); }
       p('#2a2630', 0, HZ, 320, 3);
     }
+    if (P.mirror) { const m = mk(320, 180), mg = m.getContext('2d'); mg.translate(320, 0); mg.scale(-1, 1); mg.drawImage(cv, 0, 0); return m; }
     return cv;
   }
 
@@ -228,10 +454,11 @@
   }
 
   // 인물 그림: img/chars/ (PixelLab). 그림이 없는 인물만 코드로 그린다.
-  const ART = ('hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu jumo yeom bandit doyun doyunOld dojin chaser ' +
+  const ART = ('seo_kneel seo_carry seo_still pro_father pro_wife seo_polish pro_torch seo_hold kid_haram_fear kid_haram kid_haram_run kid_haram_ash wife_baby wife_block seo_draw hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
     'hobeop gwak heukrang patrol lancer hunter monk yeomun seolyeon swordsman sisters guard dart danmok baek').split(' ');
   const POOL = { m: [0, 1, 2, 3, 4, 5].map((i) => 'heir_m' + i), f: [0, 1, 2, 3, 4, 5].map((i) => 'heir_f' + i) };
-  const url = (n) => 'img/chars/' + n + '.webp';
+  // 같은 이름으로 그림을 바꾸면 옛 그림이 남을 수 있어 버전을 붙인다
+  const url = (n) => 'img/chars/' + n + '.webp?v=' + ((window.DATA || {}).VERSION || '');
   ART.concat(POOL.m, POOL.f).forEach((n) => { const i = new Image(); i.src = url(n); });
   function artFor(key) {
     const L = LOOKS[key];
@@ -244,12 +471,33 @@
     return url(set[n % set.length]);
   }
 
+  // 소품: 아침상(72×22), 땅에 꽂힌 그을린 검(10×26)
+  const pCache = {};
+  function prop(name) {
+    if (pCache[name]) return pCache[name];
+    let cv;
+    if (name === 'table') {
+      cv = mk(72, 22); const g = cv.getContext('2d'), p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
+      p('#8a6238', 2, 10, 68, 4); p('#a87a48', 2, 10, 68, 1); p('#5a3e24', 2, 14, 68, 1);
+      for (const x of [6, 62]) { p('#5a3e24', x, 15, 4, 7); p('#7a5a36', x, 15, 1, 7); }
+      for (const x of [8, 20, 32, 44, 56]) { p('#f3efe2', x, 6, 8, 4); p('#c9c2ae', x, 9, 8, 1); p('#ffffff', x + 1, 4, 6, 2); }
+      p('#6f9a5a', 15, 8, 4, 2); p('#b84a3a', 27, 8, 4, 2); p('#6f9a5a', 39, 8, 4, 2); p('#e9dba6', 51, 8, 4, 2);
+      for (const x of [11, 35, 59]) { p('#ffffffaa', x, 1, 1, 2); p('#ffffff77', x + 1, 0, 1, 1); }
+    } else {
+      cv = mk(10, 26); const g = cv.getContext('2d'), p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
+      p('#3a2a22', 4, 0, 2, 5); p('#15121d', 4, 1, 2, 1); p('#15121d', 4, 3, 2, 1); p('#5a5048', 1, 5, 8, 2);
+      p('#4a4a54', 4, 7, 2, 17); p('#8a8a94', 4, 7, 1, 9); p('#1e1a1c', 5, 12, 1, 6); p('#1e1a1c', 4, 18, 1, 4);
+      p('#2a2426', 1, 24, 8, 2);
+    }
+    return (pCache[name] = cv.toDataURL());
+  }
+
   const fCache = {}, bCache = {};
   window.Sprites = {
     LOOKS,
     fighter(key) { return artFor(key) || fCache[key] || (fCache[key] = drawFighter(key).toDataURL()); },
     POOL,
     bg(kind) { return bCache[kind] || (bCache[kind] = drawBg(kind).toDataURL()); },
-    icon,
+    icon, prop,
   };
 })();
