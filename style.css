@@ -248,3 +248,15 @@ body.lowfx .cact.sway, body.lowfx .cact.hop { animation: none; }
 .cact.pound { animation: cpound .35s ease-in-out 4 alternate; }
 @keyframes cpound { to { margin-left: -14px; } }
 body.lowfx .ctone.glow { animation: none; }
+
+/* 도입 장면: 말하지 않는 사람은 살짝만 어둡게 */
+.cact { transition: filter .25s; }
+.cact.dimd:not(.sil) { filter: brightness(.7); }
+.ctone.glowr { background: linear-gradient(270deg, #ff5a1a40, #ff5a1a14 45%, #0000 75%); animation: flick .45s steps(3) infinite; }
+body.lowfx .ctone.glowr { animation: none; }
+.cact.shovel { animation: cshovel .5s ease-out both; }
+@keyframes cshovel { from { margin-left: 70px; } }
+.cact.pushedl { animation: cpushedl .9s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes cpushedl { from { margin-left: 150px; } 60% { transform: scaleX(var(--f, 1)) rotate(-7deg); } }
+.cact.poundr { animation: cpoundr .35s ease-in-out 4 alternate; }
+@keyframes cpoundr { to { margin-left: 14px; } }

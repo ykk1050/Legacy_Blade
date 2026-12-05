@@ -168,9 +168,9 @@
     vault: { sky: ['#120e12', '#1c1418', '#2a1a1c', '#3a2220'], orb: [160, 92, 20, '#c8602a'], far: '#241a1c', mid: '#1a1416', gr: '#3a3030', gr2: '#2c2424', extra: 'vault' },
     // 도입 장면: 열 해 전 겨울밤의 검당, 그리고 이튿날 아침
     snowday: { sky: ['#c9d6e2', '#d8e2ea', '#e6ecee', '#f0f1ec'], orb: [250, 40, 11, '#fffaf0'], far: '#aebccc', mid: '#94a6b8', gr: '#e4e8ee', gr2: '#ccd4de', extra: 'dojo', winter: true, lit: false },
-    back:  { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'back', gate: 'open' },
-    backshut: { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'back' },
-    out:   { sky: ['#1a1020', '#2c1626', '#4a1e24', '#7a2c20'], orb: [286, 30, 9, '#e8d0c8'], far: '#241828', mid: '#1c1626', gr: '#5a6480', gr2: '#4a5470', extra: 'out' },
+    back:  { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'back', gate: 'open', mirror: true },
+    backshut: { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'back', mirror: true },
+    out:   { sky: ['#1a1020', '#2c1626', '#4a1e24', '#7a2c20'], orb: [286, 30, 9, '#e8d0c8'], far: '#241828', mid: '#1c1626', gr: '#5a6480', gr2: '#4a5470', extra: 'out', mirror: true },
     night: { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'dojo', winter: true },
     dawn:  { sky: ['#3a3a48', '#5a5660', '#8a7e7c', '#c0aa98'], orb: [58, 82, 9, '#f0d8c0'], far: '#4a4a58', mid: '#3c3c48', gr: '#9a9aa6', gr2: '#82828e', extra: 'ruin' },
     hall:  { sky: ['#12121f', '#1a1a2e', '#22223a', '#2c2c48'], orb: [70, 30, 13, '#e8e8f4'], far: '#1e1e33', mid: '#18182a', gr: '#3a3440', gr2: '#2e2a35', extra: 'hall' },
@@ -315,6 +315,7 @@
       for (const x of [56, 264]) { p('#5a3e24', x, 70, 2, 36); p('#f2b45a', x - 2, 62, 6, 8); p('#ffe9a8', x - 1, 58, 4, 5); p('#fff', x, 60, 2, 2); }
       p('#2a2630', 0, HZ, 320, 3);
     }
+    if (P.mirror) { const m = mk(320, 180), mg = m.getContext('2d'); mg.translate(320, 0); mg.scale(-1, 1); mg.drawImage(cv, 0, 0); return m; }
     return cv;
   }
 
@@ -338,7 +339,7 @@
   }
 
   // 인물 그림: img/chars/ (PixelLab). 그림이 없는 인물만 코드로 그린다.
-  const ART = ('seo_kneel seo_carry seo_still pro_father pro_wife seo_polish pro_torch kid_haram kid_haram_run kid_haram_ash wife_baby wife_block seo_draw hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
+  const ART = ('seo_kneel seo_carry seo_still pro_father pro_wife seo_polish pro_torch seo_hold kid_haram_fear kid_haram kid_haram_run kid_haram_ash wife_baby wife_block seo_draw hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
     'hobeop gwak heukrang patrol lancer hunter monk yeomun seolyeon swordsman sisters guard dart danmok baek').split(' ');
   const POOL = { m: [0, 1, 2, 3, 4, 5].map((i) => 'heir_m' + i), f: [0, 1, 2, 3, 4, 5].map((i) => 'heir_f' + i) };
   // 같은 이름으로 그림을 바꾸면 옛 그림이 남을 수 있어 버전을 붙인다

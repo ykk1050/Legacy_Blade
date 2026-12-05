@@ -241,7 +241,7 @@
         }
         (sh.actors || []).forEach((a) => {
           const i = h('img', 'cact' + (a.sil ? ' sil' : '') + (a.cls ? ' ' + a.cls : '')); i.alt = '';
-          i.src = a.prop ? SP.prop(a.prop) : SP.fighter(a.k);
+          i.src = a.prop ? SP.prop(a.prop) : SP.fighter(a.k); if (a.who) i.dataset.who = a.who; if (a.id) i.dataset.id = a.id;
           i.style.cssText = 'left:' + a.x + 'px;bottom:' + a.y + 'px;width:' + a.s + 'px;' + (a.flip ? '--f:-1;' : '');
           scene.appendChild(i);
         });
@@ -274,6 +274,10 @@
         }
         const ln = shots[si].lines[li], nm = Array.isArray(ln) ? ln[0] : '';
         full = Array.isArray(ln) ? ln[1] : ln; logAdd(nm, full); who.textContent = nm;
+        const acts = [...scene.querySelectorAll('.cact')];
+        if (Array.isArray(ln) && ln[2] && ln[2].set) for (const id of Object.keys(ln[2].set)) acts.filter((e) => e.dataset.id === id).forEach((e) => { e.src = SP.fighter(ln[2].set[id]); });
+        const has = nm && acts.some((e) => e.dataset.who === nm);   // 말하는 사람만 밝게, 해설일 때는 모두 밝게
+        acts.forEach((e) => e.classList.toggle('dimd', !!has && e.dataset.who !== nm));
         let n = 0; text.textContent = '';
         clearInterval(typing);
         typing = setInterval(() => { n += 1; text.textContent = full.slice(0, n); if (n >= full.length) { clearInterval(typing); typing = null; } }, lowFx ? 10 : 38);
