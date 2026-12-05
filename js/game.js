@@ -175,11 +175,13 @@
       let L = cast.filter(isAlly), R = cast.filter((k) => !isAlly(k));
       if (cast.length > 1 && (!L.length || !R.length)) { const all = L.length ? L : R; const m = Math.ceil(all.length / 2); L = all.slice(0, m); R = all.slice(m); }
       const portOf = {};
+      // 인원이 많으면 크기를 줄여 서로 겹치지 않게 한다(양쪽 합쳐 1200px 안에 나란히).
+      const size = Math.min(384, Math.floor(1200 / Math.max(1, L.length + R.length)));
       [[L, 'left'], [R, 'right']].forEach(([arr, side]) => {
-        const gap = arr.length > 1 ? Math.min(200, 480 / (arr.length - 1)) : 0;
         arr.forEach((k, idx) => {
           const p = h('img', 'port ' + side + ' dim'); p.alt = ''; p.src = SP.fighter(k);
-          p.style[side] = (20 + idx * gap) + 'px';
+          p.style.width = p.style.height = size + 'px';
+          p.style[side] = (40 + idx * size) + 'px';
           scene.appendChild(p); portOf[k] = p;
         });
       });
