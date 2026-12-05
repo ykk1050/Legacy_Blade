@@ -43,8 +43,8 @@ window.STORY = {
     { bg: 'backshut', fx: 'ember', tone: 'slash', flames: [870, 11], cut: true, out: 'slow', actors: [{ k: 'wife_block', x: 170, y: 236, s: 208, sil: true, cls: 'fall' }, { k: 'pro_torch', x: 380, y: 236, s: 208, sil: true, flip: true, cls: 'shovel' }, { k: 'gwak', x: 600, y: 236, s: 256, sil: true, flip: true }, { k: 'chaser', x: 830, y: 236, s: 192, sil: true, flip: true }],
       lines: ['칼이 한 번 번뜩였다.', '아내는 문에 등을 기댄 채, 눈 위로 조용히 스러졌다.'] },
     // 아침
-    { bg: 'dawn', fx: 'snow', tone: 'cold', actors: [{ prop: 'sword', x: 520, y: 244, s: 60 }, { k: 'seo_kneel', x: 620, y: 236, s: 192, flip: true, cls: 'grief' }, { k: 'kid_haram_ash', x: 830, y: 236, s: 136, flip: true, cls: 'grief' }],
-      lines: ['아침. 눈은 재 위에도 똑같이 내렸다.', '남은 것은 그을린 검 한 자루, 그리고 품 안에서 우는 갓난아이.', '하람은 울지 않고, 타다 남은 목검을 주워 들었다.', '서진도 울지 않았다. 울 차례가 오지 않았다.'] },
+    { bg: 'dawn', fx: 'snow', tone: 'cold', actors: [{ prop: 'sword', x: 520, y: 244, s: 60 }, { k: 'seo_kneel', x: 600, y: 236, s: 192, flip: true, cls: 'grief' }, { prop: 'cradle', x: 806, y: 236, s: 96 }, { k: 'kid_haram_ash', x: 920, y: 236, s: 136, flip: true, cls: 'grief' }],
+      lines: ['아침. 눈은 재 위에도 똑같이 내렸다.', '남은 것은 그을린 검 한 자루, 그리고 울고 있는 갓난아이.', '하람은 울지 않고, 타다 남은 목검을 주워 들었다.', '서진도 울지 않았다. 울 차례가 오지 않았다.'] },
     { bg: 'dawn', fx: 'ember', tone: 'black', actors: [{ k: 'seo_polish', x: 512, y: 190, s: 256, cls: 'glint' }],
       lines: ['그날부터 서진은 하루도 빠짐없이 검을 닦았다.', '불을 놓은 자들의 붉은 문을, 제 손으로 두드릴 날을 세면서.'] },
     { bg: 'dawn', fx: 'ember', tone: 'black', actors: [{ prop: 'sword', x: 580, y: 196, s: 120, cls: 'glint' }],
