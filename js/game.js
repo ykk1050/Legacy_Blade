@@ -487,6 +487,7 @@
     if (!B) return;
     $('#hudP').innerHTML = hudHtml(S.hero.name, B.view.p, 'p');
     $('#hudE').innerHTML = hudHtml(D.ENEMIES[B.b.enemyId].name, B.view.e, 'e');
+    markChip();
   }
   function renderIntent() {
     const b = B.b, el = $('#intent');
@@ -624,13 +625,18 @@
 
   // ---------- 터치 설명 ----------
   const COARSE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  // 설명이 떠 있는 수치에 노란 테두리를 둔다.
+  function markChip() {
+    document.querySelectorAll('.chips i').forEach((c) => c.classList.toggle('sel', !!B && B.tipKey === 's' + c.dataset.w + c.dataset.k));
+  }
   function showTip(key, html) {
     const el = $('#tip'); if (!el) return;
-    B.tipKey = key; el.innerHTML = html; el.hidden = false;
+    B.tipKey = key; el.innerHTML = html; el.hidden = false; markChip();
   }
   function hideTip() {
     if (B) B.tipKey = null;
     const el = $('#tip'); if (el) el.hidden = true;
+    markChip();
     if (B && B.sel >= 0) { B.sel = -1; document.querySelectorAll('#hand .card.lift').forEach((c) => c.classList.remove('lift')); }
   }
   function cardTip(id, b) {
