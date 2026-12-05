@@ -167,10 +167,23 @@
   function dialog(lines, bg) {
     return new Promise((done) => {
       setScene('dialog', bg || 'home'); refreshTop();
-      // 좌우 두 자리. 말하는 쪽은 그대로, 말 없는 쪽은 그림자로 가라앉힌다.
-      const slots = { left: h('img', 'port left'), right: h('img', 'port right') };
-      const slotKey = { left: null, right: null };
-      Object.values(slots).forEach((p) => { p.alt = ''; p.style.display = 'none'; scene.appendChild(p); });
+      // 이 장면에 나오는 모두를 처음부터 좌우에 세워 두고, 말하는 쪽만 밝히고 나머지는 그림자로 가라앉힌다.
+      const keyOf = (who) => (who === 'h' ? S.hero.look : who);
+      const cast = [];
+      lines.forEach((l) => { if (l[0] !== 'n' && !cast.includes(keyOf(l[0]))) cast.push(keyOf(l[0])); });
+      const isAlly = (k) => SP.LOOKS[k].ally || ['hero', 'haram', 'soyul', 'seok', 'gu', 'mae', 'doyunOld'].includes(k);
+      let L = cast.filter(isAlly), R = cast.filter((k) => !isAlly(k));
+      if (cast.length > 1 && (!L.length || !R.length)) { const all = L.length ? L : R; const m = Math.ceil(all.length / 2); L = all.slice(0, m); R = all.slice(m); }
+      const portOf = {};
+      [[L, 'left'], [R, 'right']].forEach(([arr, side]) => {
+        const gap = arr.length > 1 ? Math.min(200, 480 / (arr.length - 1)) : 0;
+        arr.forEach((k, idx) => {
+          const p = h('img', 'port ' + side + ' dim'); p.alt = ''; p.src = SP.fighter(k);
+          p.style[side] = (20 + idx * gap) + 'px';
+          scene.appendChild(p); portOf[k] = p;
+        });
+      });
+      const ports = Object.values(portOf);
       const box = h('div', 'dbox'); const name = h('div', 'dname'); const text = h('div', 'dtext'); const hint = h('div', 'dhint', '▼');
       box.append(name, text, hint); scene.appendChild(box);
       const skip = h('button', 'btn sub skip', '건너뛰기 ≫'); scene.appendChild(skip);
@@ -182,16 +195,10 @@
         const key = who === 'h' ? S.hero.look : who;
         if (who === 'n') {
           box.classList.add('narr'); name.textContent = '';
-          Object.values(slots).forEach((p) => p.classList.add('dim'));
+          ports.forEach((p) => p.classList.add('dim'));
         } else {
           box.classList.remove('narr');
-          const ally = SP.LOOKS[key].ally || ['hero', 'haram', 'soyul', 'seok', 'gu', 'mae', 'doyunOld'].includes(key);
-          const pref = ally ? 'left' : 'right', other = ally ? 'right' : 'left';
-          let side = slotKey.left === key ? 'left' : slotKey.right === key ? 'right' : null;
-          if (!side) side = (slotKey[pref] && !slotKey[other]) ? other : pref;
-          if (slotKey[side] !== key) { slotKey[side] = key; slots[side].src = SP.fighter(key); }
-          slots[side].style.display = '';
-          ['left', 'right'].forEach((sd) => slots[sd].classList.toggle('dim', sd !== side));
+          ports.forEach((p) => p.classList.toggle('dim', p !== portOf[key]));
           name.textContent = who === 'h' ? S.hero.name : SP.LOOKS[key].name;
         }
         logAdd(speaker(who), full);
