@@ -260,3 +260,10 @@ body.lowfx .ctone.glowr { animation: none; }
 @keyframes cpushedl { from { margin-left: 150px; } 60% { transform: scaleX(var(--f, 1)) rotate(-7deg); } }
 .cact.poundr { animation: cpoundr .35s ease-in-out 4 alternate; }
 @keyframes cpoundr { to { margin-left: 14px; } }
+
+/* 도입 장면: 밀려서 뒷문 안 어둠으로 사라진다 */
+.cact.togate { animation: ctogate 2.4s ease-out .25s both; }
+@keyframes ctogate { 25% { transform: scaleX(var(--f, 1)) rotate(-6deg); } 55% { opacity: 1; } to { margin-left: -170px; opacity: 0; } }
+.cact.togate2 { animation: ctogate2 2.4s ease-out .45s both; }
+@keyframes ctogate2 { 55% { opacity: 1; } to { margin-left: -70px; opacity: 0; } }
+.ctorch.still { animation: flame .3s steps(2) infinite alternate; }
