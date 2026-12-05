@@ -166,6 +166,9 @@
     peak:  { sky: ['#6a8ab8', '#8aa8cc', '#b4c8de', '#dfe8f2'], orb: [70, 36, 11, '#ffffff'], far: '#e8eef6', mid: '#aabbd0', gr: '#cfd8e4', gr2: '#b4c0d0', extra: 'peak' },
     ash:   { sky: ['#3a3038', '#5a4048', '#8a5848', '#c08858'], orb: [236, 82, 13, '#ffb070'], far: '#4a3c44', mid: '#3a3036', gr: '#504848', gr2: '#3c3636', extra: 'ash' },
     vault: { sky: ['#120e12', '#1c1418', '#2a1a1c', '#3a2220'], orb: [160, 92, 20, '#c8602a'], far: '#241a1c', mid: '#1a1416', gr: '#3a3030', gr2: '#2c2424', extra: 'vault' },
+    // 도입 장면: 열 해 전 겨울밤의 검당, 그리고 이튿날 아침
+    night: { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'dojo', winter: true },
+    dawn:  { sky: ['#3a3a48', '#5a5660', '#8a7e7c', '#c0aa98'], orb: [58, 82, 9, '#f0d8c0'], far: '#4a4a58', mid: '#3c3c48', gr: '#9a9aa6', gr2: '#82828e', extra: 'ruin' },
     hall:  { sky: ['#12121f', '#1a1a2e', '#22223a', '#2c2c48'], orb: [70, 30, 13, '#e8e8f4'], far: '#1e1e33', mid: '#18182a', gr: '#3a3440', gr2: '#2e2a35', extra: 'hall' },
   };
   function rnd(i) { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); }
@@ -219,7 +222,24 @@
       p('#5a3a2a', 30, 64, 120, 42); p('#e9dcc0', 36, 72, 108, 34); p('#5a3a2a', 60, 72, 2, 34); p('#5a3a2a', 116, 72, 2, 34); p('#3a2a22', 80, 82, 20, 24);
       for (let r = 0; r < 10; r++) p(r % 2 ? '#3d4654' : '#4a5566', 20 + r * 2 - (r > 7 ? 6 : 0), 62 - r * 1.6, 140 - r * 4 + (r > 7 ? 12 : 0), 2);
       for (let x = 170; x < 320; x += 12) { p('#7a5a36', x, 92, 2, 16); } p('#7a5a36', 170, 96, 150, 2);
-      p('#5a3e24', 268, 60, 4, 46); g.fillStyle = '#d98a8a'; for (let i = 0; i < 26; i++) g.fillRect(250 + Math.floor(rnd(i) * 40), 44 + Math.floor(rnd(i + 9) * 24), 4, 3);
+      p('#5a3e24', 268, 60, 4, 46);
+      if (P.winter) {
+        // 겨울: 빈 가지와 지붕·담장에 쌓인 눈
+        p('#5a3e24', 258, 56, 12, 2); p('#5a3e24', 270, 50, 12, 2); p('#5a3e24', 262, 48, 2, 8); p('#5a3e24', 280, 44, 2, 6);
+        p('#e8ecf8', 258, 55, 12, 1); p('#e8ecf8', 270, 49, 12, 1);
+        p('#e8ecf8', 26, 45, 128, 2); p('#e8ecf8', 20, 61, 140, 1); p('#e8ecf8', 170, 95, 150, 1);
+        p('#ffd08a', 36, 72, 108, 34); p('#5a3a2a', 60, 72, 2, 34); p('#5a3a2a', 116, 72, 2, 34); p('#3a2a22', 80, 82, 20, 24);
+      } else { g.fillStyle = '#d98a8a'; for (let i = 0; i < 26; i++) g.fillRect(250 + Math.floor(rnd(i) * 40), 44 + Math.floor(rnd(i + 9) * 24), 4, 3); }
+    }
+    if (P.extra === 'ruin') {
+      // 불탄 검당: 그을린 기둥 몇 개와 내려앉은 들보, 가는 연기
+      for (const [x, t] of [[34, 70], [62, 58], [98, 76], [128, 64], [146, 82]]) { p('#1e1a1c', x, t, 4, HZ + 4 - t); p('#2e2628', x + 1, t, 1, HZ + 4 - t); }
+      p('#1e1a1c', 30, 86, 76, 3); p('#2e2628', 30, 86, 76, 1); p('#1e1a1c', 96, 92, 56, 3);
+      for (let i = 0; i < 34; i++) p('#2a2426', 26 + Math.floor(rnd(i + 3) * 130), HZ + Math.floor(rnd(i + 19) * 8), 4, 2);
+      for (let i = 0; i < 18; i++) p('#6a6870', 60 + Math.floor(rnd(i + 5) * 60) + Math.floor(i / 3), 60 - i * 3, 2, 2);
+      for (let x = 170; x < 320; x += 12) { if (rnd(x) > 0.4) p('#2a2426', x, 94, 2, 14); }
+      p('#5a3e24', 268, 62, 4, 44); p('#1e1a1c', 268, 62, 4, 20);
+      for (let i = 0; i < 40; i++) p('#f3f3f8', Math.floor(rnd(i + 51) * 320), HZ + 2 + Math.floor(rnd(i + 67) * 72), 3, 1);
     }
     if (P.extra === 'gate') {
       p('#3a1e22', 96, 30, 8, 78); p('#3a1e22', 216, 30, 8, 78); p('#8a2f35', 98, 30, 4, 78); p('#8a2f35', 218, 30, 4, 78);
@@ -298,12 +318,33 @@
     return url(set[n % set.length]);
   }
 
+  // 소품: 아침상(72×22), 땅에 꽂힌 그을린 검(10×26)
+  const pCache = {};
+  function prop(name) {
+    if (pCache[name]) return pCache[name];
+    let cv;
+    if (name === 'table') {
+      cv = mk(72, 22); const g = cv.getContext('2d'), p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
+      p('#8a6238', 2, 10, 68, 4); p('#a87a48', 2, 10, 68, 1); p('#5a3e24', 2, 14, 68, 1);
+      for (const x of [6, 62]) { p('#5a3e24', x, 15, 4, 7); p('#7a5a36', x, 15, 1, 7); }
+      for (const x of [8, 20, 32, 44, 56]) { p('#f3efe2', x, 6, 8, 4); p('#c9c2ae', x, 9, 8, 1); p('#ffffff', x + 1, 4, 6, 2); }
+      p('#6f9a5a', 15, 8, 4, 2); p('#b84a3a', 27, 8, 4, 2); p('#6f9a5a', 39, 8, 4, 2); p('#e9dba6', 51, 8, 4, 2);
+      for (const x of [11, 35, 59]) { p('#ffffffaa', x, 1, 1, 2); p('#ffffff77', x + 1, 0, 1, 1); }
+    } else {
+      cv = mk(10, 26); const g = cv.getContext('2d'), p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
+      p('#3a2a22', 4, 0, 2, 5); p('#15121d', 4, 1, 2, 1); p('#15121d', 4, 3, 2, 1); p('#5a5048', 1, 5, 8, 2);
+      p('#4a4a54', 4, 7, 2, 17); p('#8a8a94', 4, 7, 1, 9); p('#1e1a1c', 5, 12, 1, 6); p('#1e1a1c', 4, 18, 1, 4);
+      p('#2a2426', 1, 24, 8, 2);
+    }
+    return (pCache[name] = cv.toDataURL());
+  }
+
   const fCache = {}, bCache = {};
   window.Sprites = {
     LOOKS,
     fighter(key) { return artFor(key) || fCache[key] || (fCache[key] = drawFighter(key).toDataURL()); },
     POOL,
     bg(kind) { return bCache[kind] || (bCache[kind] = drawBg(kind).toDataURL()); },
-    icon,
+    icon, prop,
   };
 })();

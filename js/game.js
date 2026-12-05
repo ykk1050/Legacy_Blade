@@ -31,7 +31,7 @@
     return { look, name, trait, hp: D.HERO_HP, maxHp: D.HERO_HP, deck: D.STARTER.slice(), deeds: [] };
   }
   function newGame() {
-    S = { log: [], gen: 1, at: 'intro', hero: mkHero('hero', '연서진', null), bondGu: 0, mae: false, killed: null, bossWin: false, lineage: [], ending: null };
+    S = { log: [], gen: 1, at: 'prologue', hero: mkHero('hero', '연서진', null), bondGu: 0, mae: false, killed: null, bossWin: false, lineage: [], ending: null };
   }
   function save() { store('dik_save', JSON.stringify(S)); }
 
@@ -98,7 +98,7 @@
     scene.className = cls || '';
     scene.innerHTML = '';
     // 장면에 맞는 곡. 싸움 곡은 battle()에서 상대에 따라 고른다.
-    if (cls !== 'battle') BGM.play(cls === 'title' || cls === 'lineage' ? 'title' : 'road');
+    if (cls !== 'battle') BGM.play(cls === 'title' || cls === 'lineage' || cls === 'cine' ? 'title' : 'road');
     if (bg) { const b = h('div', 'bg'); b.style.backgroundImage = 'url(' + SP.bg(bg) + ')'; scene.appendChild(b); }
   }
   function refreshTop() {
@@ -169,9 +169,10 @@
   document.body.classList.toggle('lowfx', lowFx);
 
   // ---------- 대사 ----------
-  function dialog(lines, bg) {
+  function dialog(lines, bg, prop) {
     return new Promise((done) => {
       setScene('dialog', bg || 'home'); refreshTop();
+      if (prop) { const t = h('img', 'dprop'); t.alt = ''; t.src = SP.prop(prop); scene.appendChild(t); }
       // 이 장면에 나오는 모두를 처음부터 좌우에 세워 두고, 말하는 쪽만 밝히고 나머지는 그림자로 가라앉힌다.
       const keyOf = whoKey;
       const cast = [];
@@ -222,6 +223,58 @@
       skip.onclick = () => { lines.slice(i + 1).forEach((l) => logAdd(speaker(l[0]), fmt(l[1]))); cleanup(); done(); };
       document.addEventListener('keydown', key);
       show();
+    });
+  }
+
+  // ---------- 도입 장면(시네마틱): 위아래 검은 띠, 그림 몇 장, 한 줄씩 넘기는 글 ----------
+  function cine(shots) {
+    return new Promise((done) => {
+      let si = 0, li = -1, typing = null, full = '', text = null;
+      const rnd = Math.random;
+      function build() {
+        const sh = shots[si];
+        setScene('cine', sh.bg); topbar.hidden = true;
+        if (sh.flames) for (let i = 0; i < 16; i++) {
+          const f = h('i', 'cflame'); f.style.left = (90 + i * 34 + rnd() * 10) + 'px'; f.style.height = (90 + rnd() * 190) + 'px'; f.style.animationDelay = -rnd() + 's'; scene.appendChild(f);
+        }
+        (sh.actors || []).forEach((a) => {
+          const i = h('img', 'cact' + (a.sil ? ' sil' : '') + (a.cls ? ' ' + a.cls : '')); i.alt = '';
+          i.src = a.prop ? SP.prop(a.prop) : SP.fighter(a.k);
+          i.style.cssText = 'left:' + a.x + 'px;bottom:' + a.y + 'px;width:' + a.s + 'px;' + (a.flip ? '--f:-1;' : '');
+          scene.appendChild(i);
+        });
+        (sh.torch || []).forEach((x) => { const t = h('i', 'ctorch in'); t.style.left = x + 'px'; scene.appendChild(t); });
+        if (sh.tone) scene.appendChild(h('div', 'ctone ' + sh.tone));
+        if (sh.fx) for (let i = 0; i < (lowFx ? 10 : 46); i++) {
+          const d = h('i', 'c' + sh.fx), dur = 5 + rnd() * 6;
+          d.style.left = (rnd() * 1340 - 20) + 'px'; d.style.animationDuration = dur + 's'; d.style.animationDelay = -rnd() * dur + 's';
+          scene.appendChild(d);
+        }
+        scene.appendChild(h('div', 'lbar t')); scene.appendChild(h('div', 'lbar b'));
+        text = h('div', 'ctext'); scene.appendChild(text);
+        scene.appendChild(h('div', 'dhint chint', '▼'));
+        scene.appendChild(h('div', 'cfade'));
+        const tap = h('div', 'dtap'); tap.addEventListener('click', adv); scene.appendChild(tap);
+        const skip = h('button', 'btn sub skip', '건너뛰기 ≫'); scene.appendChild(skip);
+        skip.onclick = () => {
+          shots.slice(si).forEach((s, k) => s.lines.slice(k ? 0 : li + 1).forEach((t) => logAdd('', t)));
+          cleanup(); done();
+        };
+      }
+      function show() {
+        li++;
+        if (li >= shots[si].lines.length) { si++; li = 0; if (si >= shots.length) { cleanup(); done(); return; } build(); }
+        full = shots[si].lines[li]; logAdd('', full);
+        let n = 0; text.textContent = '';
+        clearInterval(typing);
+        typing = setInterval(() => { n += 1; text.textContent = full.slice(0, n); if (n >= full.length) { clearInterval(typing); typing = null; } }, lowFx ? 10 : 38);
+        SFX.play('page');
+      }
+      function adv() { if (typing) { clearInterval(typing); typing = null; text.textContent = full; } else show(); }
+      function key(ev) { if ((ev.key === ' ' || ev.key === 'Enter') && modal.hidden) { ev.preventDefault(); adv(); } }
+      function cleanup() { clearInterval(typing); document.removeEventListener('keydown', key); }
+      document.addEventListener('keydown', key);
+      build(); show();
     });
   }
 
@@ -810,7 +863,8 @@
   // ---------- 흐름 ----------
   const lose1 = (who) => { S.hero.deeds.push(who + '에게 쓰러져 돌아오지 못함'); return 'fallen'; };
   const FLOW = {
-    async intro() { await dialog(ST.intro.lines, 'home'); return 't0'; },
+    async prologue() { await cine(ST.prologue); return 'intro'; },
+    async intro() { await dialog(ST.intro.lines, 'home', 'table'); return 't0'; },
     async t0() { await trainScene(D.SEASONS[0]); return 'e0'; },
     async e0() { await dialog(ST.eve0.lines, 'home'); return 't1'; },
     async t1() { await trainScene(D.SEASONS[1]); return 'e1'; },
@@ -1041,6 +1095,12 @@
       const c = h('button', 'btn', '이어서 하기 (' + saved.gen + '대 ' + saved.hero.name + ')');
       c.onclick = () => { S = saved; regLooks(); run(); };
       row.appendChild(c);
+    }
+    // 이어 하던 사람도 도입 장면을 볼 수 있게
+    if (saved) {
+      const pv = h('button', 'btn sub', '처음 이야기 보기');
+      pv.onclick = () => { cine(ST.prologue).then(title); };
+      row.appendChild(pv);
     }
     const n = h('button', 'btn' + (saved ? ' sub' : ''), '새로 시작');
     n.onclick = () => {

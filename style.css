@@ -170,3 +170,33 @@ button { font-family: inherit; color: inherit; cursor: pointer; touch-action: ma
 body.lowfx .spr, body.lowfx #endTurn.glow { animation: none; }
 body.lowfx .ue .spr { transform: scaleX(-1); }
 .cname.long { font-size: 12px; letter-spacing: -1px; padding-left: 28px; }
+
+/* 도입 장면(시네마틱) */
+.dprop { position: absolute; left: 50%; bottom: 180px; width: 288px; transform: translateX(-50%); z-index: 3; }
+.cine .lbar { position: absolute; left: 0; right: 0; background: #000; z-index: 4; }
+.cine .lbar.t { top: 0; height: 84px; } .cine .lbar.b { bottom: 0; height: 176px; }
+.ctext { position: absolute; left: 120px; right: 120px; bottom: 30px; height: 116px; z-index: 5; font-size: 26px; line-height: 1.6; color: #e9dba6; text-align: center; display: flex; align-items: center; justify-content: center; }
+.chint { z-index: 5; right: 60px; bottom: 30px; }
+.cact { position: absolute; z-index: 2; transform: scaleX(var(--f, 1)); }
+.cact.sil { filter: brightness(0); }
+.cact.in, .ctorch.in { animation: cin 1.4s ease-out both; }
+@keyframes cin { from { margin-left: 420px; opacity: 0; } }
+.ctorch { position: absolute; bottom: 400px; width: 16px; height: 24px; background: #ffe08a; box-shadow: 0 0 0 4px #ff9a4a, 0 0 40px 24px #ff9a4a55; z-index: 2; animation: cin 1.4s ease-out both, flame .3s steps(2) 1.4s infinite alternate; }
+.ctone { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ctone.dusk { background: linear-gradient(90deg, #00000000 40%, #ff5a1a33); }
+.ctone.fire { background: linear-gradient(#ff3a0a55, #ffb04a2e 55%, #ff3a0a66); animation: flick .45s steps(3) infinite; }
+.ctone.cold { background: #8090b01f; }
+.ctone.black { background: radial-gradient(circle at 50% 45%, #2a1418 0, #07060a 60%); z-index: 1; }
+@keyframes flick { 50% { opacity: .72; } }
+.cact.grief { filter: brightness(.38) saturate(.5); }
+.cact.glint { filter: drop-shadow(0 0 18px #ff9a4a66); }
+.cflame { position: absolute; bottom: 300px; width: 56px; z-index: 1; background: linear-gradient(to top, #ffe08a, #ff9a4a 35%, #c8401a 80%); clip-path: polygon(50% 0, 62% 18%, 58% 30%, 80% 46%, 74% 60%, 100% 78%, 100% 100%, 0 100%, 0 74%, 22% 58%, 16% 44%, 40% 28%, 38% 14%); transform-origin: bottom; animation: flame .4s steps(2) infinite alternate; }
+@keyframes flame { from { transform: scaleY(1); } to { transform: scaleY(.72) translateX(6px); } }
+.csnow, .cember { position: absolute; width: 6px; height: 6px; z-index: 3; animation-timing-function: linear; animation-iteration-count: infinite; pointer-events: none; }
+.csnow { top: 70px; background: #fff; opacity: .8; animation-name: snow; }
+.cember { bottom: 190px; background: #ffb04a; animation-name: ember; }
+@keyframes snow { to { transform: translate(-70px, 520px); } }
+@keyframes ember { to { transform: translate(50px, -480px); opacity: 0; } }
+.cfade { position: absolute; inset: 0; background: #000; z-index: 6; pointer-events: none; animation: cfade .7s forwards; }
+@keyframes cfade { to { opacity: 0; } }
+body.lowfx .ctone.fire, body.lowfx .cflame, body.lowfx .ctorch { animation: none; }
