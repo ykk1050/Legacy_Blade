@@ -95,7 +95,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; touch-action: ma
 #banner.on { opacity: 1; transform: none; }
 
 /* 대사 */
-.port { position: absolute; bottom: 180px; width: 384px; height: 384px; }
+.port { position: absolute; bottom: 180px; width: 384px; height: 384px; transition: filter .25s, opacity .25s; z-index: 2; }
+.port.dim { filter: brightness(.12) contrast(.9); opacity: .75; z-index: 1; }
 .port.left { left: 90px; } .port.right { right: 90px; transform: scaleX(-1); }
 .dbox { position: absolute; left: 60px; right: 60px; bottom: 20px; height: 176px; background: #15121df0; border: 4px solid #e9dba6; padding: 16px 28px; font-size: 24px; line-height: 1.6; }
 .dname { color: #f2b45a; font-size: 20px; height: 30px; }
