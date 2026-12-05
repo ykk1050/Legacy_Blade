@@ -454,7 +454,7 @@
   }
 
   // 인물 그림: img/chars/ (PixelLab). 그림이 없는 인물만 코드로 그린다.
-  const ART = ('seo_kneel seo_carry seo_still pro_father pro_wife seo_polish pro_torch seo_hold kid_haram_fear kid_haram kid_haram_run kid_haram_ash wife_baby wife_block seo_draw hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
+  const ART = ('seo_kneel seo_carry seo_still pro_father pro_wife seo_polish pro_torch seo_hold kid_haram_fear baby_lie kid_haram kid_haram_run kid_haram_ash wife_baby wife_block seo_draw hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
     'hobeop gwak heukrang patrol lancer hunter monk yeomun seolyeon swordsman sisters guard dart danmok baek').split(' ');
   const POOL = { m: [0, 1, 2, 3, 4, 5].map((i) => 'heir_m' + i), f: [0, 1, 2, 3, 4, 5].map((i) => 'heir_f' + i) };
   // 같은 이름으로 그림을 바꾸면 옛 그림이 남을 수 있어 버전을 붙인다
@@ -483,13 +483,6 @@
       for (const x of [8, 20, 32, 44, 56]) { p('#f3efe2', x, 6, 8, 4); p('#c9c2ae', x, 9, 8, 1); p('#ffffff', x + 1, 4, 6, 2); }
       p('#6f9a5a', 15, 8, 4, 2); p('#b84a3a', 27, 8, 4, 2); p('#6f9a5a', 39, 8, 4, 2); p('#e9dba6', 51, 8, 4, 2);
       for (const x of [11, 35, 59]) { p('#ffffffaa', x, 1, 1, 2); p('#ffffff77', x + 1, 0, 1, 1); }
-    } else if (name === 'cradle') {
-      // 요람에 누운 갓난아이
-      cv = mk(24, 15); const g = cv.getContext('2d'), p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
-      p('#8a6238', 2, 7, 20, 7); p('#a87a48', 1, 6, 22, 2); p('#5a3e24', 3, 14, 18, 1);
-      for (let x = 4; x < 21; x += 3) p('#6a4a2a', x, 8, 1, 5); p('#6a4a2a', 2, 10, 20, 1);
-      p('#f3e6c8', 4, 3, 13, 4); p('#e0d0a8', 4, 6, 13, 1); p('#fff6e0', 5, 3, 10, 1);
-      p('#f0c8a0', 15, 1, 5, 5); p('#3a2a22', 15, 0, 5, 1); p('#3a2a22', 19, 1, 1, 2); p('#3a2a22', 16, 3, 1, 1); p('#b84a3a', 17, 4, 2, 1); p('#8fc0dc', 15, 4, 1, 1);
     } else {
       cv = mk(10, 26); const g = cv.getContext('2d'), p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
       p('#3a2a22', 4, 0, 2, 5); p('#15121d', 4, 1, 2, 1); p('#15121d', 4, 3, 2, 1); p('#5a5048', 1, 5, 8, 2);

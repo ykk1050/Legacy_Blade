@@ -287,3 +287,11 @@ body.lowfx .ctone.glowr { animation: none; }
 .ptip.dtip { top: 10px !important; bottom: auto; z-index: 60; }
 .mbox.withtip { margin-top: 110px; max-height: 590px; }
 .clog { position: absolute; right: 16px; top: 12px; z-index: 6; min-height: 48px; font-size: 16px; }
+
+/* 도입 장면: 인물이 바뀌는 컷의 넘어감 */
+.cact.xout { transition: margin-left .8s ease-in, opacity .8s ease-in; margin-left: -130px; opacity: 0; }
+.cact.xin { animation: cxin .8s ease-out both; }
+@keyframes cxin { from { margin-left: 80px; opacity: 0; } }
+/* 도입 장면: 대화 기록과 건너뛰기를 가로로 나란히 */
+.cine .skip { top: 12px; }
+.cine .clog { top: 12px; right: 172px; }

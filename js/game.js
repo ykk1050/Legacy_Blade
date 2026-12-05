@@ -244,7 +244,7 @@
   function cine(shots) {
     return new Promise((done) => {
       const seen = []; // 이 영상에서 지나온 대사(처음 이야기 보기에서는 게임 기록이 없어서 따로 모은다)
-      let si = 0, li = -1, typing = null, full = '', text = null, who = null, busy = false, faded = false;
+      let si = 0, li = -1, typing = null, full = '', text = null, who = null, busy = false, faded = false, xf = false;
       const rnd = Math.random;
       function build() {
         const sh = shots[si];
@@ -253,7 +253,7 @@
           const f = h('i', 'cflame'); f.style.left = ((sh.flames[0] || 90) + i * 34 + rnd() * 10) + 'px'; f.style.height = (90 + rnd() * 190) + 'px'; f.style.animationDelay = -rnd() + 's'; scene.appendChild(f);
         }
         (sh.actors || []).forEach((a) => {
-          const i = h('img', 'cact' + (a.sil ? ' sil' : '') + (a.cls ? ' ' + a.cls : '')); i.alt = '';
+          const i = h('img', 'cact' + (a.sil ? ' sil' : '') + (a.cls ? ' ' + a.cls : sh.xfade && !a.sil ? ' xin' : '')); i.alt = '';
           i.src = a.prop ? SP.prop(a.prop) : SP.fighter(a.k); if (a.who) i.dataset.who = a.who; if (a.id) i.dataset.id = a.id;
           i.style.cssText = 'left:' + a.x + 'px;bottom:' + a.y + 'px;width:' + a.s + 'px;' + (a.flip ? '--f:-1;' : '');
           scene.appendChild(i);
@@ -284,7 +284,13 @@
             faded = true; busy = true; li--; scene.appendChild(h('div', 'cout'));
             setTimeout(() => { busy = false; show(); }, lowFx ? 300 : 2600); return;
           }
+          const nx = shots[si + 1];
+          if (nx && nx.xfade && !xf) {   // 인물이 바뀌는 컷: 앞 그림을 먼저 내보낸다
+            xf = true; busy = true; li--; scene.querySelectorAll('.cact:not(.sil)').forEach((e) => e.classList.add('xout'));
+            setTimeout(() => { show(); }, lowFx ? 200 : 800); return;
+          }
           faded = false; si++; li = 0; if (si >= shots.length) { cleanup(); done(); return; } build();
+          if (xf) { xf = false; busy = true; setTimeout(() => { busy = false; }, lowFx ? 200 : 800); } else busy = false;
         }
         const ln = shots[si].lines[li], nm = Array.isArray(ln) ? ln[0] : '';
         full = Array.isArray(ln) ? ln[1] : ln; logAdd(nm, full); seen.push({ n: nm, t: full, k: '' }); who.textContent = nm;
