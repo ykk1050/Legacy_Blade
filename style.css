@@ -202,3 +202,26 @@ body.lowfx .ue .spr { transform: scaleX(-1); }
 .cfade { position: absolute; inset: 0; background: #000; z-index: 6; pointer-events: none; animation: cfade .7s forwards; }
 @keyframes cfade { to { opacity: 0; } }
 body.lowfx .ctone.fire, body.lowfx .cflame, body.lowfx .ctorch { animation: none; }
+
+/* 계절: 세 가지 일 고르기 */
+.crow.grid { display: grid; grid-template-columns: repeat(3, 384px); gap: 14px 18px; top: 128px; justify-content: center; }
+.opt.act { width: auto; min-height: 170px; display: flex; gap: 14px; align-items: center; text-align: left; padding: 14px 16px; }
+.opt.act img { width: 96px; height: 96px; flex: none; }
+.opt.act img.ic { background: #2a2030; padding: 16px; }
+.opt.act b { font-size: 21px; margin: 0 0 6px; line-height: 1.3; }
+.opt.act span { font-size: 16px; }
+.opt.act em { font-style: normal; font-size: 13px; background: #8a2f35; color: #fff; padding: 1px 8px; }
+.opt.bond { background: #f3e3d3; }
+.train .trainme { left: 20px; bottom: 6px; width: 160px; height: 160px; }
+.tset { position: absolute; right: 16px; top: 12px; min-height: 48px; font-size: 16px; z-index: 3; }
+
+/* 도입 장면: 잔움직임과 분위기 */
+.ctone.warm { background: radial-gradient(circle at 46% 58%, #ffb86a3d 0, #ffb86a14 34%, #0000 62%); }
+.ctone.hush { background: #060a1866; }
+.cact.sway { animation: csway 2.4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes csway { from { transform: scaleX(var(--f, 1)) translateY(0); } to { transform: scaleX(var(--f, 1)) translateY(-5px); } }
+.cact.hop { animation: chop 1.1s ease-in-out infinite; }
+@keyframes chop { 0%, 60%, 100% { transform: scaleX(var(--f, 1)) translateY(0); } 30% { transform: scaleX(var(--f, 1)) translateY(-14px); } }
+.cact.walk { animation: cwalk 3.2s ease-out both; }
+@keyframes cwalk { from { margin-left: 260px; opacity: 0; } 25% { opacity: 1; } }
+body.lowfx .cact.sway, body.lowfx .cact.hop { animation: none; }

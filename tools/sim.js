@@ -3,7 +3,9 @@
 const D = require('../js/data.js');
 require('../js/data2.js');
 require('../js/data3.js');
+require('../js/data4.js');
 const E = require('../js/engine.js');
+if (process.env.SIMTUNE) D.applyTune(JSON.parse(process.env.SIMTUNE));   // 난이도 시험용
 
 const N = +process.argv[2] || 4000;
 
@@ -88,6 +90,20 @@ function train2(h, key, rng) {
   else if (key === 'drill') { h.deck.push('formation'); h.maxHp += 4; h.hp += 4; }
   else train(h, key, rng);
 }
+// 한 계절: 수련과 인연 가운데 세 가지를 아무렇게나 고른다
+function season(h, s, rng) {
+  const opts = s.picks.concat(s.bonds || []); E.shuffle(opts, rng);
+  for (const k of opts.slice(0, D.SEASON_SLOTS)) {
+    const B = D.BONDS[k];
+    if (!B) { train2(h, k, rng); continue; }
+    const f = B.fx;
+    if (f.maxHp) { h.maxHp += f.maxHp; h.hp += f.maxHp; }
+    if (f.card) h.deck.push(f.card);
+    if (f.remove) { const i = h.deck.indexOf(f.remove); if (i >= 0) h.deck.splice(i, 1); }
+    if (f.gu) h.bondGu = (h.bondGu || 0) + f.gu;
+    if (f.kid) { h.kid = h.kid || {}; h.kid[f.kid] = (h.kid[f.kid] || 0) + 1; }
+  }
+}
 // 계승: 비전 n장 + 가전 + 업
 function inherit(old, n, rng) {
   const trait = pick(Object.keys(D.TRAITS), rng);
@@ -133,7 +149,7 @@ function run(seed) {
   const rng = E.mkRng(seed);
   // 1대
   const h = { hp: D.HERO_HP, maxHp: D.HERO_HP, deck: D.STARTER.slice(), bondGu: 0, mae: false };
-  for (const s of D.SEASONS) train(h, pick(s.picks, rng), rng);
+  for (const s of D.SEASONS) season(h, s, rng);
   const spar = (id, prize) => { const x = fight(h, id, rng); rec('1대 ' + D.ENEMIES[id].name, x.win, x.hp); if (x.win) h.deck.push(prize); };
   spar('guSpar', 'focus');
   if (h.bondGu >= 2) h.deck.push('ally');
@@ -154,13 +170,13 @@ function run(seed) {
   const heir = pick(Object.keys(D.HEIRS), rng);
   const special = h.deck.filter((id) => !D.STARTER.includes(id) && !['grudge', 'karma', 'ally', 'debt'].includes(id));
   E.shuffle(special, rng);
-  const g = { maxHp: D.HERO_HP + (heir === 'haram' ? 12 : 0) + Math.floor((h.maxHp - D.HERO_HP) / 2), deck: D.STARTER.concat(special.slice(0, 2)),
+  const g = { maxHp: D.HERO_HP + (heir === 'haram' ? 12 : 0) + ((h.kid || {})[heir] >= 2 ? D.KID_BONUS : 0) + Math.floor((h.maxHp - D.HERO_HP) / 2), deck: D.STARTER.concat(special.slice(0, 2)),
     trait: D.HEIRS[heir].trait, bondGu: h.bondGu, mae: h.mae };
   g.hp = g.maxHp;
   if (killed === true) g.deck.push('grudge', 'karma'); else if (killed === false) g.deck.push('debt');
   if (bossWin) g.deck.push('yeonbi');
   if (h.bondGu >= 2) g.deck.push('ally');
-  train(g, pick(D.SEASON_G2.picks, rng), rng);
+  season(g, D.SEASON_G2, rng);
   const first = killed === true ? 'dojin' : 'chasers';
   let ok = fightRec(g, first, rng, '2대 첫 싸움');
   if (ok) { reward(g, rng); rest(g); ok = fightRec(g, 'hobeop', rng, '2대 호법'); }
@@ -169,7 +185,7 @@ function run(seed) {
 
   // 3대
   const c = inherit(g, 3, rng);
-  for (const s of D.SEASONS_G3) train2(c, pick(s.picks, rng), rng);
+  for (const s of D.SEASONS_G3) season(c, s, rng);
   let cut = false;
   const win3 = expedition(c, 3, rng, () => { cut = rng() < 0.5; if (cut) c.deck.push('sever'); return true; });
   rec('3대: 설연까지 이김', win3, c.hp);
@@ -178,7 +194,7 @@ function run(seed) {
 
   // 4대
   const d = inherit(c, 3, rng);
-  for (const s of D.SEASONS_G4) train2(d, pick(s.picks, rng), rng);
+  for (const s of D.SEASONS_G4) season(d, s, rng);
   const win4 = expedition(d, 4, rng, () => {
     if (seo === 'ally') { d.deck.push('backsword'); return true; }
     if (seo === 'torn') { if (!fightRec(d, 'seorangTorn', rng, '4대 서랑(망설임)')) return false; d.deck.push('backsword'); }
@@ -190,7 +206,7 @@ function run(seed) {
 
   // 5대
   const e5 = inherit(d, 3, rng);
-  for (const s of D.SEASONS_G5) train2(e5, pick(s.picks, rng), rng);
+  for (const s of D.SEASONS_G5) season(e5, s, rng);
   e5.aid = pick(['cook', 'shield', seo === 'foe' ? 'pill' : 'wolf'], rng);
   let recd = false;
   const win5 = expedition(e5, 5, rng, () => { recd = rng() < 0.5; if (!recd) e5.deck.push('houselaw'); return true; });
@@ -199,7 +215,7 @@ function run(seed) {
 
   // 6대
   const f6 = inherit(e5, 3, rng);
-  for (const s of D.SEASONS_G6) train2(f6, pick(s.picks, rng), rng);
+  for (const s of D.SEASONS_G6) season(f6, s, rng);
   f6.aid = pick(['cook', 'shield', recd ? 'kin' : seo === 'foe' ? 'pill' : 'wolf'], rng);
   const win6 = expedition(f6, 6, rng, () => {
     if (recd) { f6.deck.push('kinblade'); return true; }

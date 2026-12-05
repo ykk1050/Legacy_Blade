@@ -45,10 +45,10 @@
     if (S.log.length > LOG_MAX) S.log.splice(0, S.log.length - LOG_MAX);
   }
   // 'h'=지금 주인공, 'r'=검을 받지 못한 동기(3장)
-  function whoKey(who) { return who === 'h' ? S.hero.look : who === 'r' ? S.rival.look : who; }
+  function whoKey(who) { return who === 'h' ? S.hero.look : who === 'r' ? S.rival.look : who === 'p' ? S.lineage[S.lineage.length - 1].look : who; }
   function speaker(who) {
     if (who === 'n') return '';
-    return who === 'h' ? S.hero.name : who === 'r' ? S.rival.name : SP.LOOKS[who].name;
+    return who === 'h' ? S.hero.name : who === 'r' ? S.rival.name : who === 'p' ? S.lineage[S.lineage.length - 1].name : SP.LOOKS[who].name;
   }
   function logModal() {
     const w = h('div', 'loglist');
@@ -146,9 +146,11 @@
     tog('효과음', () => SFX.isOn(), (v) => SFX.setOn(v));
     tog('배경음악', () => BGM.isOn(), (v) => BGM.setOn(v));
     tog('효과 줄이기', () => lowFx, (v) => { lowFx = v; store('dik_lowfx', v ? '1' : '0'); document.body.classList.toggle('lowfx', v); });
-    const t = h('button', 'btn sub wide', '처음 화면으로 (저장은 남음)');
-    t.onclick = () => location.reload();
-    w.appendChild(t);
+    if (S) {
+      const t = h('button', 'btn sub wide', '처음 화면으로 (저장은 남음)');
+      t.onclick = () => location.reload();
+      w.appendChild(t);
+    }
     w.appendChild(h('div', 'credit', '<a href="credits.html" target="_blank" rel="noopener">출처와 라이선스</a> · Created by gamtudyssam using AI · ' + D.VERSION));
     openModal('설정', w);
   }
@@ -318,21 +320,68 @@
   }
 
   // ---------- 수련 ----------
-  async function trainScene(season) {
-    const key = await new Promise((done) => {
+  // ---------- 계절: 한 계절에 세 가지 일을 한다(수련 + 식구들과 보내는 일) ----------
+  const MONTH = ['첫째 달', '둘째 달', '셋째 달'];
+  function parentFell() { const l = S.lineage[S.lineage.length - 1]; return !l || l.deeds.some((d) => /쓰러|돌아오지 못/.test(d)); }
+  function bondAlt(B) { return (B.alt === 'parent' && parentFell()) || (B.alt === 'father' && !S.bossWin) || (B.alt === 'rec' && !S.rec); }
+  function bondView(k) {
+    const B = D.BONDS[k];
+    const who = B.who === 'p' ? S.lineage[S.lineage.length - 1].look : B.who === 'r' ? S.rival.look
+      : B.who === 'sib' ? Object.keys(D.HEIRS).find((x) => x !== S.hero.look) : B.who;
+    return { name: fmt(bondAlt(B) && B.nameAlt ? B.nameAlt : B.name), text: B.text, who };
+  }
+  function bondLines(k) {
+    const v = ST.bond[k];
+    if (Array.isArray(v)) return v;
+    if (v.alive) return parentFell() ? v.fell : v.alive;
+    if (v.won) return S.bossWin ? v.won : v.dead;
+    if (v.rec) return S.rec ? v.rec : v.noRec;
+    return v[S.hero.look] || v.haram;
+  }
+  function pickActivity(season, opts, n) {
+    return new Promise((done) => {
       setScene('train', 'home'); refreshTop();
-      scene.appendChild(h('div', 'ctitle', season.name + ' · 이번 계절은 무엇에 힘을 쏟을까'));
-      const row = h('div', 'crow');
-      season.picks.forEach((k) => {
-        const T = D.TRAININGS[k];
-        const col = { atk: '#ffd9c2', def: '#cfe6ff', bond: '#ffc2d4', skill: '#e9dba6' }[T.icon];
-        const b = h('button', 'opt tall', '<img alt="" src="' + SP.icon(T.icon, col) + '"><b>' + T.name + '</b><span>' + T.text + '</span>');
-        b.onclick = () => done(k);
+      scene.appendChild(h('div', 'ctitle', season.name + ' · ' + MONTH[n] + ' (' + (n + 1) + '/' + D.SEASON_SLOTS + ') · 무엇을 하며 보낼까'));
+      const row = h('div', 'crow grid');
+      opts.forEach((k) => {
+        let b, name;
+        if (D.BONDS[k]) {
+          const v = bondView(k); name = v.name;
+          b = h('button', 'opt act bond', '<img alt="" src="' + SP.fighter(v.who) + '"><div><em>함께</em><b>' + v.name + '</b><span>' + v.text + '</span></div>');
+        } else {
+          const T = D.TRAININGS[k]; name = T.name;
+          const col = { atk: '#ffd9c2', def: '#cfe6ff', bond: '#ffc2d4', skill: '#e9dba6' }[T.icon];
+          b = h('button', 'opt act', '<img class="ic" alt="" src="' + SP.icon(T.icon, col) + '"><div><b>' + T.name + '</b><span>' + T.text + '</span></div>');
+        }
+        b.onclick = () => { logAdd('', '▶ ' + season.name + ' ' + MONTH[n] + ' — ' + name, 'pickline'); done(k); };
         row.appendChild(b);
       });
       scene.appendChild(row);
       const me = h('img', 'trainme'); me.alt = ''; me.src = SP.fighter(S.hero.look); scene.appendChild(me);
     });
+  }
+  async function doBond(k) {
+    const f = D.BONDS[k].fx, H = S.hero;
+    await dialog(bondLines(k), 'home');
+    if (f.maxHp) { H.maxHp += f.maxHp; H.hp += f.maxHp; }
+    if (f.card) H.deck.push(f.card);
+    if (f.remove) { const i = H.deck.indexOf(f.remove); if (i >= 0) H.deck.splice(i, 1); }
+    if (f.gu) S.bondGu += f.gu;
+    if (f.kid) { S.kid = S.kid || {}; S.kid[f.kid] = (S.kid[f.kid] || 0) + 1; }
+  }
+  // 한 가지를 마칠 때마다 저장한다. 도중에 껐다 켜면 남은 일부터 이어진다.
+  async function seasonRun(season) {
+    const id = S.gen + ':' + season.name;
+    if (!S.sea || S.sea.id !== id) S.sea = { id, done: [] };
+    while (S.sea.done.length < D.SEASON_SLOTS) {
+      const opts = season.picks.concat(season.bonds || []).filter((k) => !S.sea.done.includes(k));
+      const key = await pickActivity(season, opts, S.sea.done.length);
+      if (D.BONDS[key]) await doBond(key); else await doTraining(key, season);
+      S.sea.done.push(key); save();
+    }
+    return S.sea.done;
+  }
+  async function doTraining(key, season) {
     const H = S.hero;
     // 1대 가을의 대련은 저녁까지 미루지 않고 고른 즉시 겨룬다.
     if (key === 'spar' && season === D.SEASONS[2]) {
@@ -591,6 +640,7 @@
     if (S.bossWin) { nh.deck.push('yeonbi'); lines.push(['n', "가전검법: '연비' (" + E.describe('yeonbi') + ')']); }
     if (S.killed === true) { nh.deck.push('grudge', 'karma'); lines.push(['n', "원한: '원한의 일격'과 '업'. 그리고 어디선가 자라난 복수."]); }
     if (S.killed === false) { nh.deck.push('debt'); lines.push(['n', "인연: '빚진 목숨' (" + E.describe('debt') + '). 그리고 삿갓 쓴 누군가.']); }
+    if ((S.kid || {})[k] >= 2) { nh.maxHp += D.KID_BONUS; nh.hp = nh.maxHp; lines.push(['n', '함께 보낸 계절: 최대 체력 +' + D.KID_BONUS]); }
     if (S.bondGu >= 2) { nh.deck.push('ally'); lines.push(['gu', '나도 물려받게. 술값은 대를 이어 갚는 법이지.']); }
     S.lineage.push({ gen: 1, name: old.name, look: old.look, deeds: old.deeds });
     S.hero = nh; S.gen = 2;
@@ -865,11 +915,11 @@
   const FLOW = {
     async prologue() { await cine(ST.prologue); return 'intro'; },
     async intro() { await dialog(ST.intro.lines, 'home', 'table'); return 't0'; },
-    async t0() { await trainScene(D.SEASONS[0]); return 'e0'; },
+    async t0() { await seasonRun(D.SEASONS[0]); return 'e0'; },
     async e0() { await dialog(ST.eve0.lines, 'home'); return 't1'; },
-    async t1() { await trainScene(D.SEASONS[1]); return 'e1'; },
+    async t1() { await seasonRun(D.SEASONS[1]); return 'e1'; },
     async e1() { await dialog(ST.eve1.lines, 'home'); return 't2'; },
-    async t2() { await trainScene(D.SEASONS[2]); return 'e2'; },
+    async t2() { await seasonRun(D.SEASONS[2]); return 'e2'; },
     async e2() {
       if (S.guSparDone) { await dialog(ST.eve2.lines.slice(0, -1).concat([ST.eve2After]), 'home'); return 'depart'; }
       await dialog(ST.eve2.lines, 'home');
@@ -925,7 +975,7 @@
     async gwakWin() { await dialog(ST.gwakWin.lines, 'hall'); return 'succ'; },
     async fallen() { await dialog(ST.fallen.lines, 'home'); return 'succ'; },
     async succ() { await succession(); return 'g2t'; },
-    async g2t() { await trainScene(D.SEASON_G2); return 'g2e'; },
+    async g2t() { await seasonRun(D.SEASON_G2); return 'g2e'; },
     async g2e() { await dialog(ST.g2Eve.lines, 'home'); return 'g2a'; },
     async g2a() {
       const k = S.killed === true ? 'g2Kill' : S.killed === false ? 'g2Spare' : 'g2None';
@@ -969,8 +1019,8 @@
 
     // ----- 2장 -----
     async g3i() { await interlude(3); await dialog(ST.g3Intro.lines, 'home'); return 'g3t0'; },
-    async g3t0() { await trainScene(D.SEASONS_G3[0]); await dialog(ST.g3Eve0.lines, 'home'); return 'g3t1'; },
-    async g3t1() { await trainScene(D.SEASONS_G3[1]); await dialog(ST.g3Eve1.lines, 'home'); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
+    async g3t0() { await seasonRun(D.SEASONS_G3[0]); await dialog(ST.g3Eve0.lines, 'home'); return 'g3t1'; },
+    async g3t1() { await seasonRun(D.SEASONS_G3[1]); await dialog(ST.g3Eve1.lines, 'home'); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
     async exp() { return expStep(); },
     async g3win() {
       S.hero.deeds.push("지부장 설연을 꺾고 걷혀 간 검패를 돌려보냄. '쌍연비'를 남김"); S.hero.deck.push('yeonbi2');
@@ -978,8 +1028,8 @@
     },
     async g3fall() { S.fell = true; await dialog(ST.g3Fall.lines, 'home'); return 'g4i'; },
     async g4i() { await interlude(4); await dialog(ST.g4Intro.lines, 'home'); return 'g4t0'; },
-    async g4t0() { await trainScene(D.SEASONS_G4[0]); await dialog(ST.g4Eve0.lines, 'home'); return 'g4t1'; },
-    async g4t1() { await trainScene(D.SEASONS_G4[1]); await dialog(ST.g4Eve1.lines, 'home'); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
+    async g4t0() { await seasonRun(D.SEASONS_G4[0]); await dialog(ST.g4Eve0.lines, 'home'); return 'g4t1'; },
+    async g4t1() { await seasonRun(D.SEASONS_G4[1]); await dialog(ST.g4Eve1.lines, 'home'); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
     async g4win() {
       await dialog(ST.g4Win.lines, 'peak');
       const c = await choice('맹주의 자리', [
@@ -997,8 +1047,8 @@
 
     // ----- 3장 -----
     async g5i() { await interlude(5); await dialog(ST.g5IntroA.concat(ST.creed[S.ending2] || ST.creed.lose2, ST.g5IntroB), 'home'); return 'g5t0'; },
-    async g5t0() { await trainScene(D.SEASONS_G5[0]); await dialog(ST.g5Eve0.lines, 'home'); return 'g5t1'; },
-    async g5t1() { await trainScene(D.SEASONS_G5[1]); return 'g5c'; },
+    async g5t0() { await seasonRun(D.SEASONS_G5[0]); await dialog(ST.g5Eve0.lines, 'home'); return 'g5t1'; },
+    async g5t1() { await seasonRun(D.SEASONS_G5[1]); return 'g5c'; },
     async g5c() { await company(5); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
     async g5win() {
       S.hero.deeds.push("향주 이호의 화로를 엎고 타다 만 문패를 돌려줌. '삼연비'를 남김"); S.hero.deck.push('yeonbi3'); S.aid = null;
@@ -1007,12 +1057,12 @@
     async g5fall() { S.fell = true; S.aid = null; await dialog(ST.g5Fall.lines, 'home'); return 'g6i'; },
     async g6i() { await interlude(6); await dialog(ST.g6Intro.lines, 'home'); return 'g6t0'; },
     async g6t0() {
-      const key = await trainScene(D.SEASONS_G6[0]);
+      const did = await seasonRun(D.SEASONS_G6[0]);
       // 방금 장부를 읽었으면 다시 펴지 않고 이어서 간다.
-      await dialog(key === 'ledger' ? [ST.g6Eve0Open].concat(ST.g6Eve0.lines.slice(1)) : ST.g6Eve0.lines, 'home');
+      await dialog(did.includes('ledger') ? [ST.g6Eve0Open].concat(ST.g6Eve0.lines.slice(1)) : ST.g6Eve0.lines, 'home');
       return 'g6t1';
     },
-    async g6t1() { await trainScene(D.SEASONS_G6[1]); return 'g6c'; },
+    async g6t1() { await seasonRun(D.SEASONS_G6[1]); return 'g6c'; },
     async g6c() { await company(6); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
     async g6win() {
       await dialog(ST.g6Win.lines, 'vault');
@@ -1111,6 +1161,7 @@
     row.appendChild(n);
     box.appendChild(row);
     scene.appendChild(box);
+    const st = h('button', 'btn sub tset', '설정'); st.onclick = settingsModal; scene.appendChild(st);
     scene.appendChild(h('div', 'credit tfoot', '<a href="credits.html" target="_blank" rel="noopener">출처와 라이선스</a> · Created by gamtudyssam using AI · ' + D.VERSION));
   }
 

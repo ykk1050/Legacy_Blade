@@ -167,6 +167,7 @@
     ash:   { sky: ['#3a3038', '#5a4048', '#8a5848', '#c08858'], orb: [236, 82, 13, '#ffb070'], far: '#4a3c44', mid: '#3a3036', gr: '#504848', gr2: '#3c3636', extra: 'ash' },
     vault: { sky: ['#120e12', '#1c1418', '#2a1a1c', '#3a2220'], orb: [160, 92, 20, '#c8602a'], far: '#241a1c', mid: '#1a1416', gr: '#3a3030', gr2: '#2c2424', extra: 'vault' },
     // 도입 장면: 열 해 전 겨울밤의 검당, 그리고 이튿날 아침
+    snowday: { sky: ['#c9d6e2', '#d8e2ea', '#e6ecee', '#f0f1ec'], orb: [250, 40, 11, '#fffaf0'], far: '#aebccc', mid: '#94a6b8', gr: '#e4e8ee', gr2: '#ccd4de', extra: 'dojo', winter: true, lit: false },
     night: { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'dojo', winter: true },
     dawn:  { sky: ['#3a3a48', '#5a5660', '#8a7e7c', '#c0aa98'], orb: [58, 82, 9, '#f0d8c0'], far: '#4a4a58', mid: '#3c3c48', gr: '#9a9aa6', gr2: '#82828e', extra: 'ruin' },
     hall:  { sky: ['#12121f', '#1a1a2e', '#22223a', '#2c2c48'], orb: [70, 30, 13, '#e8e8f4'], far: '#1e1e33', mid: '#18182a', gr: '#3a3440', gr2: '#2e2a35', extra: 'hall' },
@@ -228,7 +229,7 @@
         p('#5a3e24', 258, 56, 12, 2); p('#5a3e24', 270, 50, 12, 2); p('#5a3e24', 262, 48, 2, 8); p('#5a3e24', 280, 44, 2, 6);
         p('#e8ecf8', 258, 55, 12, 1); p('#e8ecf8', 270, 49, 12, 1);
         p('#e8ecf8', 26, 45, 128, 2); p('#e8ecf8', 20, 61, 140, 1); p('#e8ecf8', 170, 95, 150, 1);
-        p('#ffd08a', 36, 72, 108, 34); p('#5a3a2a', 60, 72, 2, 34); p('#5a3a2a', 116, 72, 2, 34); p('#3a2a22', 80, 82, 20, 24);
+        if (P.lit !== false) { p('#ffd08a', 36, 72, 108, 34); p('#5a3a2a', 60, 72, 2, 34); p('#5a3a2a', 116, 72, 2, 34); p('#3a2a22', 80, 82, 20, 24); }
       } else { g.fillStyle = '#d98a8a'; for (let i = 0; i < 26; i++) g.fillRect(250 + Math.floor(rnd(i) * 40), 44 + Math.floor(rnd(i + 9) * 24), 4, 3); }
     }
     if (P.extra === 'ruin') {
@@ -301,7 +302,7 @@
   }
 
   // 인물 그림: img/chars/ (PixelLab). 그림이 없는 인물만 코드로 그린다.
-  const ART = ('seo_kneel seo_carry seo_still hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
+  const ART = ('seo_kneel seo_carry seo_still pro_father pro_wife pro_girl seo_polish pro_torch hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
     'hobeop gwak heukrang patrol lancer hunter monk yeomun seolyeon swordsman sisters guard dart danmok baek').split(' ');
   const POOL = { m: [0, 1, 2, 3, 4, 5].map((i) => 'heir_m' + i), f: [0, 1, 2, 3, 4, 5].map((i) => 'heir_f' + i) };
   // 같은 이름으로 그림을 바꾸면 옛 그림이 남을 수 있어 버전을 붙인다
