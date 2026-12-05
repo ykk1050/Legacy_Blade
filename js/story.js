@@ -3,14 +3,14 @@
 window.STORY = {
   // 도입 장면. bg=배경, tone=색조, fx=눈·불티, actors=세울 그림(k 인물/prop 소품, x·y 위치, s 크기, sil 그림자)
   prologue: [
-    { bg: 'night', fx: 'snow', actors: [{ k: 'hero', x: 430, y: 236, s: 192, sil: true, flip: true }, { k: 'hero', x: 650, y: 236, s: 192 }],
+    { bg: 'night', fx: 'snow', actors: [{ k: 'seo_still', x: 400, y: 236, s: 256, sil: true }, { k: 'seo_still', x: 660, y: 236, s: 192, flip: true }],
       lines: ['열 해 전, 겨울.', '연가 검당. 낮에는 기합 소리가, 밤에는 아이들 웃음소리가 담을 넘던 집.', '서진은 그 집의 아들이었고, 남편이었고, 아버지였다.'] },
     { bg: 'night', fx: 'snow', tone: 'dusk', actors: [{ k: 'chaser', x: 760, y: 236, s: 192, sil: true, flip: true, cls: 'in' }, { k: 'gwak', x: 900, y: 236, s: 256, sil: true, flip: true, cls: 'in' }, { k: 'chaser', x: 1090, y: 236, s: 192, sil: true, flip: true, cls: 'in' }],
       torch: [800, 960, 1130],
       lines: ['그 밤, 횃불이 담을 넘었다.', '흑랑문. 이유는 한마디도 없었다.'] },
-    { bg: 'night', fx: 'ember', tone: 'fire', flames: true, actors: [{ k: 'hero', x: 300, y: 236, s: 256, sil: true }],
+    { bg: 'night', fx: 'ember', tone: 'fire', flames: true, actors: [{ k: 'seo_still', x: 300, y: 236, s: 256, sil: true }, { k: 'seo_carry', x: 780, y: 236, s: 192, cls: 'run' }],
       lines: ['검당이 탔다.', '아버지는 무너지는 대들보 아래에서, 끝까지 서 있었다.', '서진은 어린 것들을 안고 불 속을 빠져나왔다.', '돌아보았을 때, 아이들의 어머니는 아직 안에 있었다.'] },
-    { bg: 'dawn', fx: 'snow', tone: 'cold', actors: [{ prop: 'sword', x: 548, y: 244, s: 60 }, { k: 'hero', x: 660, y: 236, s: 192, flip: true, cls: 'grief' }],
+    { bg: 'dawn', fx: 'snow', tone: 'cold', actors: [{ prop: 'sword', x: 548, y: 244, s: 60 }, { k: 'seo_kneel', x: 650, y: 236, s: 192, flip: true, cls: 'grief' }],
       lines: ['아침. 눈은 재 위에도 똑같이 내렸다.', '남은 것은 그을린 검 한 자루, 그리고 품 안에서 우는 아이들.', '서진은 울지 않았다. 울 차례가 오지 않았다.'] },
     { bg: 'dawn', fx: 'ember', tone: 'black', actors: [{ prop: 'sword', x: 580, y: 196, s: 120, cls: 'glint' }],
       lines: ['그날부터 서진은 하루도 빠짐없이 검을 닦았다.', '불을 놓은 자들의 붉은 문을, 제 손으로 두드릴 날을 세면서.', '그리고, 열 해.'] },

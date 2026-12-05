@@ -188,7 +188,9 @@ body.lowfx .ue .spr { transform: scaleX(-1); }
 .ctone.cold { background: #8090b01f; }
 .ctone.black { background: radial-gradient(circle at 50% 45%, #2a1418 0, #07060a 60%); z-index: 1; }
 @keyframes flick { 50% { opacity: .72; } }
-.cact.grief { filter: brightness(.38) saturate(.5); }
+.cact.grief { filter: brightness(.8) saturate(.7); }
+.cact.run { animation: crun 2.2s ease-out both; }
+@keyframes crun { from { margin-left: -360px; } }
 .cact.glint { filter: drop-shadow(0 0 18px #ff9a4a66); }
 .cflame { position: absolute; bottom: 300px; width: 56px; z-index: 1; background: linear-gradient(to top, #ffe08a, #ff9a4a 35%, #c8401a 80%); clip-path: polygon(50% 0, 62% 18%, 58% 30%, 80% 46%, 74% 60%, 100% 78%, 100% 100%, 0 100%, 0 74%, 22% 58%, 16% 44%, 40% 28%, 38% 14%); transform-origin: bottom; animation: flame .4s steps(2) infinite alternate; }
 @keyframes flame { from { transform: scaleY(1); } to { transform: scaleY(.72) translateX(6px); } }
