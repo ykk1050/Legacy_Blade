@@ -520,7 +520,9 @@
 
   async function succession() {
     const old = S.hero;
-    await dialog(ST.succession.lines, 'home');
+    const sl = ST.succession.lines.slice();
+    if (S.bossWin) sl.splice(2, 0, ST.succSeojin); // 1대가 살아 돌아왔으면 그 자리에 있다
+    await dialog(sl, 'home');
     const k = await heirPick();
     const HR = D.HEIRS[k];
     const elig = old.deck.filter((id) => !D.STARTER.includes(id) && !['grudge', 'karma', 'ally', 'debt', 'yeonbi'].includes(id));
@@ -613,9 +615,9 @@
   // 세월 → 혼인 → 후계자 → 비전. ng = 다음 대(3 또는 4)
   async function interlude(ng) {
     const old = S.hero, fell = heroFell();
-    const years = ng === 3 ? ST.yearsG3.concat(ST[{ spared: 'seoSpared', killed: 'seoKilled', lose: 'seoLose' }[arc1Group()]], ST.seoName) : ng === 4 ? ST.yearsG4
+    // 순서: 혼담 → 혼인 → 세월 → 아이들이 자람. (세월이 먼저 흐른 뒤에 혼담이 오면 어색하다)
+    const years = ng === 3 ? ST[{ spared: 'seoSpared', killed: 'seoKilled', lose: 'seoLose' }[arc1Group()]].concat(ST.yearsG3, ST.seoName) : ng === 4 ? ST.yearsG4
       : ng === 5 ? ST.yearsG5.concat(ST.yearsG5End[S.ending2] || ST.yearsG5End.lose2, seo5()) : ST.yearsG6.concat(S.rec ? ST.yearsG6Rec : ST.yearsG6NoRec);
-    await dialog(years, 'home');
     let sp = null;
     if (!fell) {
       await dialog(ST[{ 3: 'marry', 4: 'marry4', 5: 'marry5', 6: 'marry6' }[ng]], 'home');
@@ -629,15 +631,15 @@
       }), 'home');
       S.spouseKey = keys[c]; S.spouses = wed.concat([keys[c]]); sp = D.SPOUSES[keys[c]];
       old.deeds.push(sp.house + ' ' + josa(sp.name, '과와') + ' 혼인함');
-      await dialog([['n', ST.spouse[keys[c]]]].concat(ST.grown), 'home');
-    } else await dialog(ST.noMarry, 'home');
+      await dialog([['n', ST.spouse[keys[c]]]].concat(years, ST.grown), 'home');
+    } else await dialog([ST.noMarry[0]].concat(years, [ST.noMarry[1]]), 'home');
     const cands = makeHeirs(old, sp, ng);
     const key = await heirPick(cands);
     const pick = cands.find((x) => x.key === key);
     // 검을 받지 못한 아이들. 족보에는 없지만 이름은 남겨 둔다.
     const others = cands.filter((x) => x.key !== key);
     S.side = (S.side || []).concat(others.map((o) => o.name));
-    if (ng === 5) { const r = others.find((o) => o.role !== '제자') || others[0]; S.rival = { name: r.name, look: r.look, g: r.g }; S.rec = null; setRival(); }
+    if (ng === 5) { const r = cands[[1, 2, 1][cands.indexOf(pick)]]; S.rival = { name: r.name, look: r.look, g: r.g }; S.rec = null; setRival(); }
     const elig = old.deck.filter((id) => !D.STARTER.includes(id) && id !== 'karma' && D.CARDS[id].kind !== '가전');
     let inh = elig;
     if (elig.length > 3) inh = await cardPick(old.name + '의 검에서 물려줄 비전 3장을 고른다', elig, 3, false);
@@ -718,7 +720,7 @@
     },
     async g4seo() {
       const seo = seoState();
-      if (seo === 'ally') { await dialog(ST.g4SeoAlly.lines, 'peak'); S.hero.deck.push('backsword'); S.hero.deeds.push('돌아온 서랑에게서 검보를 돌려받음'); return true; }
+      if (seo === 'ally') { await dialog(S.seoCut === false ? ST.g4SeoAlly.lines : ST.g4SeoAllyUnmet, 'peak'); S.hero.deck.push('backsword'); S.hero.deeds.push('돌아온 서랑에게서 검보를 돌려받음'); return true; }
       await dialog(ST[seo === 'torn' ? 'g4SeoTorn' : 'g4SeoFoe'].lines, 'peak');
       if (!(await battle(seo === 'torn' ? 'seorangTorn' : 'seorang'))) { S.hero.deeds.push('서랑에게 쓰러짐'); return false; }
       if (seo === 'torn') { S.hero.deck.push('backsword'); S.hero.deeds.push('망설이는 서랑을 꺾고 검보를 돌려받음'); await dialog(ST.g4SeoTornWin.lines, 'peak'); }
@@ -884,11 +886,11 @@
       await dialog(ST[k].lines, 'road'); await rewardAndRest(); return 'hobeop';
     },
     async hobeop() {
-      await dialog(ST.hobeop.lines, 'gate');
+      await dialog(S.killed != null ? ST.hobeopOpened : ST.hobeop.lines, 'gate');
       if (await battle('hobeop')) return 'hobeopR';
       S.hero.deeds.push('호법 철담에게 쓰러짐'); return 'endLose';
     },
-    async hobeopR() { S.hero.deeds.push('서른 해 닫혀 있던 붉은 문을 엶'); await rewardAndRest(); return 'final'; },
+    async hobeopR() { S.hero.deeds.push(S.killed != null ? '열다섯 해 만에 붉은 문을 다시 엶' : '서른 해 닫혀 있던 붉은 문을 엶'); await rewardAndRest(); return 'final'; },
     async final() {
       await dialog(ST.final.lines, 'hall');
       if (await battle('heukrang')) return 'finalWin';
