@@ -31,7 +31,7 @@ window.STORY = {
     { bg: 'back', fx: 'ember', tone: 'glowr', flames: [870, 11], cut: true, torch: [1010, 1150], actors: [{ k: 'chaser', x: 1090, y: 236, s: 192, sil: true, flip: true, cls: 'in' }, { k: 'pro_torch', x: 940, y: 236, s: 208, sil: true, flip: true, cls: 'in' }, { k: 'wife_block', who: '아내', x: 560, y: 236, s: 208, flip: true }, { k: 'seo_hold', x: 340, y: 236, s: 208 }, { k: 'kid_haram_fear', x: 250, y: 236, s: 128 }],
       lines: ['아내가 잠든 소율을 서진의 품에 밀어 넣고, 하람을 아버지 쪽으로 보냈다.', ['아내', '하람아, 아버지 소매 놓지 마.']] },
     { bg: 'back', fx: 'ember', tone: 'glowr', flames: [870, 11], cut: true, torch: [1010, 1150], torchIn: 'still', actors: [{ k: 'chaser', x: 1090, y: 236, s: 192, sil: true, flip: true }, { k: 'pro_torch', x: 940, y: 236, s: 208, sil: true, flip: true }, { k: 'wife_block', who: '아내', x: 500, y: 236, s: 208, flip: true, cls: 'shovel' }, { k: 'seo_hold', x: 340, y: 236, s: 208, cls: 'togate' }, { k: 'kid_haram_fear', x: 250, y: 236, s: 128, cls: 'togate2' }],
-      lines: ['그리고 두 손으로, 서진의 가슴을 힘껏 밀었다.'] },
+      lines: ['그리고 서진을 있는 힘껏 밀었다.'] },
     // 담 밖
     { bg: 'out', fx: 'snow', tone: 'glowr', actors: [{ k: 'kid_haram_fear', x: 540, y: 236, s: 128 }, { k: 'seo_hold', who: '서진', x: 670, y: 236, s: 208, cls: 'poundr' }],
       lines: ['문이 닫혔다. 안에서 빗장 걸리는 소리가 났다.', ['서진', '여보! 문을 여시오!'], ['아내', '가요. 더 늦기 전에.'], '하람이 소매를 당겼다.'] },
