@@ -991,7 +991,9 @@
     async g2e() { await dialog(ST.g2Eve.lines, 'home'); return 'g2a'; },
     async g2a() {
       const k = S.killed === true ? 'g2Kill' : S.killed === false ? 'g2Spare' : 'g2None';
-      await dialog(ST[k].lines, 'road');
+      const gl = ST[k].lines.slice();
+      if (k === 'g2Spare' && S.bossWin) gl.splice(gl.length - 1, 0, ST.g2SpareAlive);   // 1대가 살아 있으면 까닭을 한 줄 더한다
+      await dialog(gl, 'road');
       const en = S.killed === true ? 'dojin' : 'chasers';
       if (await battle(en)) return 'g2aR';
       S.hero.deeds.push(D.ENEMIES[en].name + '에게 쓰러짐'); return 'endLose';
@@ -999,7 +1001,7 @@
     async g2aR() {
       const k = S.killed === true ? 'g2FirstWinKill' : S.killed === false ? 'g2FirstWinSpare' : 'g2FirstWinNone';
       S.hero.deeds.push(S.killed === true ? '복수귀 도진을 꺾음' : S.killed === false ? '도윤과 함께 추격대를 물리침' : '추격대를 물리침');
-      await dialog(ST[k].lines, 'road'); await rewardAndRest(); return 'hobeop';
+      await dialog(k === 'g2FirstWinSpare' && S.bossWin ? ST[k].lines.slice(0, -1).concat([ST.g2FirstWinSpareAlive]) : ST[k].lines, 'road'); await rewardAndRest(); return 'hobeop';
     },
     async hobeop() {
       await dialog(S.killed != null ? ST.hobeopOpened : ST.hobeop.lines, 'gate');
