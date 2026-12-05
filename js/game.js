@@ -457,7 +457,7 @@
         '<div id="hand"></div>' +
         '<button class="btn" id="endTurn">턴 넘기기</button>' +
         '<button class="btn sub" id="helpBtn" aria-label="싸우는 법">?</button>' +
-        '<div id="floaters"></div><div id="banner"></div>';
+        '<div id="floaters"></div><div id="banner"></div><div id="tip" hidden></div>';
       $('#endTurn').onclick = endTurn;
       $('#helpBtn').onclick = helpModal;
       syncView(); renderAll(); refreshTop();
@@ -474,19 +474,19 @@
     const b = B.b, c = (u) => ({ hp: u.hp, maxHp: u.maxHp, block: u.block, str: u.str, weak: u.weak, vuln: u.vuln, bleed: u.bleed });
     B.view = { p: c(b.p), e: c(b.e) };
   }
-  function hudHtml(name, u) {
+  function hudHtml(name, u, who) {
     const chips = [];
-    if (u.block) chips.push('<i class="c-block">방어 ' + u.block + '</i>');
-    if (u.str) chips.push('<i class="c-str">힘 ' + u.str + '</i>');
-    if (u.weak) chips.push('<i class="c-bad">약화 ' + u.weak + '</i>');
-    if (u.vuln) chips.push('<i class="c-bad">취약 ' + u.vuln + '</i>');
-    if (u.bleed) chips.push('<i class="c-bleed">출혈 ' + u.bleed + '</i>');
+    if (u.block) chips.push('<i class="c-block" data-w="' + who + '" data-k="block" data-n="' + u.block + '">방어 ' + u.block + '</i>');
+    if (u.str) chips.push('<i class="c-str" data-w="' + who + '" data-k="str" data-n="' + u.str + '">힘 ' + u.str + '</i>');
+    if (u.weak) chips.push('<i class="c-bad" data-w="' + who + '" data-k="weak" data-n="' + u.weak + '">약화 ' + u.weak + '</i>');
+    if (u.vuln) chips.push('<i class="c-bad" data-w="' + who + '" data-k="vuln" data-n="' + u.vuln + '">취약 ' + u.vuln + '</i>');
+    if (u.bleed) chips.push('<i class="c-bleed" data-w="' + who + '" data-k="bleed" data-n="' + u.bleed + '">출혈 ' + u.bleed + '</i>');
     return '<div class="hname">' + name + '</div><div class="hbar' + (u.block ? ' shield' : '') + '"><div style="width:' + (100 * u.hp / u.maxHp) + '%"></div><span>' + u.hp + ' / ' + u.maxHp + '</span></div><div class="chips">' + chips.join('') + '</div>';
   }
   function renderUnits() {
     if (!B) return;
-    $('#hudP').innerHTML = hudHtml(S.hero.name, B.view.p);
-    $('#hudE').innerHTML = hudHtml(D.ENEMIES[B.b.enemyId].name, B.view.e);
+    $('#hudP').innerHTML = hudHtml(S.hero.name, B.view.p, 'p');
+    $('#hudE').innerHTML = hudHtml(D.ENEMIES[B.b.enemyId].name, B.view.e, 'e');
   }
   function renderIntent() {
     const b = B.b, el = $('#intent');
@@ -504,13 +504,17 @@
   }
   function renderHand() {
     const b = B.b, hand = $('#hand');
-    hand.innerHTML = '';
+    hand.innerHTML = ''; B.sel = -1; if (B.tipKey && B.tipKey[0] === 'c') hideTip();
     const n = b.hand.length, w = 150, gap = n > 6 ? Math.floor((900 - w) / (n - 1)) - w : 10;
     b.hand.forEach((id, i) => {
       const c = cardEl(id, b);
       c.style.marginLeft = i ? gap + 'px' : '0';
       if (!E.canPlay(b, i)) c.classList.add('no');
-      c.onclick = () => playCard(i, c);
+      c.onclick = () => {
+        // 터치 화면: 첫 터치는 카드를 올리고 설명을 보이며, 올라온 카드를 다시 터치하면 쓴다.
+        if (COARSE && !B.busy && B.sel !== i) { selectCard(i); return; }
+        playCard(i, c);
+      };
       hand.appendChild(c);
     });
     $('#energy b').textContent = b.energy;
@@ -592,6 +596,7 @@
   }
   async function playCard(i, el) {
     if (!B || B.busy || !modal.hidden) return;
+    hideTip();
     if (!E.canPlay(B.b, i)) { anim(el, 'nope', 300); return; }
     B.busy = true;
     el.classList.add('played');
@@ -603,6 +608,7 @@
   }
   async function endTurn() {
     if (!B || B.busy || !modal.hidden) return;
+    hideTip();
     B.busy = true; renderHand();
     const ev = E.endTurn(B.b);
     $('#hand').innerHTML = '';
@@ -613,6 +619,65 @@
     if (!B || B.busy || !modal.hidden) return;
     if (ev.key >= '1' && ev.key <= '9') { const c = $('#hand').children[+ev.key - 1]; if (c) playCard(+ev.key - 1, c); }
     if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); endTurn(); }
+  });
+
+
+  // ---------- 터치 설명 ----------
+  const COARSE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  function showTip(key, html) {
+    const el = $('#tip'); if (!el) return;
+    B.tipKey = key; el.innerHTML = html; el.hidden = false;
+  }
+  function hideTip() {
+    if (B) B.tipKey = null;
+    const el = $('#tip'); if (el) el.hidden = true;
+    if (B && B.sel >= 0) { B.sel = -1; document.querySelectorAll('#hand .card.lift').forEach((c) => c.classList.remove('lift')); }
+  }
+  function cardTip(id, b) {
+    const c = D.CARDS[id], L = [];
+    if (c.unplayable) L.push('쓸 수 없는 카드');
+    if (c.endHurt) L.push('턴이 끝날 때 손에 있으면 체력 -' + c.endHurt);
+    for (const f of c.fx) {
+      if (f.dmg != null) { const n = E.describe(id, b).match(/피해 (\d+)/); const v = n ? n[1] : f.dmg; L.push('피해 ' + v + (f.times > 1 ? ' ×' + f.times : '') + ' : 적에게 ' + (f.times > 1 ? v + '씩 ' + f.times + '번 ' : v + ' ') + '피해'); }
+      if (f.dmgRand) L.push('피해 ' + f.dmgRand[0] + '~' + f.dmgRand[1] + ' : 그날 기분에 따라 적에게 피해');
+      if (f.block) L.push('방어 ' + f.block + ' : 상대의 공격 피해 ' + f.block + ' 감소');
+      if (f.vuln) L.push('취약 ' + f.vuln + ' : ' + f.vuln + '턴 동안 적이 받는 피해 1.5배');
+      if (f.weak) L.push('약화 ' + f.weak + ' : ' + f.weak + '턴 동안 적이 주는 피해 25% 감소');
+      if (f.bleed) L.push('출혈 ' + f.bleed + ' : 적의 턴이 시작될 때 ' + f.bleed + ' 피해, 매번 1씩 줄어듦');
+      if (f.str) L.push('힘 +' + f.str + ' : 공격할 때마다 피해 +' + f.str);
+      if (f.energy) L.push('기 +' + f.energy + ' : 이번 턴 기를 ' + f.energy + ' 얻음');
+      if (f.heal) L.push('회복 ' + f.heal + ' : 체력 ' + f.heal + ' 회복');
+      if (f.draw) L.push('뽑기 ' + f.draw + ' : 카드 ' + f.draw + '장을 뽑음');
+      if (f.addCard) L.push("'" + D.CARDS[f.addCard].name + "' 카드가 덱에 섞임");
+    }
+    if (c.exhaust) L.push('소멸 : 이번 싸움에서 한 번만 쓸 수 있음');
+    return '<b>' + c.name + ' (기 ' + (c.unplayable ? '✕' : c.cost) + ')</b>' + L.map((t) => '<div>' + t + '</div>').join('');
+  }
+  function statusTip(who, k, n) {
+    const mine = who === 'p';
+    const T = {
+      block: mine ? '방어 ' + n + ' : 상대의 공격 피해 ' + n + ' 감소 (내 다음 턴이 올 때까지)' : '방어 ' + n + ' : 내 공격 피해 ' + n + ' 감소 (적의 다음 턴이 올 때까지)',
+      str: '힘 ' + n + ' : 공격할 때마다 피해 +' + n,
+      weak: '약화 ' + n + ' : ' + (mine ? '내가' : '적이') + ' 주는 피해 25% 감소 (' + n + '턴)',
+      vuln: '취약 ' + n + ' : ' + (mine ? '내가' : '적이') + ' 받는 피해 1.5배 (' + n + '턴)',
+      bleed: '출혈 ' + n + ' : ' + (mine ? '내' : '적의') + ' 턴이 시작될 때 ' + n + ' 피해, 매번 1씩 줄어듦',
+    };
+    return T[k];
+  }
+  function selectCard(i) {
+    if (!B) return;
+    B.sel = i;
+    [...$('#hand').children].forEach((c, j) => c.classList.toggle('lift', j === i));
+    showTip('c' + i, cardTip(B.b.hand[i], B.b));
+  }
+  document.addEventListener('click', (ev) => {
+    if (!B || !$('#tip')) return;
+    const chip = ev.target.closest && ev.target.closest('.chips i');
+    if (chip) {
+      const key = 's' + chip.dataset.w + chip.dataset.k;
+      if (B.tipKey === key) hideTip();
+      else { hideTip(); showTip(key, statusTip(chip.dataset.w, chip.dataset.k, chip.dataset.n)); }
+    } else if (!ev.target.closest('.card, #modal, #helpBtn')) hideTip();
   });
 
   // ---------- 계승 ----------
