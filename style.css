@@ -276,3 +276,6 @@ body.lowfx .ctone.glowr { animation: none; }
 .card.lift { transform: translateY(-40px); z-index: 6; outline: 4px solid #f2b45a; }
 #tip { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); max-width: 620px; min-width: 300px; padding: 10px 18px; background: #15121df2; border: 3px solid #e9dba6; font-size: 20px; line-height: 1.5; text-align: center; z-index: 11; pointer-events: none; }
 #tip b { display: block; color: #f2b45a; font-weight: normal; margin-bottom: 2px; }
+.chips i.sel { border: 2px solid #f2b45a; box-shadow: 0 0 0 2px #f2b45a; }
+#intent span { cursor: pointer; } #intent span.sel { border-color: #f2b45a; box-shadow: 0 0 0 2px #f2b45a; }
+#intent { z-index: 12; }
