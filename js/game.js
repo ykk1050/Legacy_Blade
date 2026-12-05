@@ -253,7 +253,7 @@
           scene.appendChild(d);
         }
         scene.appendChild(h('div', 'lbar t')); scene.appendChild(h('div', 'lbar b'));
-        text = h('div', 'ctext'); scene.appendChild(text); who = h('div', 'cname'); scene.appendChild(who);
+        text = h('div', 'ctext'); scene.appendChild(text); who = h('div', 'cwho'); scene.appendChild(who);
         scene.appendChild(h('div', 'dhint chint', '▼'));
         if (!sh.cut) scene.appendChild(h('div', 'cfade'));
         const tap = h('div', 'dtap'); tap.addEventListener('click', adv); scene.appendChild(tap);
@@ -373,7 +373,7 @@
   }
   async function doBond(k) {
     const f = D.BONDS[k].fx, H = S.hero;
-    await dialog(bondLines(k), 'home');
+    const B = D.BONDS[k]; await dialog(bondLines(k), (bondAlt(B) && B.bgAlt) || B.bg || 'home');
     if (f.maxHp) { H.maxHp += f.maxHp; H.hp += f.maxHp; }
     if (f.card) H.deck.push(f.card);
     if (f.remove) { const i = H.deck.indexOf(f.remove); if (i >= 0) H.deck.splice(i, 1); }
@@ -401,12 +401,13 @@
       await guSpar(); S.guSparDone = true;
       return key;
     }
-    await dialog(ST.train[ST.train[key + S.gen] ? key + S.gen : key], 'home');
+    const tbg = D.TRAININGS[key].bg || 'home';
+    await dialog(ST.train[ST.train[key + S.gen] ? key + S.gen : key], tbg);
     if (key === 'shrine') {
       const anc = [S.lineage[0]].concat(pickN(S.lineage.slice(1), 2)), cid = (a) => 'anc_' + ancTrait(a);
       const c = await choice('어느 선대의 검을 닦을 것인가', anc.map((a) => ({ label: a.gen + '대 ' + a.name, sub: D.CARDS[cid(a)].name + '<br>' + E.describe(cid(a)), img: a.look })), 'home');
       H.deck.push(cid(anc[c])); S.ancName = anc[c].name;
-      await dialog(ST.shrineGot, 'home');
+      await dialog(ST.shrineGot, tbg);
     }
     if (key === 'ledger') { H.deck.push('ledger'); H.maxHp += 3; H.hp += 3; }
     if (key === 'pot') H.deck.push('bigpot');

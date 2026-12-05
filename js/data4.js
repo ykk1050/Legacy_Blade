@@ -75,6 +75,15 @@
   D.SEASONS_G6[0].bonds = ['g6_r', 'g6_dalrae', 'g6_jangbaek'];
   D.SEASONS_G6[1].bonds = ['g6_parent', 'g6_chicken', 'g6_wall'];
 
+  // 장소: 일마다 어울리는 배경(없으면 집 마당). 사정이 달라 장면이 바뀌는 일은 뒤의 것을 쓴다.
+  const TBG = { inner: 'falls', chicken: 'market', drink: 'market', herb: 'hill', copy: 'room', cook: 'kitchen', grave: 'grave', shrine: 'shrine', ledger: 'room', pot: 'kitchen' };
+  for (const k of Object.keys(TBG)) if (D.TRAININGS[k]) D.TRAININGS[k].bg = TBG[k];
+  const BBG = { g1_fish: 'stream', g1_roof: 'roof', g1_seok: 'door', g1_night: 'homenight', g1_market: 'market', g1_cake: 'kitchen', g1_seok2: 'door', g1_mae: 'kitchen',
+    g2_father: ['home', 'shrine'], g2_sib: 'homenight', g3_mae: 'kitchen', g3_seo1: 'stream', g3_parent: ['home', 'shrine'], g3_seo2: 'room', g3_jang: 'market', g3_mae2: 'grave',
+    g4_mae: 'room', g4_parent: ['door', 'shrine'], g4_room: 'room', g4_mae2: 'room', g4_gate: 'door', g5_parent: ['homenight', 'shrine'], g5_r2: 'roof', g5_janggu: 'kitchen', g5_mae: 'kitchen',
+    g6_r: 'room', g6_jangbaek: 'kitchen', g6_parent: ['shrine', 'shrine'], g6_wall: 'wall' };
+  for (const k of Object.keys(BBG)) { const v = BBG[k]; D.BONDS[k].bg = Array.isArray(v) ? v[0] : v; if (Array.isArray(v)) D.BONDS[k].bgAlt = v[1]; }
+
   // 한 계절에 세 가지 일을 하게 되면서 주인공이 강해진 만큼 적을 올린다. [체력 배수, 공격 배수]
   D.TUNE = { gwak: [1.13, 1.1] };
   for (const id of 'bandit doyun dojin chasers hobeop heukrang patrol lancer hunter monk yeomun seolyeon swordsman sisters guard dart danmok seorang seorangTorn baek n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one rival mumyeong'.split(' ')) D.TUNE[id] = [1.1, 1.1];
