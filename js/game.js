@@ -286,7 +286,7 @@
       await dialog(ST.sparNow, 'home');
       H.deck.push('counter'); S.bondGu++;
       await guSpar(); S.guSparDone = true;
-      return;
+      return key;
     }
     await dialog(ST.train[ST.train[key + S.gen] ? key + S.gen : key], 'home');
     if (key === 'shrine') {
@@ -309,6 +309,7 @@
     if (key === 'drink') { H.deck.push('drunk'); S.bondGu++; H.deeds.push('주막 지붕 위에서 깨어남'); }
     if (key === 'herb') { S.mae = true; H.maxHp += 4; H.hp += 4; }
     if (key === 'copy') ['slash', 'guard'].forEach((id) => { const i = H.deck.indexOf(id); if (i >= 0) H.deck.splice(i, 1); });
+    return key;
   }
 
   async function rewardAndRest() {
@@ -825,7 +826,7 @@
       return 'bandit';
     },
     async bandit() { await dialog(ST.bandit.lines, 'road'); return (await battle('bandit')) ? 'banditR' : lose1('산적 장삼'); },
-    async banditR() { S.hero.deeds.push('산적 장삼을 꺾고 떡 하나를 나눠 줌'); await rewardAndRest(); await dialog(ST.banditWin.lines, 'road'); return 'inn'; },
+    async banditR() { S.hero.deeds.push('산적 장삼을 꺾고 떡 하나를 나눠 줌'); await dialog(ST.banditWin.lines, 'road'); await rewardAndRest(); return 'inn'; },
     async inn() {
       await dialog(ST.inn.lines, 'road');
       const c = await choice('주모의 부탁', [
@@ -845,7 +846,6 @@
     async doyun() {
       await dialog(ST.doyun.lines, 'gate');
       if (!(await battle('doyun'))) return lose1('문지기 도윤');
-      await rewardAndRest(); S.doyunPaid = true;
       return 'cross';
     },
     async cross() {
@@ -857,7 +857,7 @@
       S.killed = c === 0;
       if (S.killed) { S.hero.deck.push('grudge'); S.hero.deeds.push('문지기 도윤을 벰'); await dialog(ST.crossKill, 'gate'); }
       else { S.hero.deeds.push('문지기 도윤을 살려 보냄'); await dialog(ST.crossSpare, 'gate'); }
-      if (!S.doyunPaid) await rewardAndRest(); // 예전 저장: 아직 배우지 않았으면 여기서
+      if (!S.doyunPaid) await rewardAndRest(); // v1.011 저장은 싸움 직후에 이미 받았다
       return 'night';
     },
     async night() { await dialog(ST.night.lines, 'road'); return 'gwak'; },
@@ -881,7 +881,7 @@
     async g2aR() {
       const k = S.killed === true ? 'g2FirstWinKill' : S.killed === false ? 'g2FirstWinSpare' : 'g2FirstWinNone';
       S.hero.deeds.push(S.killed === true ? '복수귀 도진을 꺾음' : S.killed === false ? '도윤과 함께 추격대를 물리침' : '추격대를 물리침');
-      await rewardAndRest(); await dialog(ST[k].lines, 'road'); return 'hobeop';
+      await dialog(ST[k].lines, 'road'); await rewardAndRest(); return 'hobeop';
     },
     async hobeop() {
       await dialog(ST.hobeop.lines, 'gate');
@@ -950,7 +950,12 @@
     },
     async g5fall() { S.fell = true; S.aid = null; await dialog(ST.g5Fall.lines, 'home'); return 'g6i'; },
     async g6i() { await interlude(6); await dialog(ST.g6Intro.lines, 'home'); return 'g6t0'; },
-    async g6t0() { await trainScene(D.SEASONS_G6[0]); await dialog(ST.g6Eve0.lines, 'home'); return 'g6t1'; },
+    async g6t0() {
+      const key = await trainScene(D.SEASONS_G6[0]);
+      // 방금 장부를 읽었으면 다시 펴지 않고 이어서 간다.
+      await dialog(key === 'ledger' ? [ST.g6Eve0Open].concat(ST.g6Eve0.lines.slice(1)) : ST.g6Eve0.lines, 'home');
+      return 'g6t1';
+    },
     async g6t1() { await trainScene(D.SEASONS_G6[1]); return 'g6c'; },
     async g6c() { await company(6); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
     async g6win() {
