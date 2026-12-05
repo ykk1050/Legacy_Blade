@@ -168,6 +168,9 @@
     vault: { sky: ['#120e12', '#1c1418', '#2a1a1c', '#3a2220'], orb: [160, 92, 20, '#c8602a'], far: '#241a1c', mid: '#1a1416', gr: '#3a3030', gr2: '#2c2424', extra: 'vault' },
     // 도입 장면: 열 해 전 겨울밤의 검당, 그리고 이튿날 아침
     snowday: { sky: ['#c9d6e2', '#d8e2ea', '#e6ecee', '#f0f1ec'], orb: [250, 40, 11, '#fffaf0'], far: '#aebccc', mid: '#94a6b8', gr: '#e4e8ee', gr2: '#ccd4de', extra: 'dojo', winter: true, lit: false },
+    back:  { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'back', gate: 'open' },
+    backshut: { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'back' },
+    out:   { sky: ['#1a1020', '#2c1626', '#4a1e24', '#7a2c20'], orb: [286, 30, 9, '#e8d0c8'], far: '#241828', mid: '#1c1626', gr: '#5a6480', gr2: '#4a5470', extra: 'out' },
     night: { sky: ['#0e1224', '#161c36', '#1f2848', '#2c3860'], orb: [252, 34, 9, '#e8ecf8'], far: '#1c2440', mid: '#18203a', gr: '#5a6480', gr2: '#4a5470', extra: 'dojo', winter: true },
     dawn:  { sky: ['#3a3a48', '#5a5660', '#8a7e7c', '#c0aa98'], orb: [58, 82, 9, '#f0d8c0'], far: '#4a4a58', mid: '#3c3c48', gr: '#9a9aa6', gr2: '#82828e', extra: 'ruin' },
     hall:  { sky: ['#12121f', '#1a1a2e', '#22223a', '#2c2c48'], orb: [70, 30, 13, '#e8e8f4'], far: '#1e1e33', mid: '#18182a', gr: '#3a3440', gr2: '#2e2a35', extra: 'hall' },
@@ -231,6 +234,39 @@
         p('#e8ecf8', 26, 45, 128, 2); p('#e8ecf8', 20, 61, 140, 1); p('#e8ecf8', 170, 95, 150, 1);
         if (P.lit !== false) { p('#ffd08a', 36, 72, 108, 34); p('#5a3a2a', 60, 72, 2, 34); p('#5a3a2a', 116, 72, 2, 34); p('#3a2a22', 80, 82, 20, 24); }
       } else { g.fillStyle = '#d98a8a'; for (let i = 0; i < 26; i++) g.fillRect(250 + Math.floor(rnd(i) * 40), 44 + Math.floor(rnd(i + 9) * 24), 4, 3); }
+    }
+    if (P.extra === 'back' || P.extra === 'out') {
+      const wall = (x0, w) => {   // 눈 쌓인 돌담
+        p('#6e6a74', x0, 82, w, 24);
+        for (let r = 0; r < 5; r++) { p('#56525c', x0, 86 + r * 5, w, 1); for (let x = x0; x < x0 + w; x += 11) p('#56525c', x + (r % 2) * 5, 82 + r * 5, 1, 4); }
+        p('#3d4654', x0 - 2, 79, w + 4, 3); p('#e8ecf8', x0 - 2, 78, w + 4, 1);
+      };
+      const gate = (x, open) => {   // 뒷문: 빗장은 안쪽에만 있다
+        p('#3d4654', x - 8, 64, 48, 3); p('#4a5566', x - 5, 61, 42, 3); p('#e8ecf8', x - 5, 60, 42, 1);
+        p('#5a3a2a', x - 2, 67, 4, 39); p('#5a3a2a', x + 30, 67, 4, 39); p('#5a3a2a', x - 2, 67, 36, 3);
+        if (open) { p('#0a0c16', x + 2, 70, 28, 36); p('#7a5a36', x + 2, 70, 5, 36); p('#7a5a36', x + 25, 70, 5, 36); }
+        else {
+          p('#7a5a36', x + 2, 70, 28, 36); p('#5a3e24', x + 15, 70, 2, 36);
+          for (const dx of [8, 22]) p('#684a2c', x + dx, 70, 1, 36);
+          if (P.extra === 'back') { p('#2a1c14', x + 3, 87, 26, 3); p('#4a3424', x + 3, 87, 26, 1); }
+        }
+      };
+      if (P.extra === 'back') {
+        // 검당 뒷마당: 뒷벽, 장독대, 돌담과 뒷문
+        p('#5a3a2a', 0, 64, 96, 42); p('#b8ab94', 0, 72, 90, 34); p('#5a3a2a', 40, 72, 2, 34);
+        for (let r = 0; r < 10; r++) p(r % 2 ? '#3d4654' : '#4a5566', 0, 62 - r * 1.6, 106 - r * 2 + (r > 7 ? 6 : 0), 2);
+        p('#e8ecf8', 0, 45, 100, 2); p('#e8ecf8', 0, 61, 108, 1);
+        p('#6a6a74', 108, 104, 44, 3); p('#e8ecf8', 108, 103, 44, 1);
+        for (const [x, w, hh] of [[110, 10, 12], [122, 13, 16], [137, 9, 10]]) { p('#4a3024', x, 103 - hh, w, hh); p('#6a4634', x + 1, 103 - hh, 2, hh); p('#2e1e16', x + 1, 102 - hh, w - 2, 1); p('#e8ecf8', x + 1, 101 - hh, w - 2, 1); }
+        wall(160, 160); gate(238, P.gate === 'open');
+        p('#5a3e24', 300, 44, 4, 35); p('#5a3e24', 290, 52, 12, 2); p('#5a3e24', 302, 46, 12, 2); p('#e8ecf8', 290, 51, 12, 1); p('#e8ecf8', 302, 45, 12, 1);
+      } else {
+        // 담 밖: 담 너머로 불타는 검당, 오른쪽은 산길
+        p('#1a1216', 16, 54, 150, 26); p('#1a1216', 30, 46, 122, 8);
+        for (let x = 4; x < 196; x += 5) { const hh = 6 + Math.floor(rnd(x) * 22); p('#c8401a', x, 79 - hh, 4, hh); p('#ff9a4a', x + 1, 79 - Math.floor(hh * 0.7), 3, Math.floor(hh * 0.7)); p('#ffe08a', x + 1, 79 - Math.floor(hh * 0.35), 2, Math.floor(hh * 0.35)); p('#c8401a', x + 1, 76 - hh, 2, 3); p('#c8401a', x + 2, 73 - hh, 1, 3); }
+        wall(0, 204); gate(70, false);
+        p('#5a3e24', 262, 50, 4, 56); p('#5a3e24', 252, 58, 12, 2); p('#5a3e24', 264, 52, 14, 2); p('#e8ecf8', 252, 57, 12, 1); p('#e8ecf8', 264, 51, 14, 1);
+      }
     }
     if (P.extra === 'ruin') {
       // 불탄 검당: 그을린 기둥 몇 개와 내려앉은 들보, 가는 연기
@@ -302,7 +338,7 @@
   }
 
   // 인물 그림: img/chars/ (PixelLab). 그림이 없는 인물만 코드로 그린다.
-  const ART = ('seo_kneel seo_carry seo_still pro_father pro_wife pro_girl seo_polish pro_torch hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
+  const ART = ('seo_kneel seo_carry seo_still pro_father pro_wife seo_polish pro_torch kid_haram kid_haram_run kid_haram_ash wife_baby wife_block seo_draw hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
     'hobeop gwak heukrang patrol lancer hunter monk yeomun seolyeon swordsman sisters guard dart danmok baek').split(' ');
   const POOL = { m: [0, 1, 2, 3, 4, 5].map((i) => 'heir_m' + i), f: [0, 1, 2, 3, 4, 5].map((i) => 'heir_f' + i) };
   // 같은 이름으로 그림을 바꾸면 옛 그림이 남을 수 있어 버전을 붙인다

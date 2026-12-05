@@ -231,13 +231,13 @@
   // ---------- 도입 장면(시네마틱): 위아래 검은 띠, 그림 몇 장, 한 줄씩 넘기는 글 ----------
   function cine(shots) {
     return new Promise((done) => {
-      let si = 0, li = -1, typing = null, full = '', text = null;
+      let si = 0, li = -1, typing = null, full = '', text = null, who = null, busy = false, faded = false;
       const rnd = Math.random;
       function build() {
         const sh = shots[si];
         setScene('cine', sh.bg); topbar.hidden = true;
-        if (sh.flames) for (let i = 0; i < 16; i++) {
-          const f = h('i', 'cflame'); f.style.left = (90 + i * 34 + rnd() * 10) + 'px'; f.style.height = (90 + rnd() * 190) + 'px'; f.style.animationDelay = -rnd() + 's'; scene.appendChild(f);
+        if (sh.flames) for (let i = 0; i < (sh.flames[1] || 16); i++) {
+          const f = h('i', 'cflame'); f.style.left = ((sh.flames[0] || 90) + i * 34 + rnd() * 10) + 'px'; f.style.height = (90 + rnd() * 190) + 'px'; f.style.animationDelay = -rnd() + 's'; scene.appendChild(f);
         }
         (sh.actors || []).forEach((a) => {
           const i = h('img', 'cact' + (a.sil ? ' sil' : '') + (a.cls ? ' ' + a.cls : '')); i.alt = '';
@@ -245,7 +245,7 @@
           i.style.cssText = 'left:' + a.x + 'px;bottom:' + a.y + 'px;width:' + a.s + 'px;' + (a.flip ? '--f:-1;' : '');
           scene.appendChild(i);
         });
-        (sh.torch || []).forEach((x) => { const t = h('i', 'ctorch in'); t.style.left = x + 'px'; scene.appendChild(t); });
+        (sh.torch || []).forEach((x) => { const t = h('i', 'ctorch ' + (sh.torchIn || 'in')); t.style.left = x + 'px'; scene.appendChild(t); });
         if (sh.tone) scene.appendChild(h('div', 'ctone ' + sh.tone));
         if (sh.fx) for (let i = 0; i < (lowFx ? 10 : 46); i++) {
           const d = h('i', 'c' + sh.fx), dur = 5 + rnd() * 6;
@@ -253,26 +253,33 @@
           scene.appendChild(d);
         }
         scene.appendChild(h('div', 'lbar t')); scene.appendChild(h('div', 'lbar b'));
-        text = h('div', 'ctext'); scene.appendChild(text);
+        text = h('div', 'ctext'); scene.appendChild(text); who = h('div', 'cname'); scene.appendChild(who);
         scene.appendChild(h('div', 'dhint chint', '▼'));
-        scene.appendChild(h('div', 'cfade'));
+        if (!sh.cut) scene.appendChild(h('div', 'cfade'));
         const tap = h('div', 'dtap'); tap.addEventListener('click', adv); scene.appendChild(tap);
         const skip = h('button', 'btn sub skip', '건너뛰기 ≫'); scene.appendChild(skip);
         skip.onclick = () => {
-          shots.slice(si).forEach((s, k) => s.lines.slice(k ? 0 : li + 1).forEach((t) => logAdd('', t)));
+          shots.slice(si).forEach((s, k) => s.lines.slice(k ? 0 : li + 1).forEach((t) => (Array.isArray(t) ? logAdd(t[0], t[1]) : logAdd('', t))));
           cleanup(); done();
         };
       }
       function show() {
         li++;
-        if (li >= shots[si].lines.length) { si++; li = 0; if (si >= shots.length) { cleanup(); done(); return; } build(); }
-        full = shots[si].lines[li]; logAdd('', full);
+        if (li >= shots[si].lines.length) {
+          if (shots[si].out && !faded) {   // 서서히 암전한 뒤 다음 장면으로
+            faded = true; busy = true; li--; scene.appendChild(h('div', 'cout'));
+            setTimeout(() => { busy = false; show(); }, lowFx ? 300 : 2600); return;
+          }
+          faded = false; si++; li = 0; if (si >= shots.length) { cleanup(); done(); return; } build();
+        }
+        const ln = shots[si].lines[li], nm = Array.isArray(ln) ? ln[0] : '';
+        full = Array.isArray(ln) ? ln[1] : ln; logAdd(nm, full); who.textContent = nm;
         let n = 0; text.textContent = '';
         clearInterval(typing);
         typing = setInterval(() => { n += 1; text.textContent = full.slice(0, n); if (n >= full.length) { clearInterval(typing); typing = null; } }, lowFx ? 10 : 38);
         SFX.play('page');
       }
-      function adv() { if (typing) { clearInterval(typing); typing = null; text.textContent = full; } else show(); }
+      function adv() { if (busy) return; if (typing) { clearInterval(typing); typing = null; text.textContent = full; } else show(); }
       function key(ev) { if ((ev.key === ' ' || ev.key === 'Enter') && modal.hidden) { ev.preventDefault(); adv(); } }
       function cleanup() { clearInterval(typing); document.removeEventListener('keydown', key); }
       document.addEventListener('keydown', key);
