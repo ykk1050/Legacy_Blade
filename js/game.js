@@ -494,14 +494,14 @@
     if (b.over) { el.innerHTML = ''; return; }
     const m = E.intent(b), parts = [];
     const ic = (n, c) => '<img alt="" src="' + SP.icon(n, c) + '">';
-    if (m.atk != null) parts.push('<span class="i-atk">' + ic('atk', '#ffb0a0') + E.intentDmg(b) + (m.times > 1 ? '×' + m.times : '') + '</span>');
-    if (m.block) parts.push('<span>' + ic('def', '#cfe6ff') + m.block + '</span>');
-    if (m.str) parts.push('<span>' + ic('buff', '#ffe08a') + '힘+' + m.str + '</span>');
-    if (m.weak) parts.push('<span>' + ic('debuff', '#d9c2ff') + '약화</span>');
-    if (m.vuln) parts.push('<span>' + ic('debuff', '#d9c2ff') + '취약</span>');
-    if (m.bleed) parts.push('<span>' + ic('drop', '#ff9a9a') + '출혈</span>');
-    if (m.wait) parts.push('<span>망설인다</span>');
-    el.innerHTML = parts.join('');
+    if (m.atk != null) parts.push('<span class="i-atk" data-ik="atk">' + ic('atk', '#ffb0a0') + E.intentDmg(b) + (m.times > 1 ? '×' + m.times : '') + '</span>');
+    if (m.block) parts.push('<span data-ik="block">' + ic('def', '#cfe6ff') + m.block + '</span>');
+    if (m.str) parts.push('<span data-ik="str">' + ic('buff', '#ffe08a') + '힘+' + m.str + '</span>');
+    if (m.weak) parts.push('<span data-ik="weak">' + ic('debuff', '#d9c2ff') + '약화</span>');
+    if (m.vuln) parts.push('<span data-ik="vuln">' + ic('debuff', '#d9c2ff') + '취약</span>');
+    if (m.bleed) parts.push('<span data-ik="bleed">' + ic('drop', '#ff9a9a') + '출혈</span>');
+    if (m.wait) parts.push('<span data-ik="wait">망설인다</span>');
+    el.innerHTML = parts.join(''); markChip();
   }
   function renderHand() {
     const b = B.b, hand = $('#hand');
@@ -628,6 +628,7 @@
   // 설명이 떠 있는 수치에 노란 테두리를 둔다.
   function markChip() {
     document.querySelectorAll('.chips i').forEach((c) => c.classList.toggle('sel', !!B && B.tipKey === 's' + c.dataset.w + c.dataset.k));
+    document.querySelectorAll('#intent span').forEach((c) => c.classList.toggle('sel', !!B && B.tipKey === 'i' + c.dataset.ik));
   }
   function showTip(key, html) {
     const el = $('#tip'); if (!el) return;
@@ -670,6 +671,19 @@
     };
     return T[k];
   }
+  function intentTip(k) {
+    const m = E.intent(B.b), pre = '<b>적의 다음 행동</b>';
+    const T = {
+      atk: () => { const d = E.intentDmg(B.b), t = m.times > 1 ? m.times : 1; return '공격 ' + d + (t > 1 ? ' ×' + t : '') + ' : 나에게 ' + (t > 1 ? d + '씩 ' + t + '번 ' : d + ' ') + '피해 (방어로 막을 수 있음)'; },
+      block: () => '방어 ' + m.block + ' : 내 공격 피해 ' + m.block + ' 감소',
+      str: () => '힘 +' + m.str + ' : 적이 강해져 공격마다 피해 +' + m.str,
+      weak: () => '약화 ' + m.weak + ' : ' + m.weak + '턴 동안 내가 주는 피해 25% 감소',
+      vuln: () => '취약 ' + m.vuln + ' : ' + m.vuln + '턴 동안 내가 받는 피해 1.5배',
+      bleed: () => '출혈 ' + m.bleed + ' : 내 턴이 시작될 때 ' + m.bleed + ' 피해, 매번 1씩 줄어듦',
+      wait: () => '망설인다 : 이번 턴에는 아무것도 하지 않음',
+    };
+    return pre + '<div>' + T[k]() + '</div>';
+  }
   function selectCard(i) {
     if (!B) return;
     B.sel = i;
@@ -678,8 +692,13 @@
   }
   document.addEventListener('click', (ev) => {
     if (!B || !$('#tip')) return;
+    const ico = ev.target.closest && ev.target.closest('#intent span');
     const chip = ev.target.closest && ev.target.closest('.chips i');
-    if (chip) {
+    if (ico) {
+      const key = 'i' + ico.dataset.ik;
+      if (B.tipKey === key) hideTip();
+      else { hideTip(); showTip(key, intentTip(ico.dataset.ik)); }
+    } else if (chip) {
       const key = 's' + chip.dataset.w + chip.dataset.k;
       if (B.tipKey === key) hideTip();
       else { hideTip(); showTip(key, statusTip(chip.dataset.w, chip.dataset.k, chip.dataset.n)); }
