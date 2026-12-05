@@ -40,6 +40,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; touch-action: ma
 /* 전투 */
 .unit { position: absolute; bottom: 272px; }
 .up { left: 230px; } .ue { right: 230px; }
+.buddy { position: absolute; left: 64px; bottom: 272px; width: 192px; height: 192px; }
 .spr { width: 256px; height: 256px; display: block; animation: bob 1.2s steps(2) infinite; }
 .ue .spr { animation-name: bobE; }
 .boss .spr { width: 320px; height: 320px; }
@@ -134,6 +135,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; touch-action: ma
 .lrow b { font-size: 22px; font-weight: normal; }
 .lrow ul { margin: 6px 0 0; padding-left: 22px; font-size: 17px; line-height: 1.6; }
 .lend { text-align: center; font-size: 26px; color: #8a2f35; border-top: 2px dashed #5a3a2a; padding-top: 12px; font-family: 'Galmuri14', inherit; }
+.lside { border-top: 2px dashed #5a3a2a; padding: 10px 0; font-size: 17px; line-height: 1.6; } .lside b { font-size: 22px; font-weight: normal; color: #8a2f35; } .lside p { margin: 4px 0; }
 .lnote { text-align: center; font-size: 16px; line-height: 1.6; margin-top: 8px; }
 .scroll .pfoot { position: static; margin-top: 16px; flex-wrap: wrap; gap: 12px; }
 .pfoot .btn { white-space: nowrap; }
@@ -167,3 +169,4 @@ button { font-family: inherit; color: inherit; cursor: pointer; touch-action: ma
 
 body.lowfx .spr, body.lowfx #endTurn.glow { animation: none; }
 body.lowfx .ue .spr { transform: scaleX(-1); }
+.cname.long { font-size: 12px; letter-spacing: -1px; padding-left: 28px; }

@@ -2,6 +2,7 @@
 // 보통 실력의 탐욕 AI가 1대→2대 전체를 돈다. 싸움별 승률과 남은 체력을 본다.
 const D = require('../js/data.js');
 require('../js/data2.js');
+require('../js/data3.js');
 const E = require('../js/engine.js');
 
 const N = +process.argv[2] || 4000;
@@ -72,6 +73,7 @@ function reward(h, rng) { h.deck.push(pick(D.REWARD_POOL, rng)); }
 function fightRec(h, id, rng, label) {
   const r = fight(h, id, rng); rec(label, r.win, r.hp); h.hp = r.hp;
   if (r.win && h.trait === 'mend') h.hp = Math.min(h.maxHp, h.hp + 6);
+  if (r.win && h.aid === 'cook') h.hp = Math.min(h.maxHp, h.hp + D.COOK_HEAL);
   return r.win;
 }
 function heal(h, ratio) { h.hp = Math.min(h.maxHp, h.hp + Math.round(h.maxHp * ratio)); }
@@ -80,6 +82,10 @@ function train2(h, key, rng) {
   else if (key === 'seoSpar') h.deck.push(pick(D.RARE_POOL, rng));
   else if (key === 'grave') { h.deck.push('ally'); h.maxHp += 3; h.hp += 3; }
   else if (key === 'teach') { h.deck.push('read'); h.maxHp += 5; h.hp += 5; }
+  else if (key === 'shrine') h.deck.push('anc_' + pick(['first'].concat(Object.keys(D.TRAITS)), rng));
+  else if (key === 'ledger') { h.deck.push('ledger'); h.maxHp += 3; h.hp += 3; }
+  else if (key === 'pot') h.deck.push('bigpot');
+  else if (key === 'drill') { h.deck.push('formation'); h.maxHp += 4; h.hp += 4; }
   else train(h, key, rng);
 }
 // 계승: 비전 n장 + 가전 + 업
@@ -115,8 +121,8 @@ function expedition(h, gen, rng, story) {
       seen.push(id);
       if (!fightRec(h, id, rng, gen + '대 ' + (t === 'elite' ? '강적' : '일반'))) return false;
       heal(h, h.mae ? D.FIGHT_HEAL_MAE : D.FIGHT_HEAL);
-      h.deck.push(pick(D.REWARD_POOL2, rng));
-      if (t === 'elite') { h.deck.push(pick(D.RARE_POOL, rng)); h.maxHp += D.ELITE_HP; h.hp += D.ELITE_HP; }
+      h.deck.push(pick(gen >= 5 ? D.REWARD_POOL3 : D.REWARD_POOL2, rng));
+      if (t === 'elite') { h.deck.push(pick(gen >= 5 ? D.RARE_POOL3 : D.RARE_POOL, rng)); h.maxHp += D.ELITE_HP; h.hp += D.ELITE_HP; }
     } else if (t === 'rest') heal(h, D.CAMP_HEAL);
     else applyEvent(h, pick(pick(Object.values(D.EVENTS), rng).opts, rng), rng);
   }
@@ -181,6 +187,27 @@ function run(seed) {
     return true;
   });
   rec('4대: 백무극까지 이김', win4, d.hp);
+
+  // 5대
+  const e5 = inherit(d, 3, rng);
+  for (const s of D.SEASONS_G5) train2(e5, pick(s.picks, rng), rng);
+  e5.aid = pick(['cook', 'shield', seo === 'foe' ? 'pill' : 'wolf'], rng);
+  let recd = false;
+  const win5 = expedition(e5, 5, rng, () => { recd = rng() < 0.5; if (!recd) e5.deck.push('houselaw'); return true; });
+  rec('5대: 이호까지 이김', win5, e5.hp);
+  if (win5) e5.deck.push('yeonbi3');
+
+  // 6대
+  const f6 = inherit(e5, 3, rng);
+  for (const s of D.SEASONS_G6) train2(f6, pick(s.picks, rng), rng);
+  f6.aid = pick(['cook', 'shield', recd ? 'kin' : seo === 'foe' ? 'pill' : 'wolf'], rng);
+  const win6 = expedition(f6, 6, rng, () => {
+    if (recd) { f6.deck.push('kinblade'); return true; }
+    if (!fightRec(f6, 'rival', rng, '6대 곁가지')) return false;
+    heal(f6, f6.mae ? D.FIGHT_HEAL_MAE : D.FIGHT_HEAL);
+    return true;
+  });
+  rec('6대: 무명까지 이김', win6, f6.hp);
 }
 
 for (let i = 0; i < N; i++) run(1000 + i);

@@ -25,12 +25,14 @@
   function newBattle(pl, enemyId, rng) {
     const E = D.ENEMIES[enemyId];
     const b = {
-      enemyId, rng, turn: 0, over: null, energy: 0, trait: pl.trait || null,
+      enemyId, rng, turn: 0, over: null, energy: 0, trait: pl.trait || null, aid: pl.aid || null,
       p: unit(pl.hp, pl.maxHp), e: unit(E.hp, E.hp),
       draw: shuffle(pl.deck.slice(), rng), hand: [], discard: [], exhaust: [],
       moves: E.moves, mi: 0, phase: 1,
     };
     if (b.trait === 'fierce') b.p.str = 1;
+    if (b.aid === 'pill') b.p.str += 1;   // 동행(3장)
+    if (b.aid === 'wolf') b.e.vuln = 2;
     const ev = startTurn(b);
     return { b, ev };
   }
@@ -87,11 +89,12 @@
     const ev = [];
     b.turn++;
     b.p.block = 0;
-    b.energy = 3 + (b.turn === 1 && b.trait === 'deep' ? 1 : 0);
+    b.energy = 3 + (b.turn === 1 && b.trait === 'deep' ? 1 : 0) + (b.turn === 1 && b.aid === 'kin' ? 1 : 0);
     if (b.trait === 'grit') { b.p.block += 3; ev.push({ t: 'block', to: 'p', n: 3 }); }
+    if (b.turn === 1 && b.aid === 'shield') { b.p.block += 8; ev.push({ t: 'block', to: 'p', n: 8 }); }
     if (b.p.bleed > 0) { lose(b, 'p', b.p.bleed, ev, 'bleed'); b.p.bleed--; }
     if (b.over) return ev;
-    drawCards(b, 5 + (b.turn === 1 && b.trait === 'swift' ? 2 : 0), ev);
+    drawCards(b, 5 + (b.turn === 1 && b.trait === 'swift' ? 2 : 0) + (b.turn === 1 && b.aid === 'kin' ? 1 : 0), ev);
     return ev;
   }
 

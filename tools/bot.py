@@ -9,6 +9,7 @@ RUNS = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 2
 W = int(sys.argv[2]) if len(sys.argv) > 3 and sys.argv[2].isdigit() else 1280
 H = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 720
 WIN = 'win' in sys.argv
+OLD = 'old' in sys.argv
 PORT = 8793
 os.makedirs(OUT, exist_ok=True)
 
@@ -33,8 +34,8 @@ try:
             pg.reload()
             done, battles, turns = False, 0, 0
             logged = False
-            chap = 1
-            for step in range(14000):
+            chap = 1; olddone = False
+            for step in range(30000):
                 st = pg.evaluate("""() => {
                   const q = (s) => document.querySelector(s), v = (e) => e && !e.hidden;
                   const sc = q('#scene').className;
@@ -50,6 +51,7 @@ try:
                 }""")
                 key = st['sc'].split(' ')[0] or st['k']
                 tag = '%s%s-c%d-%dx%d' % (key, '-win' if WIN else '', chap, W, H)
+                if st['k'] == 'battle': tag = 'g' + pg.evaluate("document.querySelector('#topInfo').textContent.slice(0,1)") + '-' + tag
                 if tag not in seen and st['k'] != 'modal' and not (st['k'] == 'battle' and st.get('busy')):
                     seen.add(tag); pg.wait_for_timeout(250); pg.screenshot(path=os.path.join(OUT, tag + '.png'))
                 k = st['k']
@@ -71,9 +73,16 @@ try:
                 def click(sel, i=0):
                     pg.evaluate('([s,i]) => { const e = document.querySelectorAll(s)[i]; if (e) e.click(); }', [sel, i]); pg.wait_for_timeout(120)
                 if k == 'lineage':
+                    pg.evaluate("(() => { const e = document.querySelector('.scroll'); e.scrollTop = e.scrollHeight; })()"); pg.wait_for_timeout(200)
+                    pg.screenshot(path=os.path.join(OUT, 'lineage-end-%d-%dx%d.png' % (run, W, H)))
                     done = True; break
+                if k == 'cont' and OLD and not olddone and pg.evaluate("JSON.parse(localStorage.getItem('dik_save')).gen") == 4:
+                    # 옛 판(2장까지만 있던 때)의 저장으로 이어 가도 되는지: 새로 생긴 칸을 지우고 새로고침
+                    olddone = True
+                    pg.evaluate("(() => { const s = JSON.parse(localStorage.getItem('dik_save')); delete s.spouses; delete s.side; delete s.rival; delete s.rec; delete s.aid; delete s.aidLook; (s.lineage || []).forEach(l => { delete l.trait; }); localStorage.setItem('dik_save', JSON.stringify(s)); })()")
+                    pg.reload(); pg.wait_for_timeout(400); pg.evaluate("document.querySelector('.trow .btn').click()"); pg.wait_for_timeout(300); print('  옛 저장으로 바꿔 새로고침, 이어서 하기', flush=True); continue
                 if k == 'cont':
-                    pg.screenshot(path=os.path.join(OUT, 'lineage2-%dx%d.png' % (W, H))); click('.scroll .cont'); chap = 2; print('  3대로 이어 감', flush=True)
+                    pg.screenshot(path=os.path.join(OUT, 'lineage-c%d-%dx%d.png' % (chap, W, H))); click('.scroll .cont'); chap += 1; print('  다음 장으로 이어 감', chap, pg.evaluate("document.querySelector('#topInfo').textContent + ' | ' + JSON.parse(localStorage.getItem('dik_save')).at + ' | ' + JSON.parse(localStorage.getItem('dik_save')).gen"), flush=True)
                 elif k == 'modal': click('#modal .btn')
                 elif k == 'title': click('.trow .btn:last-child')
                 elif k == 'dialog': click('.skip')

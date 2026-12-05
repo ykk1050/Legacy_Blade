@@ -33,6 +33,29 @@
     dart:     { name: '홍', robe: '#7a3a4a', robe2: '#552632', belt: '#1c1c22', hair: '#15151c', style: 'hat', weapon: 'saber', angry: true },
     danmok:   { name: '단목', robe: '#2b4f86', robe2: '#1d365c', belt: '#e2b84a', hair: '#1a1a20', style: 'topknot', weapon: 'spear', beard: true, fur: '#dfe6f2', angry: true },
     baek:     { name: '백무극', robe: '#f3f6fb', robe2: '#c2cee0', belt: '#e2b84a', hair: '#f0f0f6', style: 'topknot', weapon: 'saber', beard: true, fur: '#e2b84a', skin: '#e2c2a4', angry: true },
+    // 3장
+    n_torch: { name: '횃불잡이', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_scribe: { name: '먹칠꾼', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_mask: { name: '사십칠호', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_bell: { name: '요령잡이', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_three: { name: '삼호', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_two: { name: '이호', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_guard: { name: '위사', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_sickle: { name: '구호', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_drum: { name: '북잡이', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_old: { name: '늙은 무명객', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    n_one: { name: '일호', robe: '#8a8a90', robe2: '#5c5c62', belt: '#2a2a30', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
+    mumyeong: { name: '무명', robe: '#e8e2d2', robe2: '#b8b2a2', belt: '#b8b2a2', hair: '#3a3a44', style: 'long', weapon: 'sword' },
+    janggu: { name: '장구', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    jangbaek: { name: '장백', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    gichan: { name: '기찬', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    dalrae: { name: '달래', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    seoha: { name: '서하', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    mantong: { name: '약장수 만통', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    eunchae: { name: '고은채', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    boreum: { name: '탁보름', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    hansol: { name: '지한솔', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
+    daesan: { name: '우대산', robe: '#b08a5a', robe2: '#7d6240', belt: '#f3efe2', hair: '#2a1c14', style: 'topknot', weapon: 'none', ally: true },
     jumo:  { name: '주모', robe: '#b0563f', robe2: '#7d3a2a', belt: '#e9dba6', hair: '#2a1c14', style: 'buns', weapon: 'none' },
     yeom:  { name: '염호', robe: '#4a6a72', robe2: '#324a50', belt: '#c9a45c', hair: '#1d1d24', style: 'hat', weapon: 'sword' },
     bandit:{ name: '장삼', robe: '#7b5a3a', robe2: '#553c26', belt: '#2a2018', hair: '#2a1c14', style: 'bald', beard: true, weapon: 'club', fur: '#a58a66', skin: '#d9a57c', angry: true },
@@ -141,6 +164,8 @@
     gate:  { sky: ['#7a3a52', '#b8524e', '#e0803f', '#f2b45a'], orb: [240, 78, 16, '#ffe9a8'], far: '#6a3d55', mid: '#4a2e45', gr: '#5a4350', gr2: '#4a3642', extra: 'gate' },
     field: { sky: ['#5a4a7a', '#a8648a', '#e89a6a', '#f6d08a'], orb: [200, 84, 15, '#fff0c0'], far: '#6a5a8a', mid: '#58705a', gr: '#7a8a52', gr2: '#66764a', extra: 'reeds' },
     peak:  { sky: ['#6a8ab8', '#8aa8cc', '#b4c8de', '#dfe8f2'], orb: [70, 36, 11, '#ffffff'], far: '#e8eef6', mid: '#aabbd0', gr: '#cfd8e4', gr2: '#b4c0d0', extra: 'peak' },
+    ash:   { sky: ['#3a3038', '#5a4048', '#8a5848', '#c08858'], orb: [236, 82, 13, '#ffb070'], far: '#4a3c44', mid: '#3a3036', gr: '#504848', gr2: '#3c3636', extra: 'ash' },
+    vault: { sky: ['#120e12', '#1c1418', '#2a1a1c', '#3a2220'], orb: [160, 92, 20, '#c8602a'], far: '#241a1c', mid: '#1a1416', gr: '#3a3030', gr2: '#2c2424', extra: 'vault' },
     hall:  { sky: ['#12121f', '#1a1a2e', '#22223a', '#2c2c48'], orb: [70, 30, 13, '#e8e8f4'], far: '#1e1e33', mid: '#18182a', gr: '#3a3440', gr2: '#2e2a35', extra: 'hall' },
   };
   function rnd(i) { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); }
@@ -202,6 +227,30 @@
       p('#15121d', 138, 44, 44, 16); p('#e8e8f0', 150, 48, 20, 2); p('#e8e8f0', 154, 52, 12, 2); p('#e8e8f0', 158, 56, 4, 2);
       p('#f2b45a', 88, 50, 6, 8); p('#f2b45a', 226, 50, 6, 8); p('#b33a3a', 88, 49, 6, 1); p('#b33a3a', 226, 49, 6, 1);
     }
+    if (P.extra === 'ash') {
+      // 불탄 마을: 그을린 기둥과 무너진 지붕, 날리는 불티
+      for (let i = 0; i < 7; i++) {
+        const x = 14 + i * 46 + Math.floor(rnd(i + 2) * 14), hgt = 22 + Math.floor(rnd(i + 8) * 26);
+        p('#1e1a1c', x, HZ - hgt + 4, 4, hgt); p('#2e2628', x + 1, HZ - hgt + 4, 1, hgt);
+        if (i % 2) { p('#1e1a1c', x - 10, HZ - hgt + 8, 24, 3); p('#2e2628', x - 10, HZ - hgt + 8, 24, 1); }
+      }
+      p('#5a3e24', 150, 62, 5, 46); p('#3a2a1c', 146, 58, 13, 8); p('#1e1a1c', 148, 61, 2, 2); p('#1e1a1c', 154, 61, 2, 2);
+      for (let i = 0; i < 46; i++) p(i % 3 ? '#ff9a4a' : '#ffd08a', Math.floor(rnd(i + 5) * 320), 20 + Math.floor(rnd(i + 41) * 120), 1, 1);
+      for (let i = 0; i < 60; i++) p('#6a6264', Math.floor(rnd(i + 61) * 320), HZ + 3 + Math.floor(rnd(i + 77) * 70), 3, 1);
+    }
+    if (P.extra === 'vault') {
+      // 무명각: 천장까지 쌓인 책과 문패, 한가운데 화로
+      p('#161012', 0, 30, 320, 76);
+      for (let c = 0; c < 2; c++) for (let r = 0; r < 9; r++) for (let k = 0; k < 14; k++) {
+        const x = (c ? 204 : 6) + k * 8, y = 34 + r * 8, t = rnd(c * 300 + r * 20 + k);
+        p(['#5a3a2a', '#6a5a3a', '#3a4654', '#7a3a35', '#4a4a3a'][Math.floor(t * 5)], x, y + (t > 0.8 ? 2 : 0), 6, t > 0.8 ? 5 : 7);
+      }
+      for (let r = 0; r < 9; r++) { p('#2a1e1c', 4, 41 + r * 8, 116, 1); p('#2a1e1c', 202, 41 + r * 8, 116, 1); }
+      p('#2a2224', 142, 86, 36, 20); p('#3a3032', 138, 82, 44, 5);
+      for (let i = 0; i < 26; i++) { const t = rnd(i + 13); p(t > 0.5 ? '#ff9a4a' : '#ffd08a', 144 + Math.floor(t * 32), 82 - Math.floor(rnd(i + 3) * 26), 2, 2); }
+      p('#ffe9a8', 154, 74, 12, 8); p('#ff9a4a', 150, 78, 20, 5);
+      p('#2c2424', 0, HZ, 320, 3);
+    }
     if (P.extra === 'hall') {
       p('#101018', 0, 40, 320, 66);
       for (let x = 20; x < 320; x += 70) { p('#3a1e22', x, 34, 10, 74); p('#5c1e24', x + 2, 34, 4, 74); }
@@ -232,7 +281,7 @@
   }
 
   // 인물 그림: img/chars/ (PixelLab). 그림이 없는 인물만 코드로 그린다.
-  const ART = ('hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae jumo yeom bandit doyun doyunOld dojin chaser ' +
+  const ART = ('hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
     'hobeop gwak heukrang patrol lancer hunter monk yeomun seolyeon swordsman sisters guard dart danmok baek').split(' ');
   const POOL = { m: [0, 1, 2, 3, 4, 5].map((i) => 'heir_m' + i), f: [0, 1, 2, 3, 4, 5].map((i) => 'heir_f' + i) };
   // 같은 이름으로 그림을 바꾸면 옛 그림이 남을 수 있어 버전을 붙인다
