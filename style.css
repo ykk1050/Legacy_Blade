@@ -274,8 +274,12 @@ body.lowfx .ctone.glowr { animation: none; }
 
 /* 터치 설명 */
 .card.lift { transform: translateY(-40px); z-index: 6; outline: 4px solid #f2b45a; }
-#tip { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); max-width: 620px; min-width: 300px; padding: 10px 18px; background: #15121df2; border: 3px solid #e9dba6; font-size: 20px; line-height: 1.5; text-align: center; z-index: 11; pointer-events: none; }
-#tip b { display: block; color: #f2b45a; font-weight: normal; margin-bottom: 2px; }
+#tip, .ptip { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); max-width: 620px; min-width: 300px; padding: 10px 18px; background: #15121df2; border: 3px solid #e9dba6; font-size: 20px; line-height: 1.5; text-align: center; z-index: 11; pointer-events: none; }
+#tip b, .ptip b { display: block; color: #f2b45a; font-weight: normal; margin-bottom: 2px; }
 .chips i.sel { border: 2px solid #f2b45a; box-shadow: 0 0 0 2px #f2b45a; }
 #intent span { cursor: pointer; } #intent span.sel { border-color: #f2b45a; box-shadow: 0 0 0 2px #f2b45a; }
 #intent { z-index: 12; }
+/* 카드 고르기: 설명은 카드 아래, 버튼 위 */
+.ptip { top: auto !important; bottom: 108px; max-width: 700px; }
+.ptip .phint { margin-top: 4px; font-size: 15px; color: #a89c7c; }
+.pick .prow { max-height: 340px; }

@@ -312,13 +312,22 @@
       scene.appendChild(h('div', 'ctitle', titleText));
       const row = h('div', 'prow'); const chosen = new Set();
       const ok = h('button', 'btn', '정했다'); ok.disabled = true;
+      const tip = h('div', 'ptip'); tip.hidden = true; let shown = -1;
       ids.forEach((id, i) => {
         const c = cardEl(id);
         c.onclick = () => {
-          if (need === 1) { done([id]); return; }
+          // 카드를 누르면 설명이 아래에 뜬다. 한 장만 고르는 곳은 한 번 더 눌러야 고른다.
+          if (need === 1) {
+            if (shown === i) { done([id]); return; }
+            shown = i;
+            [...row.children].forEach((k, j) => k.classList.toggle('sel', j === i));
+            tip.innerHTML = cardTip(id) + '<div class="phint">한 번 더 누르면 고른다</div>'; tip.hidden = false;
+            return;
+          }
           if (chosen.has(i)) chosen.delete(i); else if (chosen.size < need) chosen.add(i);
           c.classList.toggle('sel', chosen.has(i));
           ok.disabled = chosen.size !== need;
+          if (chosen.has(i)) { tip.innerHTML = cardTip(id); tip.hidden = false; } else tip.hidden = true;
         };
         row.appendChild(c);
       });
@@ -326,7 +335,7 @@
       const foot = h('div', 'pfoot');
       if (need > 1) { ok.onclick = () => done([...chosen].map((i) => ids[i])); foot.appendChild(ok); }
       if (allowSkip) { const s = h('button', 'btn sub', '익히지 않는다'); s.onclick = () => done([]); foot.appendChild(s); }
-      scene.appendChild(foot);
+      scene.appendChild(foot); scene.appendChild(tip);
     });
   }
 
