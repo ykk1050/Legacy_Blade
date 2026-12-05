@@ -267,3 +267,7 @@ body.lowfx .ctone.glowr { animation: none; }
 .cact.togate2 { animation: ctogate2 2.4s ease-out .45s both; }
 @keyframes ctogate2 { 55% { opacity: 1; } to { margin-left: -70px; opacity: 0; } }
 .ctorch.still { animation: flame .3s steps(2) infinite alternate; }
+
+/* 도입 장면: 집 문 쪽으로 가며 서서히 사라진다 */
+.cact.todoor { animation: ctodoor 2.8s ease-in-out .2s both; transform-origin: 50% 100%; }
+@keyframes ctodoor { 65% { opacity: 1; } to { margin-left: -240px; opacity: 0; transform: scaleX(var(--f, 1)) scale(.86) translateY(-34px); } }
