@@ -168,7 +168,7 @@
   }
   function helpModal() {
     openModal('싸우는 법',
-      '<p><b>카드를 누르면 쓴다.</b> 왼쪽 위 숫자만큼 <b>기</b>가 든다. 기는 매 턴 3.</p>' +
+      '<p><b>카드를 누르면 설명이 뜨고, 한 번 더 누르면 쓴다.</b> 왼쪽 위 숫자만큼 <b>기</b>가 든다. 기는 매 턴 3.</p>' +
       '<p><b>방어</b>: 내 다음 턴이 올 때까지 피해를 막는다.</p>' +
       '<p><b>힘</b>: 공격 한 번마다 피해 +1.</p>' +
       '<p><b>취약</b>: 받는 피해 1.5배. <b>약화</b>: 주는 피해가 4분의 1 줄어든다.</p>' +
@@ -546,8 +546,8 @@
       c.style.marginLeft = i ? gap + 'px' : '0';
       if (!E.canPlay(b, i)) c.classList.add('no');
       c.onclick = () => {
-        // 터치 화면: 첫 터치는 카드를 올리고 설명을 보이며, 올라온 카드를 다시 터치하면 쓴다.
-        if (COARSE && !B.busy && B.sel !== i) { selectCard(i); return; }
+        // 첫 번째 누르기는 카드를 올리고 설명을 보이며, 올라온 카드를 다시 누르면 쓴다(터치·마우스 같음).
+        if (!B.busy && B.sel !== i) { selectCard(i); return; }
         playCard(i, c);
       };
       hand.appendChild(c);
@@ -658,7 +658,6 @@
 
 
   // ---------- 터치 설명 ----------
-  const COARSE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   // 설명이 떠 있는 수치에 노란 테두리를 둔다.
   function markChip() {
     document.querySelectorAll('.chips i').forEach((c) => c.classList.toggle('sel', !!B && B.tipKey === 's' + c.dataset.w + c.dataset.k));
