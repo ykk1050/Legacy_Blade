@@ -16,6 +16,10 @@
     eunseol:  { name: '은설', robe: '#e6ecf2', robe2: '#b4c0cc', belt: '#5fa86e', hair: '#1f1a2a', style: 'long', weapon: 'none', ally: true },
     dohyeon:  { name: '강도현', robe: '#b0563f', robe2: '#7d3a2a', belt: '#2a2018', hair: '#20242e', style: 'band', band: '#e9dba6', weapon: 'none', ally: true },
     iseo:     { name: '한이서', robe: '#5b8fb0', robe2: '#3d6480', belt: '#f3efe2', hair: '#20242e', style: 'topknot', weapon: 'none', ally: true },
+    seorae:   { name: '윤서래', robe: '#8a9a52', robe2: '#5f6c36', belt: '#f3efe2', hair: '#20242e', style: 'long', weapon: 'none', ally: true },
+    arang:    { name: '진아랑', robe: '#9a4a3a', robe2: '#6c3228', belt: '#2a2018', hair: '#3a2416', style: 'pony', weapon: 'none', ally: true },
+    soha:     { name: '명소하', robe: '#e8a894', robe2: '#c07c6a', belt: '#f3efe2', hair: '#1f1a2a', style: 'buns', weapon: 'none', ally: true },
+    seonjae:  { name: '남선재', robe: '#8aa678', robe2: '#5f7852', belt: '#2a2018', hair: '#3a2416', style: 'long', weapon: 'none', ally: true },
     cheolu:   { name: '모철우', robe: '#5a5a62', robe2: '#3c3c44', belt: '#c98a3a', hair: '#2a1c14', style: 'bald', weapon: 'none', skin: '#d9a57c', beard: true, ally: true },
     patrol:   { name: '순찰조', robe: '#dfe6f2', robe2: '#aab6cc', belt: '#3f72b8', hair: '#15151c', style: 'hat', weapon: 'sword', angry: true },
     lancer:   { name: '창수', robe: '#dfe6f2', robe2: '#aab6cc', belt: '#3f72b8', hair: '#15151c', style: 'band', band: '#3f72b8', weapon: 'spear', angry: true },
@@ -228,10 +232,11 @@
   }
 
   // 인물 그림: img/chars/ (PixelLab). 그림이 없는 인물만 코드로 그린다.
-  const ART = ('hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu jumo yeom bandit doyun doyunOld dojin chaser ' +
+  const ART = ('hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae jumo yeom bandit doyun doyunOld dojin chaser ' +
     'hobeop gwak heukrang patrol lancer hunter monk yeomun seolyeon swordsman sisters guard dart danmok baek').split(' ');
   const POOL = { m: [0, 1, 2, 3, 4, 5].map((i) => 'heir_m' + i), f: [0, 1, 2, 3, 4, 5].map((i) => 'heir_f' + i) };
-  const url = (n) => 'img/chars/' + n + '.webp';
+  // 같은 이름으로 그림을 바꾸면 옛 그림이 남을 수 있어 버전을 붙인다
+  const url = (n) => 'img/chars/' + n + '.webp?v=' + ((window.DATA || {}).VERSION || '');
   ART.concat(POOL.m, POOL.f).forEach((n) => { const i = new Image(); i.src = url(n); });
   function artFor(key) {
     const L = LOOKS[key];

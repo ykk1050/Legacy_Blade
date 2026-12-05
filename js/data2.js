@@ -28,13 +28,18 @@
     mend:   { name: '약손', text: '싸움이 끝나면 체력 6 회복' },
     deep:   { name: '심안', text: '싸움 첫 턴에 기 +1' },
   };
-  D.HEIRS.haram.g = 'f'; D.HEIRS.soyul.g = 'm'; D.HEIRS.seok.g = 'm';
+  D.HEIRS.haram.g = 'f'; D.HEIRS.soyul.g = 'f'; D.HEIRS.seok.g = 'm';
 
+  // g=배우자의 성별. 혼담은 주인공과 다른 성별에게서만 들어온다.
   D.SPOUSES = {
-    eunseol: { name: '은설', house: '약방집', trait: 'mend', look: 'eunseol' },
-    dohyeon: { name: '강도현', house: '표국', trait: 'fierce', look: 'dohyeon' },
-    iseo:    { name: '한이서', house: '서당 훈장댁', trait: 'deep', look: 'iseo' },
-    cheolu:  { name: '모철우', house: '대장간', trait: 'grit', look: 'cheolu' },
+    eunseol: { name: '은설', house: '약방집', g: 'f', trait: 'mend', look: 'eunseol' },
+    seorae:  { name: '윤서래', house: '차밭집', g: 'f', trait: 'deep', look: 'seorae' },
+    arang:   { name: '진아랑', house: '활 만드는 집', g: 'f', trait: 'fierce', look: 'arang' },
+    soha:    { name: '명소하', house: '지필묵 가게', g: 'f', trait: 'grit', look: 'soha' },
+    dohyeon: { name: '강도현', house: '표국', g: 'm', trait: 'fierce', look: 'dohyeon' },
+    iseo:    { name: '한이서', house: '서당 훈장댁', g: 'm', trait: 'deep', look: 'iseo' },
+    cheolu:  { name: '모철우', house: '대장간', g: 'm', trait: 'grit', look: 'cheolu' },
+    seonjae: { name: '남선재', house: '의원댁', g: 'm', trait: 'mend', look: 'seonjae' },
   };
   D.NAMES = ['가온', '도경', '서율', '은호', '지안', '해랑', '무영', '다온', '채운', '이든', '한결', '소담'];
   D.SURNAMES = ['문', '탁', '방', '구'];

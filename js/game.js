@@ -537,7 +537,7 @@
   }
   function arc1Group() { return S.ending === 'endLose' ? 'lose' : (S.ending === 'endKK' || S.ending === 'endSK') ? 'killed' : 'spared'; }
   function heroFell() { return S.fell != null ? S.fell : S.ending === 'endLose'; }
-  function gender(hero) { return hero.g || (hero.look === 'haram' ? 'f' : 'm'); }
+  function gender(hero) { return hero.g || (D.HEIRS[hero.look] || {}).g || 'm'; }
   function seoState() { return S.seoCut ? 'foe' : arc1Group() === 'spared' ? 'ally' : 'torn'; }
 
   function makeHeirs(old, spouse, ng) {
@@ -577,7 +577,8 @@
     let sp = null;
     if (!fell) {
       await dialog(ng === 3 ? ST.marry : ST.marry4, 'home');
-      const keys = pickN(Object.keys(D.SPOUSES).filter((k) => k !== S.spouseKey), 3);
+      const pool = Object.keys(D.SPOUSES).filter((k) => k !== S.spouseKey && D.SPOUSES[k].g !== gender(old));
+      const keys = pickN(pool, Math.min(3, pool.length));
       const c = await choice('누구와 혼인할 것인가', keys.map((k) => {
         const p = D.SPOUSES[k], T = D.TRAITS[p.trait];
         return { label: p.name, sub: p.house + '<br>아이가 물려받는 것:<br>' + T.name + ' · ' + T.text, img: p.look };
