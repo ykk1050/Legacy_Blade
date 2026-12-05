@@ -50,9 +50,9 @@
     if (who === 'n') return '';
     return who === 'h' ? S.hero.name : who === 'r' ? S.rival.name : who === 'p' ? S.lineage[S.lineage.length - 1].name : SP.LOOKS[who].name;
   }
-  function logModal() {
+  function logModal(list) {
     const w = h('div', 'loglist');
-    const log = (S && S.log) || [];
+    const log = Array.isArray(list) ? list : (S && S.log) || [];
     if (!log.length) w.appendChild(h('div', 'lg narr', '아직 남은 대화가 없다.'));
     log.forEach((e) => {
       const row = h('div', 'lg ' + (e.k || (e.n ? '' : 'narr')));
@@ -178,7 +178,7 @@
       '<p>쓰러져도 끝이 아니다. 검은 다음 대가 잇는다.</p>');
   }
   $('#btnDeck').onclick = deckModal;
-  $('#btnLog').onclick = logModal;
+  $('#btnLog').onclick = () => logModal();
   $('#btnSet').onclick = settingsModal;
   document.body.classList.toggle('lowfx', lowFx);
 
@@ -243,6 +243,7 @@
   // ---------- 도입 장면(시네마틱): 위아래 검은 띠, 그림 몇 장, 한 줄씩 넘기는 글 ----------
   function cine(shots) {
     return new Promise((done) => {
+      const seen = []; // 이 영상에서 지나온 대사(처음 이야기 보기에서는 게임 기록이 없어서 따로 모은다)
       let si = 0, li = -1, typing = null, full = '', text = null, who = null, busy = false, faded = false;
       const rnd = Math.random;
       function build() {
@@ -270,6 +271,7 @@
         if (!sh.cut) scene.appendChild(h('div', 'cfade'));
         const tap = h('div', 'dtap'); tap.addEventListener('click', adv); scene.appendChild(tap);
         const skip = h('button', 'btn sub skip', '건너뛰기 ≫'); scene.appendChild(skip);
+        const lg = h('button', 'btn sub clog', '대화 기록'); lg.onclick = () => logModal(seen); scene.appendChild(lg);
         skip.onclick = () => {
           shots.slice(si).forEach((s, k) => s.lines.slice(k ? 0 : li + 1).forEach((t) => (Array.isArray(t) ? logAdd(t[0], t[1]) : logAdd('', t))));
           cleanup(); done();
@@ -285,7 +287,7 @@
           faded = false; si++; li = 0; if (si >= shots.length) { cleanup(); done(); return; } build();
         }
         const ln = shots[si].lines[li], nm = Array.isArray(ln) ? ln[0] : '';
-        full = Array.isArray(ln) ? ln[1] : ln; logAdd(nm, full); who.textContent = nm;
+        full = Array.isArray(ln) ? ln[1] : ln; logAdd(nm, full); seen.push({ n: nm, t: full, k: '' }); who.textContent = nm;
         const acts = [...scene.querySelectorAll('.cact')];
         if (Array.isArray(ln) && ln[2] && ln[2].set) for (const id of Object.keys(ln[2].set)) acts.filter((e) => e.dataset.id === id).forEach((e) => { e.src = SP.fighter(ln[2].set[id]); });
         const has = nm && acts.some((e) => e.dataset.who === nm);   // 말하는 사람만 밝게, 해설일 때는 모두 밝게
