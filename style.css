@@ -283,3 +283,6 @@ body.lowfx .ctone.glowr { animation: none; }
 .ptip { top: auto !important; bottom: 108px; max-width: 700px; }
 .ptip .phint { margin-top: 4px; font-size: 15px; color: #a89c7c; }
 .pick .prow { max-height: 340px; }
+/* 덱 보기: 설명은 위쪽 */
+.ptip.dtip { top: 10px !important; bottom: auto; z-index: 60; }
+.mbox.withtip { margin-top: 110px; max-height: 590px; }
