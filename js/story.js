@@ -46,9 +46,7 @@ window.STORY = {
     { bg: 'dawn', fx: 'snow', tone: 'cold', actors: [{ prop: 'sword', x: 520, y: 244, s: 60 }, { k: 'seo_kneel', x: 600, y: 236, s: 192, flip: true, cls: 'grief' }, { k: 'baby_lie', x: 800, y: 230, s: 92 }, { k: 'kid_haram_ash', x: 920, y: 236, s: 136, flip: true, cls: 'grief' }],
       lines: ['아침. 눈은 재 위에도 똑같이 내렸다.', '남은 것은 그을린 검 한 자루, 그리고 울고 있는 갓난아이.', '하람은 울지 않고, 타다 남은 목검을 주워 들었다.', '서진도 울지 않았다. 울 차례가 오지 않았다.'] },
     { bg: 'dawn', fx: 'ember', tone: 'black', actors: [{ k: 'seo_polish', x: 512, y: 190, s: 256, cls: 'glint' }],
-      lines: ['그날부터 서진은 하루도 빠짐없이 검을 닦았다.', '불을 놓은 자들의 붉은 문을, 제 손으로 두드릴 날을 세면서.'] },
-    { bg: 'dawn', fx: 'ember', tone: 'black', actors: [{ prop: 'sword', x: 580, y: 196, s: 120, cls: 'glint' }],
-      lines: ['그리고, 열 해.'] },
+      lines: ['그날부터 서진은 하루도 빠짐없이 검을 닦았다.', '불을 놓은 자들의 붉은 문을, 제 손으로 두드릴 날을 세면서.', '그리고, 열 해.'] },
   ],
   intro: { bg: 'home', lines: [
     ['n', '서진은 흑랑문을 피해 다른 지역에 새로 보금자리를 마련했다.'],

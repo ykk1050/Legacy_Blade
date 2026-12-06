@@ -86,7 +86,7 @@
   };
   D.TRAIN_WHO = { spar: ['gu'], drink: ['gu'], herb: ['mae'], seoSpar: ['seorang'] };
   D.BOND_NAME = { gu: '구 노인', haram: '하람', soyul: '소율', seok: '석', mae: '매향', seorang: '서랑', jangchil: '장칠', jangsun: '장순', gichan: '기찬', janggu: '장구', dalrae: '달래', jangbaek: '장백' };
-  D.BOND_LABEL = ['아직 서먹함', '낯이 익음', '정이 듦', '깊은 정', '둘도 없는 정', '한 식구 같은 정'];
+  D.BOND_LABEL = ['정이 듦', '마음이 가는 사이', '속을 터놓는 사이', '깊은 정', '둘도 없는 정', '피보다 진한 정'];
   // 단계에 닿았을 때 얻는 것
   D.BOND_EV = {
     gu: { 2: { maxHp: 2 }, 3: { maxHp: 3 }, 4: { maxHp: 3 } }, haram: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, soyul: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, seok: { 2: { maxHp: 2 }, 3: { maxHp: 3 } },

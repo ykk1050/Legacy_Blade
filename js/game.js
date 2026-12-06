@@ -203,7 +203,7 @@
       const size = Math.min(384, Math.floor(1200 / Math.max(1, L.length + R.length)));
       [[L, 'left'], [R, 'right']].forEach(([arr, side]) => {
         arr.forEach((k, idx) => {
-          const p = h('img', 'port ' + side + ' dim'); p.alt = ''; p.src = SP.fighter(k);
+          const p = h('img', 'port ' + side + ' dim'); p.alt = ''; p.src = fig(k);
           p.style.width = p.style.height = size + 'px';
           p.style[side] = (40 + idx * size) + 'px';
           scene.appendChild(p); portOf[k] = p;
@@ -258,7 +258,7 @@
         }
         (sh.actors || []).forEach((a) => {
           const i = h('img', 'cact' + (a.sil ? ' sil' : '') + (a.cls ? ' ' + a.cls : sh.xfade && !a.sil ? ' xin' : '')); i.alt = '';
-          i.src = a.prop ? SP.prop(a.prop) : SP.fighter(a.k); if (a.who) i.dataset.who = a.who; if (a.id) i.dataset.id = a.id;
+          i.src = a.prop ? SP.prop(a.prop) : fig(a.k); if (a.who) i.dataset.who = a.who; if (a.id) i.dataset.id = a.id;
           i.style.cssText = 'left:' + a.x + 'px;bottom:' + a.y + 'px;width:' + a.s + 'px;' + (a.flip ? '--f:-1;' : '');
           scene.appendChild(i);
         });
@@ -299,7 +299,7 @@
         const ln = shots[si].lines[li], nm = Array.isArray(ln) ? ln[0] : '';
         full = Array.isArray(ln) ? ln[1] : ln; logAdd(nm, full); seen.push({ n: nm, t: full, k: '' }); who.textContent = nm;
         const acts = [...scene.querySelectorAll('.cact')];
-        if (Array.isArray(ln) && ln[2] && ln[2].set) for (const id of Object.keys(ln[2].set)) acts.filter((e) => e.dataset.id === id).forEach((e) => { e.src = SP.fighter(ln[2].set[id]); });
+        if (Array.isArray(ln) && ln[2] && ln[2].set) for (const id of Object.keys(ln[2].set)) acts.filter((e) => e.dataset.id === id).forEach((e) => { e.src = fig(ln[2].set[id]); });
         const has = nm && acts.some((e) => e.dataset.who === nm);   // 말하는 사람만 밝게, 해설일 때는 모두 밝게
         acts.forEach((e) => e.classList.toggle('dimd', !!has && e.dataset.who !== nm));
         let n = 0; text.textContent = '';
@@ -321,7 +321,7 @@
       scene.appendChild(h('div', 'ctitle', titleText));
       const row = h('div', 'crow');
       opts.forEach((o, i) => {
-        const b = h('button', opts.length > 2 ? 'opt pic' : 'opt big', (o.img ? '<img alt="" src="' + SP.fighter(o.img) + '">' : '') + '<b>' + o.label + '</b><span>' + o.sub + '</span>');
+        const b = h('button', opts.length > 2 ? 'opt pic' : 'opt big', (o.img ? '<img alt="" src="' + fig(o.img) + '">' : '') + '<b>' + o.label + '</b><span>' + o.sub + '</span>');
         b.onclick = () => { logAdd('', '▶ ' + titleText + ' — ' + o.label, 'pickline'); done(i); };
         row.appendChild(b);
       });
@@ -393,7 +393,7 @@
         let b, name;
         if (D.BONDS[k]) {
           const v = bondView(k); name = v.name;
-          b = h('button', 'opt act bond', '<img alt="" src="' + SP.fighter(v.who) + '"><div><em>함께</em><b>' + v.name + '</b><span>' + v.text + bondPlus(D.BOND_WHO[k]) + '</span></div>');
+          b = h('button', 'opt act bond', '<img alt="" src="' + fig(v.who) + '"><div><em>함께</em><b>' + v.name + '</b><span>' + v.text + bondPlus(D.BOND_WHO[k]) + '</span></div>');
         } else {
           const T = D.TRAININGS[k]; name = T.name;
           const col = { atk: '#ffd9c2', def: '#cfe6ff', bond: '#ffc2d4', skill: '#e9dba6' }[T.icon];
@@ -403,10 +403,12 @@
         row.appendChild(b);
       });
       scene.appendChild(row);
-      const me = h('img', 'trainme'); me.alt = ''; me.src = SP.fighter(S.hero.look); scene.appendChild(me);
+      const me = h('img', 'trainme'); me.alt = ''; me.src = fig(S.hero.look); scene.appendChild(me);
     });
   }
   // ---------- 인연: 인물마다 함께 보낸 시간이 쌓이고, 단계에 닿으면 그 사람과의 장면이 열린다 ----------
+  // 1대가 싸움에서 돌아온 뒤로는 다친 모습의 그림을 쓴다
+  function fig(k) { return SP.fighter(k === 'hero' && S && S.bossWin ? 'hero_hurt' : k); }
   function bondStore() { if (!S.bond) S.bond = Object.assign({}, S.kid || {}); if (!S.bev) S.bev = {}; return S.bond; }
   function bondN(k) { return k === 'gu' ? (S.bondGu || 0) : (bondStore()[k] || 0); }
   function bondName(k) { return k === 'rival' ? (S.rival ? S.rival.name : '') : D.BOND_NAME[k]; }
@@ -461,7 +463,7 @@
     const w = h('div', 'bondlist'), now = bondKeysNow();
     const row = (k) => {
       const n = bondN(k), top = bondTop(k), t = Math.min(n, top), p = paidN(k);
-      return h('div', 'brow', '<img alt="" src="' + SP.fighter(bondLook(k)) + '"><b>' + bondName(k) + '</b><span class="hearts">' + '♥'.repeat(t) + '<i>' + '♥'.repeat(top - t) + '</i></span><em>' + bondLabel(k, n) + '</em><u>함께한 일 ' + n + (p ? ' · 이어진 일 ' + p : '') + '</u>');
+      return h('div', 'brow', '<img alt="" src="' + fig(bondLook(k)) + '"><b>' + bondName(k) + '</b><span class="hearts">' + '♥'.repeat(t) + '<i>' + '♥'.repeat(top - t) + '</i></span><em>' + bondLabel(k, n) + '</em><u>함께한 일 ' + n + (p ? ' · 이어진 일 ' + p : '') + '</u>');
     };
     now.forEach((k) => w.appendChild(row(k)));
     // 지난 대에 정을 붙였던 사람들: 그 인연이 뒷날 되돌아온 적이 있을 때만 보인다
@@ -552,9 +554,9 @@
       B = { b: r.b, busy: true, done, view: null };
       if (store('dik_test') === 'win') r.b.p.str = 99; // 점검 봇 전용(tools/bot.py win): 이기는 길을 끝까지 확인
       scene.innerHTML +=
-        (S.aid && S.aidLook ? '<img class="buddy" alt="" src="' + SP.fighter(S.aidLook) + '">' : '') +
-        '<div class="unit up" id="uP"><img class="spr" alt="" src="' + SP.fighter(S.hero.look) + '"></div>' +
-        '<div class="unit ue' + (EN.boss ? ' boss' : '') + '" id="uE"><img class="spr" alt="" src="' + SP.fighter(EN.look) + '"></div>' +
+        (S.aid && S.aidLook ? '<img class="buddy" alt="" src="' + fig(S.aidLook) + '">' : '') +
+        '<div class="unit up" id="uP"><img class="spr" alt="" src="' + fig(S.hero.look) + '"></div>' +
+        '<div class="unit ue' + (EN.boss ? ' boss' : '') + '" id="uE"><img class="spr" alt="" src="' + fig(EN.look) + '"></div>' +
         '<div class="hud hp" id="hudP"></div><div class="hud he" id="hudE"></div>' +
         '<div id="intent"></div>' +
         '<div id="energy"><span>기</span><b></b></div><div id="piles"></div>' +
@@ -823,7 +825,7 @@
       const row = h('div', 'crow');
       list.forEach((H) => {
         const k = H.key;
-        const b = h('button', 'opt heir', '<img alt="" src="' + SP.fighter(H.look) + '"><b>' + H.name + '</b><em>' + H.role + '</em><span>' + H.desc + '</span><i>' + H.traitName + ' · ' + H.traitText + '</i>');
+        const b = h('button', 'opt heir', '<img alt="" src="' + fig(H.look) + '"><b>' + H.name + '</b><em>' + H.role + '</em><span>' + H.desc + '</span><i>' + H.traitName + ' · ' + H.traitText + '</i>');
         b.onclick = () => done(k);
         row.appendChild(b);
       });
@@ -1320,7 +1322,7 @@
       sc.appendChild(h('h1', '', burn ? '이름 없는 검' : '연가 족보'));
       all.forEach((g) => {
         const row = h('div', 'lrow');
-        row.innerHTML = '<img alt="" src="' + SP.fighter(g.look) + '"><div><b>' + g.gen + '대 ' + (burn ? '―' : g.name) + '</b><ul>' + (g.deeds.length ? g.deeds : ['조용히 검을 닦음']).map((d) => '<li>' + d + '</li>').join('') + '</ul></div>';
+        row.innerHTML = '<img alt="" src="' + fig(g.look) + '"><div><b>' + g.gen + '대 ' + (burn ? '―' : g.name) + '</b><ul>' + (g.deeds.length ? g.deeds : ['조용히 검을 닦음']).map((d) => '<li>' + d + '</li>').join('') + '</ul></div>';
         sc.appendChild(row);
       });
       sc.appendChild(h('div', 'lend', '1장 결말 · ' + END_NAME[S.ending]));
