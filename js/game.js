@@ -66,7 +66,9 @@
     openModal('대화 기록', w);
     w.scrollTop = w.scrollHeight;
   }
-  function load() { try { const s = JSON.parse(store('dik_save')); return s && s.hero && s.at ? s : null; } catch (e) { return null; } }
+  function load() { try { const s = JSON.parse(store('dik_save')); if (!(s && s.hero && s.at)) return null; fixOld(s); return s; } catch (e) { return null; } }
+  // 예전 저장에 남은 옛 기록 문구를 지금 문구로 맞춘다
+  function fixOld(s) { const f = (d) => d.replace('오른팔을 잃음', '왼팔을 못 쓰게 됨'); [s.hero].concat(s.lineage || []).forEach((g) => { if (g && g.deeds) g.deeds = g.deeds.map(f); }); }
 
   function josa(w, pair) {
     const c = w.charCodeAt(w.length - 1);
@@ -1183,7 +1185,7 @@
     async night() { await dialog(ST.night.lines, 'road'); return 'gwak'; },
     async gwak() {
       await dialog(ST.gwak.lines, 'hall');
-      if (await battle('gwak')) { S.bossWin = true; S.hero.deeds.push("부문주 곽창을 꺾고 오른팔을 잃음. '연비'를 남김"); return 'gwakWin'; }
+      if (await battle('gwak')) { S.bossWin = true; S.hero.deeds.push("부문주 곽창을 꺾고 왼팔을 못 쓰게 됨. '연비'를 남김"); return 'gwakWin'; }
       return lose1('부문주 곽창');
     },
     async gwakWin() { await dialog(ST.gwakWin.lines, 'hall'); return 'succ'; },
