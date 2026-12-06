@@ -138,7 +138,6 @@
     }
     b.discard.push(...b.hand); b.hand = [];
     if (b.p.weak > 0) b.p.weak--;
-    if (b.p.vuln > 0) b.p.vuln--;
     if (b.over) return ev;
 
     ev.push({ t: 'enemyTurn' });
@@ -151,6 +150,8 @@
       if (m.block) { b.e.block += m.block; ev.push({ t: 'block', to: 'e', n: m.block }); }
       if (m.str) { b.e.str += m.str; ev.push({ t: 'status', to: 'e', k: 'str', n: m.str }); }
       if (m.atk != null) for (let k = 0; k < (m.times || 1) && !b.over; k++) hit(b, 'e', 'p', m.atk, ev);
+      // 내 취약은 적의 공격을 받은 뒤에 줄어든다(공격 전에 줄이면 마지막 1은 한 번도 적용되지 않는다).
+      if (b.p.vuln > 0) b.p.vuln--;
       if (!b.over) {
         if (m.weak) { b.p.weak += m.weak; ev.push({ t: 'status', to: 'p', k: 'weak', n: m.weak }); }
         if (m.vuln) { b.p.vuln += m.vuln; ev.push({ t: 'status', to: 'p', k: 'vuln', n: m.vuln }); }

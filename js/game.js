@@ -12,6 +12,21 @@
   }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   let lowFx = store('dik_lowfx') === '1';
+
+  // 새 버전 확인: 브라우저가 옛 index.html을 붙들고 있어도, 서버의 최신 버전을 캐시 없이 읽어 다르면 새 주소로 다시 연다.
+  // 시작 화면에서만, 같은 버전에 대해 한 번만 다시 연다(되풀이 방지).
+  (function checkUpdate() {
+    try {
+      fetch('js/data.js?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => {
+        const m = t.match(/VERSION = '(v[\d.]+)'/);
+        if (!m || m[1] === D.VERSION || !scene.classList.contains('title')) return;
+        let tried = null; try { tried = sessionStorage.getItem('dik_upd'); } catch (e) { return; }
+        if (tried === m[1]) return;
+        sessionStorage.setItem('dik_upd', m[1]);
+        location.replace(location.pathname + '?v=' + m[1].slice(1));
+      }).catch(() => {});
+    } catch (e) { /* 확인하지 못해도 게임은 그대로 한다 */ }
+  })();
   const sleep = (ms) => new Promise((r) => setTimeout(r, lowFx ? ms * 0.6 : ms));
   const pickN = (arr, n) => E.shuffle(arr.slice(), Math.random).slice(0, n);
 
@@ -88,6 +103,14 @@
 
   // ---------- 공통 부품 ----------
   const TYPE_ICON = { atk: ['atk', '#ffd9c2'], def: ['def', '#cfe6ff'], skill: ['skill', '#e9dba6'], curse: ['curse', '#d9c2ff'] };
+  // 싸움 중에는 힘·약화·적의 취약이 반영된 피해를 보여 준다. 기본 수치와 다르면 (기본+늘어난 만큼)을 덧붙인다.
+  function descMarked(id, b) {
+    const now = E.describe(id, b);
+    if (!b) return now;
+    const base = (E.describe(id).match(/피해 (\d+)/) || [])[1];
+    // 예: 피해 9 (6+3), 피해 4 (6-2)
+    return now.replace(/피해 (\d+)/, (m, n) => (base == null || +n === +base ? m : '피해 ' + n + ' <em class="' + (+n > +base ? 'up' : 'down') + '">(' + base + (+n > +base ? '+' + (n - base) : '-' + (base - n)) + ')</em>'));
+  }
   function cardEl(id, b) {
     const c = D.CARDS[id];
     const el = h('div', 'card t-' + c.type + (c.kind ? ' special' : ''));
@@ -96,7 +119,7 @@
       '<div class="cost">' + (c.unplayable ? '✕' : c.cost) + '</div>' +
       '<div class="cname' + (c.name.length > 6 ? ' long' : '') + '">' + c.name + '</div>' +
       '<img class="cicon" alt="" src="' + SP.icon(ic[0], ic[1]) + '">' +
-      '<div class="cdesc">' + E.describe(id, b) + '</div>' +
+      '<div class="cdesc">' + descMarked(id, b) + '</div>' +
       (c.kind ? '<div class="ckind">' + c.kind + '</div>' : '');
     return el;
   }
@@ -839,7 +862,9 @@
     if (c.unplayable) L.push('쓸 수 없는 카드');
     if (c.endHurt) L.push('턴이 끝날 때 손에 있으면 체력 -' + c.endHurt);
     for (const f of c.fx) {
-      if (f.dmg != null) { const n = E.describe(id, b).match(/피해 (\d+)/); const v = n ? n[1] : f.dmg; L.push('피해 ' + v + (f.times > 1 ? ' ×' + f.times : '') + ' : 적에게 ' + (f.times > 1 ? v + '씩 ' + f.times + '번 ' : v + ' ') + '피해'); }
+      if (f.dmg != null) { const n = E.describe(id, b).match(/피해 (\d+)/); const v = n ? n[1] : f.dmg; L.push('피해 ' + v + (f.times > 1 ? ' ×' + f.times : '') + ' : 적에게 ' + (f.times > 1 ? v + '씩 ' + f.times + '번 ' : v + ' ') + '피해');
+        if (b && +v !== f.dmg) { const why = []; if (b.p.str) why.push('힘 +' + b.p.str); if (b.p.weak > 0) why.push('내 약화 25% 감소'); if (b.e.vuln > 0) why.push('적 취약 1.5배'); L.push('<span class="tnote">기본 ' + f.dmg + ' → ' + v + ' (' + why.join(', ') + ')</span>'); }
+      }
       if (f.dmgRand) L.push('피해 ' + f.dmgRand[0] + '~' + f.dmgRand[1] + ' : 그날 기분에 따라 적에게 피해');
       if (f.block) L.push('방어 ' + f.block + ' : 상대의 공격 피해 ' + f.block + ' 감소');
       if (f.vuln) L.push('취약 ' + f.vuln + ' : ' + f.vuln + '턴 동안 적이 받는 피해 1.5배');
