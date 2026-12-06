@@ -308,3 +308,6 @@ body.lowfx .ctone.glowr { animation: none; }
 .bondlist .brow u { text-decoration: none; color: #a79fb5; font-size: 16px; }
 .bondlist .bhint { margin: 12px 0 0; font-size: 16px; color: #a79fb5; }
 .bondlist .bsub { margin: 14px 0 2px; color: #f2b45a; font-size: 18px; }
+/* 타고난 능력 표시 */
+.dtrait { margin: 2px 0 8px; padding: 6px 10px; background: #2a2030; color: #ffe08a; font-size: 17px; }
+.opt.heir i small { display: block; font-size: 13px; color: #9fd0ff; margin-top: 2px; }
