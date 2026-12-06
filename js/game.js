@@ -103,6 +103,13 @@
 
   // ---------- 공통 부품 ----------
   const TYPE_ICON = { atk: ['atk', '#ffd9c2'], def: ['def', '#cfe6ff'], skill: ['skill', '#e9dba6'], curse: ['curse', '#d9c2ff'] };
+  // 싸움 중에는 힘·약화·적의 취약이 반영된 피해를 보여 준다. 기본 수치와 다르면 색으로 알린다(오르면 초록, 내리면 붉은색).
+  function descMarked(id, b) {
+    const now = E.describe(id, b);
+    if (!b) return now;
+    const base = (E.describe(id).match(/피해 (\d+)/) || [])[1];
+    return now.replace(/피해 (\d+)/, (m, n) => (base == null || +n === +base ? m : '피해 <em class="' + (+n > +base ? 'up' : 'down') + '">' + n + '</em>'));
+  }
   function cardEl(id, b) {
     const c = D.CARDS[id];
     const el = h('div', 'card t-' + c.type + (c.kind ? ' special' : ''));
@@ -111,7 +118,7 @@
       '<div class="cost">' + (c.unplayable ? '✕' : c.cost) + '</div>' +
       '<div class="cname' + (c.name.length > 6 ? ' long' : '') + '">' + c.name + '</div>' +
       '<img class="cicon" alt="" src="' + SP.icon(ic[0], ic[1]) + '">' +
-      '<div class="cdesc">' + E.describe(id, b) + '</div>' +
+      '<div class="cdesc">' + descMarked(id, b) + '</div>' +
       (c.kind ? '<div class="ckind">' + c.kind + '</div>' : '');
     return el;
   }
@@ -854,7 +861,9 @@
     if (c.unplayable) L.push('쓸 수 없는 카드');
     if (c.endHurt) L.push('턴이 끝날 때 손에 있으면 체력 -' + c.endHurt);
     for (const f of c.fx) {
-      if (f.dmg != null) { const n = E.describe(id, b).match(/피해 (\d+)/); const v = n ? n[1] : f.dmg; L.push('피해 ' + v + (f.times > 1 ? ' ×' + f.times : '') + ' : 적에게 ' + (f.times > 1 ? v + '씩 ' + f.times + '번 ' : v + ' ') + '피해'); }
+      if (f.dmg != null) { const n = E.describe(id, b).match(/피해 (\d+)/); const v = n ? n[1] : f.dmg; L.push('피해 ' + v + (f.times > 1 ? ' ×' + f.times : '') + ' : 적에게 ' + (f.times > 1 ? v + '씩 ' + f.times + '번 ' : v + ' ') + '피해');
+        if (b && +v !== f.dmg) { const why = []; if (b.p.str) why.push('힘 +' + b.p.str); if (b.p.weak > 0) why.push('내 약화 25% 감소'); if (b.e.vuln > 0) why.push('적 취약 1.5배'); L.push('<span class="tnote">기본 ' + f.dmg + ' → ' + v + ' (' + why.join(', ') + ')</span>'); }
+      }
       if (f.dmgRand) L.push('피해 ' + f.dmgRand[0] + '~' + f.dmgRand[1] + ' : 그날 기분에 따라 적에게 피해');
       if (f.block) L.push('방어 ' + f.block + ' : 상대의 공격 피해 ' + f.block + ' 감소');
       if (f.vuln) L.push('취약 ' + f.vuln + ' : ' + f.vuln + '턴 동안 적이 받는 피해 1.5배');

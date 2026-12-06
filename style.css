@@ -311,3 +311,7 @@ body.lowfx .ctone.glowr { animation: none; }
 /* 타고난 능력 표시 */
 .dtrait { margin: 2px 0 8px; padding: 6px 10px; background: #2a2030; color: #ffe08a; font-size: 17px; }
 .opt.heir i small { display: block; font-size: 13px; color: #9fd0ff; margin-top: 2px; }
+/* 상태가 반영된 피해 수치 */
+.cdesc em { font-style: normal; font-weight: bold; }
+.cdesc em.up { color: #1f8a3a; } .cdesc em.down { color: #b8322a; }
+.tnote { color: #8fe08a; font-size: 17px; }
