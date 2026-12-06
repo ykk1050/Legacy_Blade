@@ -1406,10 +1406,24 @@
       S.hero.deeds.push('회주 무명을 꺾고 ' + ['족보를 그대로 지킴', '족보를 다시 씀', '연가의 족보를 태움'][c]);
       await dialog(ST[['endKeep', 'endRewrite', 'endBurn'][c]], 'vault');
       await dialog(pay('xVisit', xKey(), bv(xKey() + '2')).concat(pay('xShare', 'gu', bv('gu3') === 1), pay('dalBack', 'dalrae', bv('dalrae2')), pay('baekBack', 'jangbaek', bv('jangbaek2')), ST.end3Tail), 'home');
+      if (trueEnd()) {
+        S.trueEnd = true; S.hero.deeds.push('백 년 만에 돌아온 사람과 저녁상에 앉음');
+        await dialog(ST.trueEnd.open.concat(ST.trueEnd.mark[xKey()]), 'door');
+        await dialog(ST.trueEnd.close, 'home');
+      }
       return 'lineage';
     },
     async g6fall() { S.fell = true; S.aid = null; S.ending3 = 'lose3'; await dialog(ST.g6Fall.concat(pay('dalWait', 'dalrae', bv('dalrae2'))), 'home'); return 'lineage'; },
   };
+  // 진결말의 조건. 여섯 대의 선택·싸움·인연이 모두 '내보낸 사람이 돌아올 수 있는 집'을 가리킬 때만 열린다.
+  function trueEnd() {
+    const deeds = (g) => ((S.lineage[g - 1] || {}).deeds || []);
+    const choices = arc1Group() === 'spared' && seoState() === 'ally' && S.ending2 === 'scatter' && S.rec === true && S.ending3 === 'rewrite';
+    const fights = !!S.bossWin && deeds(5).some((d) => d.indexOf('화로를 엎') >= 0);
+    const others = ['gu3', 'rival2', 'mae3', 'seorang2', 'jangsun2', 'dalrae2', 'jangbaek2'].filter((q) => bv(q)).length;
+    const bonds = !!bv(xKey() + '2') && others >= 3;
+    return choices && fights && bonds;
+  }
   const END3_NAME = { keep: '한 대에 한 줄', rewrite: '곁에 있던 이름들', burn: '이름 없는 검', lose3: '찬장 속의 장부' };
   const END2_NAME = { sit: '검 위의 자리', scatter: '대문 안의 검', lose2: '검은 또 돌아왔다' };
   const END_NAME = { endKK: '원한은 대를 잇는다', endKS: '내려놓은 업', endSK: '끝내 내리친 검', endSS: '두 번 거둔 검', endNS: '거둔 검', endLose: '검은 돌아왔다' };
@@ -1439,6 +1453,7 @@
       sc.appendChild(h('div', 'lend', '1장 결말 · ' + END_NAME[S.ending]));
       if (S.ending2) sc.appendChild(h('div', 'lend', '2장 결말 · ' + END2_NAME[S.ending2]));
       if (S.ending3) sc.appendChild(h('div', 'lend', '3장 결말 · ' + END3_NAME[S.ending3]));
+      if (S.trueEnd) sc.appendChild(h('div', 'lend ltrue', '진결말 · 백 년 만의 저녁상'));
       if (S.ending3 === 'rewrite') {
         const kids = Object.keys(D.HEIRS).filter((k) => k !== (S.lineage[1] || {}).look).map((k) => D.HEIRS[k].name).concat(S.side || []);
         const wed = (S.spouses || []).map((k) => D.SPOUSES[k].name);
