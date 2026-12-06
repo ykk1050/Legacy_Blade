@@ -12,6 +12,21 @@
   }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   let lowFx = store('dik_lowfx') === '1';
+
+  // 새 버전 확인: 브라우저가 옛 index.html을 붙들고 있어도, 서버의 최신 버전을 캐시 없이 읽어 다르면 새 주소로 다시 연다.
+  // 시작 화면에서만, 같은 버전에 대해 한 번만 다시 연다(되풀이 방지).
+  (function checkUpdate() {
+    try {
+      fetch('js/data.js?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => {
+        const m = t.match(/VERSION = '(v[\d.]+)'/);
+        if (!m || m[1] === D.VERSION || !scene.classList.contains('title')) return;
+        let tried = null; try { tried = sessionStorage.getItem('dik_upd'); } catch (e) { return; }
+        if (tried === m[1]) return;
+        sessionStorage.setItem('dik_upd', m[1]);
+        location.replace(location.pathname + '?v=' + m[1].slice(1));
+      }).catch(() => {});
+    } catch (e) { /* 확인하지 못해도 게임은 그대로 한다 */ }
+  })();
   const sleep = (ms) => new Promise((r) => setTimeout(r, lowFx ? ms * 0.6 : ms));
   const pickN = (arr, n) => E.shuffle(arr.slice(), Math.random).slice(0, n);
 

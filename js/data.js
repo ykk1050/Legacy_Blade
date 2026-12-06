@@ -1,6 +1,6 @@
 // 대를 잇는 검: 카드·적·후계자·수련 수치 (게임과 tools/sim.js가 함께 쓴다)
 (function (root) {
-  const VERSION = 'v1.042';
+  const VERSION = 'v1.043';
 
   // type: atk(공격) def(방어) skill(기술) curse(업)   kind: 원한/인연/가전 = 특별한 카드
   const CARDS = {
