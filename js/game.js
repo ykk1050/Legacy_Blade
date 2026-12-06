@@ -395,11 +395,11 @@
         let b, name;
         if (D.BONDS[k]) {
           const v = bondView(k); name = v.name;
-          b = h('button', 'opt act bond', '<img alt="" src="' + fig(v.who) + '"><div><em>함께</em><b>' + v.name + '</b><span>' + v.text + bondPlus(D.BOND_WHO[k]) + '</span></div>');
+          b = h('button', 'opt act bond', '<img alt="" src="' + fig(v.who) + '"><div><em>함께</em><b>' + v.name + '</b><span>' + v.text + bondPlus(whoOf(k)) + '</span></div>');
         } else {
           const T = D.TRAININGS[k]; name = T.name;
           const col = { atk: '#ffd9c2', def: '#cfe6ff', bond: '#ffc2d4', skill: '#e9dba6' }[T.icon];
-          b = h('button', 'opt act', '<img class="ic" alt="" src="' + SP.icon(T.icon, col) + '"><div><b>' + T.name + '</b><span>' + T.text + bondPlus(D.TRAIN_WHO[k]) + '</span></div>');
+          b = h('button', 'opt act', '<img class="ic" alt="" src="' + SP.icon(T.icon, col) + '"><div><b>' + T.name + '</b><span>' + T.text + bondPlus(whoOf(k)) + '</span></div>');
         }
         b.onclick = () => { logAdd('', '▶ ' + season.name + ' ' + MONTH[n] + ' — ' + name, 'pickline'); done(k); };
         row.appendChild(b);
@@ -412,13 +412,25 @@
   // 1대가 싸움에서 돌아온 뒤로는 다친 모습의 그림을 쓴다
   function fig(k) { return SP.fighter(k === 'hero' && S && S.bossWin ? 'hero_hurt' : k); }
   function bondStore() { if (!S.bond) S.bond = Object.assign({}, S.kid || {}); if (!S.bev) S.bev = {}; return S.bond; }
-  function bondN(k) { return k === 'gu' ? (S.bondGu || 0) : (bondStore()[k] || 0); }
-  function bondName(k) { return k === 'rival' ? (S.rival ? S.rival.name : '') : D.BOND_NAME[k]; }
-  function bondLook(k) { return k === 'rival' ? S.rival.look : k === 'mae' && S.gen > 2 ? 'maeOld' : k; }
+  // 앞 가주('par'): 살아서 집에 있을 때만 인연이 쌓인다. 대가 바뀌면 새 사람이므로 따로 센다.
+  function par() { return S.lineage[S.lineage.length - 1]; }
+  function parAlive() { return S.gen === 2 ? !!S.bossWin : S.gen > 2 && !parentFell(); }
+  function sibs() { return Object.keys(D.HEIRS).filter((x) => x !== S.hero.look); }
+  // 그 일을 함께 하는 사람들
+  function whoOf(a) { let ks = D.BOND_WHO[a] || D.TRAIN_WHO[a] || []; if (ks[0] === 'sibs') ks = sibs(); return ks.filter((k) => k !== 'par' || parAlive()); }
+  function bondN(k) {
+    if (k === 'gu') return S.bondGu || 0;
+    // 2대의 앞 가주는 1대다. 1대가 그 아이와 쌓은 정이 그대로 이어진다.
+    if (k === 'par') return (S.parGen === S.gen ? (bondStore().par || 0) : 0) + (S.gen === 2 ? (bondStore()[S.hero.look] || 0) : 0);
+    return bondStore()[k] || 0;
+  }
+  function bondBase(k) { return k === 'par' ? 2 : 0; }   // 낳고 기른 정은 처음부터 있다
+  function bondName(k) { return k === 'par' ? par().name : k === 'rival' ? (S.rival ? S.rival.name : '') : D.BOND_NAME[k]; }
+  function bondLook(k) { return k === 'par' ? par().look : k === 'rival' ? S.rival.look : k === 'mae' && S.gen > 2 ? 'maeOld' : k; }
   // 하트 칸 수: 그 사람과 열리는 단계가 깊을수록 칸이 많다(적어도 3칸)
   function bondTop(k) { return Math.max(3, ...Object.keys(D.BOND_EV[k] || {}).map(Number)); }
   function bondLabel(k, n) { return D.BOND_LABEL[Math.min(n, Math.max(4, bondTop(k)), D.BOND_LABEL.length - 1)]; }
-  function bondPlus(keys) { return !keys || !keys.length ? '' : ' · ' + (keys.length > 1 ? '아이들과' : josa(bondName(keys[0]), '과와')) + ' 인연 +1'; }
+  function bondPlus(keys) { return !keys || !keys.length ? '' : ' · ' + (keys.length > 1 ? (S.gen === 1 ? '아이들과' : '식구들과') : josa(bondName(keys[0]), '과와')) + ' 인연 +1'; }
   function bondEvOf(k, t) {
     const v = ST.bondEv[k] && ST.bondEv[k][t]; if (!v) return null;
     if (v.lines) return v;
@@ -439,10 +451,14 @@
   async function bondUp(keys) {
     if (!keys || !keys.length) return;
     bondStore();
-    keys.forEach((k) => { if (k === 'gu') S.bondGu = (S.bondGu || 0) + 1; else S.bond[k] = (S.bond[k] || 0) + 1; });
+    keys.forEach((k) => {
+      if (k === 'gu') S.bondGu = (S.bondGu || 0) + 1;
+      else if (k === 'par') { if (S.parGen !== S.gen) { S.parGen = S.gen; S.bond.par = 0; } S.bond.par++; }
+      else S.bond[k] = (S.bond[k] || 0) + 1;
+    });
     for (const k of keys) {
       const n = bondN(k), fx = (D.BOND_EV[k] || {})[n];
-      if (!fx || S.bev[k + n]) continue;
+      if (!fx || S.bev[k + n] || (D.HEIRS[k] && S.gen !== 1)) continue;   // 아이들과의 장면은 1대의 일이다
       const ev = bondEvOf(k, n); if (!ev) continue;
       S.bev[k + n] = S.gen;   // 어느 대에 있었던 일인지 적어 둔다
       await dialog([['n', '♥ ' + josa(bondName(k), '과와') + '의 인연이 깊어졌다 — ' + bondLabel(k, n)]].concat(ev.lines), ev.bg || 'home');
@@ -453,10 +469,12 @@
   function seasonsOf(g) { return g === 1 ? D.SEASONS : g === 2 ? [D.SEASON_G2] : D['SEASONS_G' + g] || []; }
   // 지금 대에 함께 지내는 사람들(뒤에 나올 사람은 미리 보이지 않는다)
   function bondKeysNow() {
-    const out = [];
-    seasonsOf(S.gen).forEach((se) => se.picks.concat(se.bonds || []).forEach((a) => (D.BOND_WHO[a] || D.TRAIN_WHO[a] || []).forEach((k) => {
+    const out = parAlive() ? ['par'] : [];
+    seasonsOf(S.gen).forEach((se) => se.picks.concat(se.bonds || []).forEach((a) => whoOf(a).forEach((k) => {
       if (!out.includes(k) && (k !== 'rival' || S.rival)) out.push(k);
     })));
+    // 2대: 함께 자란 형제와 매향도 여전히 한집에 산다
+    if (S.gen === 2) sibs().concat('mae').forEach((k) => { if (!out.includes(k)) out.push(k); });
     return out;
   }
   function bondModal() {
@@ -464,12 +482,12 @@
     bondStore();
     const w = h('div', 'bondlist'), now = bondKeysNow();
     const row = (k) => {
-      const n = bondN(k), top = bondTop(k), t = Math.min(n, top), p = paidN(k);
-      return h('div', 'brow', '<img alt="" src="' + fig(bondLook(k)) + '"><b>' + bondName(k) + '</b><span class="hearts">' + '♥'.repeat(t) + '<i>' + '♥'.repeat(top - t) + '</i></span><em>' + bondLabel(k, n) + '</em><u>함께한 일 ' + n + (p ? ' · 이어진 일 ' + p : '') + '</u>');
+      const n = bondN(k), top = bondTop(k), t = Math.min(n + bondBase(k), top), p = paidN(k);
+      return h('div', 'brow', '<img alt="" src="' + fig(bondLook(k)) + '"><b>' + bondName(k) + '</b><span class="hearts">' + '♥'.repeat(t) + '<i>' + '♥'.repeat(top - t) + '</i></span><em>' + bondLabel(k, n + bondBase(k)) + '</em><u>함께한 일 ' + n + (p ? ' · 이어진 일 ' + p : '') + '</u>');
     };
     now.forEach((k) => w.appendChild(row(k)));
     // 지난 대에 정을 붙였던 사람들: 그 인연이 뒷날 되돌아온 적이 있을 때만 보인다
-    const past = Object.keys(D.BOND_NAME).filter((k) => !now.includes(k) && paidN(k));
+    const past = Object.keys(D.BOND_NAME).filter((k) => !now.includes(k) && paidN(k) && !(S.gen === 2 && k === S.hero.look));
     if (past.length) { w.appendChild(h('p', 'bsub', '대를 건너 이어진 인연')); past.forEach((k) => w.appendChild(row(k))); }
     w.appendChild(h('p', 'bhint', '함께 시간을 보내면 정이 깊어진다. 깊어진 정은 그 사람과의 일을 만들고, 어떤 일은 먼 뒷날 다시 돌아온다.'));
     openModal('인연', w);
@@ -483,7 +501,7 @@
     if (f.card) H.deck.push(f.card);
     if (f.remove) { const i = H.deck.indexOf(f.remove); if (i >= 0) H.deck.splice(i, 1); }
     if (f.kid) { S.kid = S.kid || {}; S.kid[f.kid] = (S.kid[f.kid] || 0) + 1; }
-    await bondUp(D.BOND_WHO[k]);
+    await bondUp(whoOf(k));
   }
   // 한 가지를 마칠 때마다 저장한다. 도중에 껐다 켜면 남은 일부터 이어진다.
   async function seasonRun(season) {
@@ -504,7 +522,7 @@
       await dialog(ST.sparNow, 'home');
       H.deck.push('counter');
       await guSpar(); S.guSparDone = true;
-      await bondUp(D.TRAIN_WHO[key]);
+      await bondUp(whoOf(key));
       return key;
     }
     const tbg = D.TRAININGS[key].bg || 'home';
@@ -530,7 +548,7 @@
     if (key === 'drink') { H.deck.push('drunk'); H.deeds.push('주막 지붕 위에서 깨어남'); }
     if (key === 'herb') { S.mae = true; H.maxHp += 4; H.hp += 4; }
     if (key === 'copy') ['slash', 'guard'].forEach((id) => { const i = H.deck.indexOf(id); if (i >= 0) H.deck.splice(i, 1); });
-    await bondUp(D.TRAIN_WHO[key]);
+    await bondUp(whoOf(key));
     return key;
   }
 

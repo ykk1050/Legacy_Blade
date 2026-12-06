@@ -78,7 +78,8 @@
   // 인연: 누구와 보낸 시간인가. 인물마다 쌓이고, 단계(BOND_EV)에 닿으면 그 사람과의 장면이 열린다(대사는 story5.js).
   D.BOND_WHO = {
     g1_fish: ['gu'], g1_haram: ['haram'], g1_roof: ['soyul'], g1_seok: ['seok'], g1_night: ['haram'], g1_market: ['soyul'],
-    g1_cake: ['haram', 'soyul', 'seok'], g1_seok2: ['seok'], g1_mae: ['mae'], g2_gu: ['gu'],
+    g1_cake: ['haram', 'soyul', 'seok'], g1_seok2: ['seok'], g1_mae: ['mae'], g2_gu: ['gu'], g2_father: ['par'], g2_sib: ['sibs'],
+    g3_parent: ['par'], g4_parent: ['par'], g5_parent: ['par'], g6_parent: ['par'],
     g3_mae: ['mae'], g3_seo1: ['seorang'], g3_seo2: ['seorang'], g3_jang: ['jangchil'], g3_mae2: ['mae'],
     g4_mae: ['mae'], g4_jang: ['jangsun'], g4_room: ['seorang'], g4_mae2: ['mae'], g4_gate: ['jangsun'],
     g5_r1: ['rival'], g5_gichan: ['gichan'], g5_r2: ['rival'], g5_janggu: ['janggu'], g5_mae: ['jangsun'],
