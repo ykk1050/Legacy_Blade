@@ -103,12 +103,13 @@
 
   // ---------- 공통 부품 ----------
   const TYPE_ICON = { atk: ['atk', '#ffd9c2'], def: ['def', '#cfe6ff'], skill: ['skill', '#e9dba6'], curse: ['curse', '#d9c2ff'] };
-  // 싸움 중에는 힘·약화·적의 취약이 반영된 피해를 보여 준다. 기본 수치와 다르면 색으로 알린다(오르면 초록, 내리면 붉은색).
+  // 싸움 중에는 힘·약화·적의 취약이 반영된 피해를 보여 준다. 기본 수치와 다르면 (기본+늘어난 만큼)을 덧붙인다.
   function descMarked(id, b) {
     const now = E.describe(id, b);
     if (!b) return now;
     const base = (E.describe(id).match(/피해 (\d+)/) || [])[1];
-    return now.replace(/피해 (\d+)/, (m, n) => (base == null || +n === +base ? m : '피해 <em class="' + (+n > +base ? 'up' : 'down') + '">' + n + '</em>'));
+    // 예: 피해 9 (6+3), 피해 4 (6-2)
+    return now.replace(/피해 (\d+)/, (m, n) => (base == null || +n === +base ? m : '피해 ' + n + ' <em class="' + (+n > +base ? 'up' : 'down') + '">(' + base + (+n > +base ? '+' + (n - base) : '-' + (base - n)) + ')</em>'));
   }
   function cardEl(id, b) {
     const c = D.CARDS[id];
