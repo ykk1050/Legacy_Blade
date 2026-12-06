@@ -22,6 +22,9 @@
   }
   window.addEventListener('resize', fit); window.addEventListener('orientationchange', fit); fit();
   document.addEventListener('pointerdown', () => { SFX.init(); BGM.init(); }, { passive: true });
+  // 지금 쓰는 것이 마우스인지 손가락인지(카드 설명을 띄우는 방식이 다르다)
+  let PTR = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse';
+  document.addEventListener('pointerdown', (ev) => { PTR = ev.pointerType === 'mouse' ? 'mouse' : 'touch'; }, true);
   document.addEventListener('click', () => BGM.init(), true); // 사파리는 click에서 소리가 켜지는 일이 있다
   document.addEventListener('click', (ev) => { if (ev.target.closest('button,.card,.opt,a')) SFX.play('click'); }, true);
 
@@ -168,7 +171,7 @@
   }
   function helpModal() {
     openModal('싸우는 법',
-      '<p><b>카드를 누르면 설명이 뜨고, 한 번 더 누르면 쓴다.</b> 왼쪽 위 숫자만큼 <b>기</b>가 든다. 기는 매 턴 3.</p>' +
+      '<p><b>' + (PTR === 'mouse' ? '카드에 마우스를 올리면 설명이 뜨고, 누르면 쓴다.' : '카드를 누르면 설명이 뜨고, 한 번 더 누르면 쓴다.') + '</b> 왼쪽 위 숫자만큼 <b>기</b>가 든다. 기는 매 턴 3.</p>' +
       '<p><b>방어</b>: 내 다음 턴이 올 때까지 피해를 막는다.</p>' +
       '<p><b>힘</b>: 공격 한 번마다 피해 +1.</p>' +
       '<p><b>취약</b>: 받는 피해 1.5배. <b>약화</b>: 주는 피해가 4분의 1 줄어든다.</p>' +
@@ -179,6 +182,7 @@
   }
   $('#btnDeck').onclick = deckModal;
   $('#btnLog').onclick = () => logModal();
+  $('#btnBond').onclick = bondModal;
   $('#btnSet').onclick = settingsModal;
   document.body.classList.toggle('lowfx', lowFx);
 
@@ -388,11 +392,11 @@
         let b, name;
         if (D.BONDS[k]) {
           const v = bondView(k); name = v.name;
-          b = h('button', 'opt act bond', '<img alt="" src="' + SP.fighter(v.who) + '"><div><em>함께</em><b>' + v.name + '</b><span>' + v.text + '</span></div>');
+          b = h('button', 'opt act bond', '<img alt="" src="' + SP.fighter(v.who) + '"><div><em>함께</em><b>' + v.name + '</b><span>' + v.text + bondPlus(D.BOND_WHO[k]) + '</span></div>');
         } else {
           const T = D.TRAININGS[k]; name = T.name;
           const col = { atk: '#ffd9c2', def: '#cfe6ff', bond: '#ffc2d4', skill: '#e9dba6' }[T.icon];
-          b = h('button', 'opt act', '<img class="ic" alt="" src="' + SP.icon(T.icon, col) + '"><div><b>' + T.name + '</b><span>' + T.text + '</span></div>');
+          b = h('button', 'opt act', '<img class="ic" alt="" src="' + SP.icon(T.icon, col) + '"><div><b>' + T.name + '</b><span>' + T.text + bondPlus(D.TRAIN_WHO[k]) + '</span></div>');
         }
         b.onclick = () => { logAdd('', '▶ ' + season.name + ' ' + MONTH[n] + ' — ' + name, 'pickline'); done(k); };
         row.appendChild(b);
@@ -401,14 +405,59 @@
       const me = h('img', 'trainme'); me.alt = ''; me.src = SP.fighter(S.hero.look); scene.appendChild(me);
     });
   }
+  // ---------- 인연: 인물마다 함께 보낸 시간이 쌓이고, 단계에 닿으면 그 사람과의 장면이 열린다 ----------
+  function bondStore() { if (!S.bond) S.bond = Object.assign({}, S.kid || {}); if (!S.bev) S.bev = {}; return S.bond; }
+  function bondN(k) { return k === 'gu' ? (S.bondGu || 0) : (bondStore()[k] || 0); }
+  function bondName(k) { return k === 'rival' ? (S.rival ? S.rival.name : '') : D.BOND_NAME[k]; }
+  function bondLook(k) { return k === 'rival' ? S.rival.look : k === 'mae' && S.gen > 2 ? 'maeOld' : k; }
+  function bondPlus(keys) { return !keys || !keys.length ? '' : ' · ' + (keys.length > 1 ? '아이들과' : josa(bondName(keys[0]), '과와')) + ' 인연 +1'; }
+  function bondEvOf(k, t) {
+    const v = ST.bondEv[k] && ST.bondEv[k][t]; if (!v) return null;
+    if (v.lines) return v;
+    if (k === 'rival') return S.gen === 5 ? v.g5 : (S.gen === 6 && S.rec ? v.g6rec : null);
+    return v['g' + S.gen] || v.later || null;
+  }
+  async function bondUp(keys) {
+    if (!keys || !keys.length) return;
+    bondStore();
+    keys.forEach((k) => { if (k === 'gu') S.bondGu = (S.bondGu || 0) + 1; else S.bond[k] = (S.bond[k] || 0) + 1; });
+    for (const k of keys) {
+      const n = bondN(k), fx = (D.BOND_EV[k] || {})[n];
+      if (!fx || S.bev[k + n]) continue;
+      const ev = bondEvOf(k, n); if (!ev) continue;
+      S.bev[k + n] = 1;
+      await dialog([['n', '♥ ' + josa(bondName(k), '과와') + '의 인연이 깊어졌다 — ' + D.BOND_LABEL[Math.min(n, 3)]]].concat(ev.lines), ev.bg || 'home');
+      S.hero.maxHp += fx.maxHp; S.hero.hp += fx.maxHp;
+      if (n === 3) S.hero.deeds.push(josa(bondName(k), '과와') + ' 깊은 정을 나눔');
+    }
+  }
+  function seasonsOf(g) { return g === 1 ? D.SEASONS : g === 2 ? [D.SEASON_G2] : D['SEASONS_G' + g] || []; }
+  // 지금 대에 함께 지내는 사람들(뒤에 나올 사람은 미리 보이지 않는다)
+  function bondKeysNow() {
+    const out = [];
+    seasonsOf(S.gen).forEach((se) => se.picks.concat(se.bonds || []).forEach((a) => (D.BOND_WHO[a] || D.TRAIN_WHO[a] || []).forEach((k) => {
+      if (!out.includes(k) && (k !== 'rival' || S.rival)) out.push(k);
+    })));
+    return out;
+  }
+  function bondModal() {
+    if (!S) return;
+    const w = h('div', 'bondlist');
+    bondKeysNow().forEach((k) => {
+      const n = bondN(k), t = Math.min(n, 3);
+      w.appendChild(h('div', 'brow', '<img alt="" src="' + SP.fighter(bondLook(k)) + '"><b>' + bondName(k) + '</b><span class="hearts">' + '♥'.repeat(t) + '<i>' + '♥'.repeat(3 - t) + '</i></span><em>' + D.BOND_LABEL[t] + '</em><u>함께한 일 ' + n + '</u>'));
+    });
+    w.appendChild(h('p', 'bhint', '함께 시간을 보내면 정이 깊어진다. 정이 깊어지면 그 사람과의 일이 하나씩 생긴다.'));
+    openModal('인연', w);
+  }
   async function doBond(k) {
     const f = D.BONDS[k].fx, H = S.hero;
     const B = D.BONDS[k]; await dialog(bondLines(k), (bondAlt(B) && B.bgAlt) || B.bg || 'home');
     if (f.maxHp) { H.maxHp += f.maxHp; H.hp += f.maxHp; }
     if (f.card) H.deck.push(f.card);
     if (f.remove) { const i = H.deck.indexOf(f.remove); if (i >= 0) H.deck.splice(i, 1); }
-    if (f.gu) S.bondGu += f.gu;
     if (f.kid) { S.kid = S.kid || {}; S.kid[f.kid] = (S.kid[f.kid] || 0) + 1; }
+    await bondUp(D.BOND_WHO[k]);
   }
   // 한 가지를 마칠 때마다 저장한다. 도중에 껐다 켜면 남은 일부터 이어진다.
   async function seasonRun(season) {
@@ -427,8 +476,9 @@
     // 1대 가을의 대련은 저녁까지 미루지 않고 고른 즉시 겨룬다.
     if (key === 'spar' && season === D.SEASONS[2]) {
       await dialog(ST.sparNow, 'home');
-      H.deck.push('counter'); S.bondGu++;
+      H.deck.push('counter');
       await guSpar(); S.guSparDone = true;
+      await bondUp(D.TRAIN_WHO[key]);
       return key;
     }
     const tbg = D.TRAININGS[key].bg || 'home';
@@ -448,11 +498,12 @@
     if (key === 'teach') { H.deck.push('read'); H.maxHp += 5; H.hp += 5; }
     if (key === 'sword') { const got = await cardPick('익힐 초식을 고른다', pickN(D.ATTACK_POOL, 3), 1, false); H.deck.push(got[0]); }
     if (key === 'inner') { H.maxHp += 8; H.hp += 8; }
-    if (key === 'spar') { H.deck.push('counter'); S.bondGu++; }
+    if (key === 'spar') H.deck.push('counter');
     if (key === 'chicken') { H.deck.push('chicken'); H.deeds.push("씨암탉 '대장군'을 반나절 쫓음"); }
-    if (key === 'drink') { H.deck.push('drunk'); S.bondGu++; H.deeds.push('주막 지붕 위에서 깨어남'); }
+    if (key === 'drink') { H.deck.push('drunk'); H.deeds.push('주막 지붕 위에서 깨어남'); }
     if (key === 'herb') { S.mae = true; H.maxHp += 4; H.hp += 4; }
     if (key === 'copy') ['slash', 'guard'].forEach((id) => { const i = H.deck.indexOf(id); if (i >= 0) H.deck.splice(i, 1); });
+    await bondUp(D.TRAIN_WHO[key]);
     return key;
   }
 
@@ -546,10 +597,12 @@
       c.style.marginLeft = i ? gap + 'px' : '0';
       if (!E.canPlay(b, i)) c.classList.add('no');
       c.onclick = () => {
-        // 첫 번째 누르기는 카드를 올리고 설명을 보이며, 올라온 카드를 다시 누르면 쓴다(터치·마우스 같음).
-        if (!B.busy && B.sel !== i) { selectCard(i); return; }
+        // 손가락: 첫 터치는 카드를 올리고 설명을 보이며, 올라온 카드를 다시 터치하면 쓴다. 마우스: 올리면 설명, 누르면 바로 쓴다.
+        if (PTR !== 'mouse' && !B.busy && B.sel !== i) { selectCard(i); return; }
         playCard(i, c);
       };
+      c.onpointerenter = (ev) => { if (ev.pointerType === 'mouse' && B && !B.busy) selectCard(i); };
+      c.onpointerleave = (ev) => { if (ev.pointerType === 'mouse' && B && B.sel === i) hideTip(); };
       hand.appendChild(c);
     });
     $('#energy b').textContent = b.energy;
@@ -776,6 +829,7 @@
     if (S.killed === true) { nh.deck.push('grudge', 'karma'); lines.push(['n', "원한: '원한의 일격'과 '업'. 그리고 어디선가 자라난 복수."]); }
     if (S.killed === false) { nh.deck.push('debt'); lines.push(['n', "인연: '빚진 목숨' (" + E.describe('debt') + '). 그리고 삿갓 쓴 누군가.']); }
     if ((S.kid || {})[k] >= 2) { nh.maxHp += D.KID_BONUS; nh.hp = nh.maxHp; lines.push(['n', '함께 보낸 계절: 최대 체력 +' + D.KID_BONUS]); }
+    Object.keys(ST.succBond).forEach((q) => { if (q.indexOf(k) === 0 && (S.bev || {})[q]) lines.push(ST.succBond[q]); });
     if (S.bondGu >= 2) { nh.deck.push('ally'); lines.push(['gu', '나도 물려받게. 술값은 대를 이어 갚는 법이지.']); }
     S.lineage.push({ gen: 1, name: old.name, look: old.look, deeds: old.deeds });
     S.hero = nh; S.gen = 2;
@@ -1062,7 +1116,7 @@
       return 'depart';
     },
     async depart() {
-      await dialog(ST.depart.lines, 'home');
+      await dialog(ST.depart.lines.concat(Object.keys(ST.departBond).filter((q) => (S.bev || {})[q]).map((q) => ST.departBond[q])), 'home');
       if (S.bondGu >= 2) { S.hero.deck.push('ally'); await dialog(ST.departAlly, 'home'); }
       return 'bandit';
     },

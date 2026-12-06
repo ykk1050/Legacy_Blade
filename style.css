@@ -297,3 +297,13 @@ body.lowfx .ctone.glowr { animation: none; }
 /* 도입 장면: 대화 기록과 건너뛰기를 가로로 나란히 */
 .cine .skip { top: 12px; }
 .cine .clog { top: 12px; right: 172px; }
+
+/* 인연 보기 */
+.bondlist .brow { display: flex; align-items: center; gap: 16px; padding: 6px 4px; border-bottom: 2px solid #3a3346; }
+.bondlist .brow img { width: 64px; height: 64px; image-rendering: pixelated; flex: none; }
+.bondlist .brow b { width: 130px; font-weight: normal; font-size: 22px; color: #f3e6c8; }
+.bondlist .hearts { font-size: 26px; color: #e8607a; letter-spacing: 4px; width: 110px; }
+.bondlist .hearts i { font-style: normal; color: #4a4258; }
+.bondlist .brow em { font-style: normal; color: #f2b45a; width: 150px; }
+.bondlist .brow u { text-decoration: none; color: #a79fb5; font-size: 16px; }
+.bondlist .bhint { margin: 12px 0 0; font-size: 16px; color: #a79fb5; }

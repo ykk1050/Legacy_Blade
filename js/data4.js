@@ -19,7 +19,7 @@
   const C = (id) => "'" + D.CARDS[id].name + "'을 얻는다";
   D.BONDS = {
     // 1대
-    g1_fish:   { name: '구 노인과 냇가 낚시', who: 'gu', text: C('rod') + '. 구 노인과 인연 +1', fx: { card: 'rod', gu: 1 } },
+    g1_fish:   { name: '구 노인과 냇가 낚시', who: 'gu', text: C('rod'), fx: { card: 'rod', gu: 1 } },
     g1_haram:  { name: '하람에게 검 잡는 법 가르치기', who: 'haram', text: '최대 체력 +3', fx: { maxHp: 3, kid: 'haram' } },
     g1_roof:   { name: '소율과 지붕 고치기', who: 'soyul', text: C('rooftop'), fx: { card: 'rooftop', kid: 'soyul' } },
     g1_seok:   { name: '석과 대문 고치기', who: 'seok', text: C('gatekeep'), fx: { card: 'gatekeep', kid: 'seok' } },
@@ -74,6 +74,25 @@
   D.SEASONS_G5[1].bonds = ['g5_r2', 'g5_janggu', 'g5_mae'];
   D.SEASONS_G6[0].bonds = ['g6_r', 'g6_dalrae', 'g6_jangbaek'];
   D.SEASONS_G6[1].bonds = ['g6_parent', 'g6_chicken', 'g6_wall'];
+
+  // 인연: 누구와 보낸 시간인가. 인물마다 쌓이고, 단계(BOND_EV)에 닿으면 그 사람과의 장면이 열린다(대사는 story5.js).
+  D.BOND_WHO = {
+    g1_fish: ['gu'], g1_haram: ['haram'], g1_roof: ['soyul'], g1_seok: ['seok'], g1_night: ['haram'], g1_market: ['soyul'],
+    g1_cake: ['haram', 'soyul', 'seok'], g1_seok2: ['seok'], g1_mae: ['mae'], g2_gu: ['gu'],
+    g3_mae: ['mae'], g3_seo1: ['seorang'], g3_seo2: ['seorang'], g3_jang: ['jangchil'], g3_mae2: ['mae'],
+    g4_mae: ['mae'], g4_jang: ['jangsun'], g4_room: ['seorang'], g4_mae2: ['mae'], g4_gate: ['jangsun'],
+    g5_r1: ['rival'], g5_gichan: ['gichan'], g5_r2: ['rival'], g5_janggu: ['janggu'], g5_mae: ['jangsun'],
+    g6_r: ['rival'], g6_dalrae: ['dalrae'], g6_jangbaek: ['jangbaek'], g6_chicken: ['jangbaek'], g6_wall: ['dalrae'],
+  };
+  D.TRAIN_WHO = { spar: ['gu'], drink: ['gu'], herb: ['mae'], seoSpar: ['seorang'] };
+  D.BOND_NAME = { gu: '구 노인', haram: '하람', soyul: '소율', seok: '석', mae: '매향', seorang: '서랑', jangchil: '장칠', jangsun: '장순', gichan: '기찬', janggu: '장구', dalrae: '달래', jangbaek: '장백' };
+  D.BOND_LABEL = ['아직 서먹함', '낯이 익음', '정이 듦', '깊은 정'];
+  // 단계에 닿았을 때 얻는 것
+  D.BOND_EV = {
+    gu: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, haram: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, soyul: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, seok: { 2: { maxHp: 2 }, 3: { maxHp: 3 } },
+    mae: { 2: { maxHp: 2 }, 3: { maxHp: 3 }, 5: { maxHp: 4 } }, seorang: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, jangsun: { 2: { maxHp: 2 }, 3: { maxHp: 3 } },
+    rival: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, dalrae: { 2: { maxHp: 2 } }, jangbaek: { 2: { maxHp: 2 } },
+  };
 
   // 장소: 일마다 어울리는 배경(없으면 집 마당). 사정이 달라 장면이 바뀌는 일은 뒤의 것을 쓴다.
   const TBG = { inner: 'falls', chicken: 'market', drink: 'market', herb: 'hill', copy: 'room', cook: 'kitchen', grave: 'grave', shrine: 'shrine', ledger: 'room', pot: 'kitchen' };
