@@ -93,6 +93,7 @@ try:
                 elif k == 'battle':
                     if st['over']: errors.append('전투 화면에서 화면 밖으로 나간 요소 %d개 (%dx%d)' % (st['over'], W, H))
                     if st['busy']: pg.wait_for_timeout(60)
+                    elif pg.query_selector('#hand .card.lift:not(.no)'): click('#hand .card.lift')
                     elif st['n']: click('#hand .card:not(.no)', random.randrange(st['n']))
                     else: click('#endTurn'); turns += 1
                 else: pg.wait_for_timeout(100)

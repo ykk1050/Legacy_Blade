@@ -28,7 +28,7 @@ window.STORY = {
       lines: ['뒷마당. 뒷문만 지나면 산길이었다.', '등 뒤에서 발소리가 쫓아왔다.'] },
     { bg: 'back', fx: 'ember', tone: 'glowr', flames: [870, 11], cut: true, actors: [{ k: 'seo_still', id: 'seo', who: '서진', x: 400, y: 236, s: 216 }, { k: 'kid_haram_fear', x: 630, y: 236, s: 128, flip: true }, { k: 'wife_baby', who: '아내', x: 760, y: 236, s: 208, flip: true }],
       lines: [['서진', '당신이 아이들을 데리고 가시오. 여기는 내가 막겠소.'], ['아내', '안 돼요.'], ['아내', '이 문 빗장은 안쪽에만 있어요. 누군가는 안에 남아서 걸어야 해요.'], ['서진', '그러니 내가 남겠다는 것이오.', { set: { seo: 'seo_draw' } }], ['아내', '저는 아이 둘을 안고 저 고개를 못 넘어요. 넘을 수 있는 사람은 당신이에요.'], ['아내', '제가 남아야 해요.'], ['서진', '…못 하오. 같이 갑시다.'], '발소리가 모퉁이를 돌았다.'] },
-    { bg: 'back', fx: 'ember', tone: 'glowr', flames: [870, 11], cut: true, torch: [1010, 1150], actors: [{ k: 'chaser', x: 1090, y: 236, s: 192, sil: true, flip: true, cls: 'in' }, { k: 'pro_torch', x: 940, y: 236, s: 208, sil: true, flip: true, cls: 'in' }, { k: 'wife_block', who: '아내', x: 560, y: 236, s: 208, flip: true }, { k: 'seo_hold', x: 340, y: 236, s: 208 }, { k: 'kid_haram_fear', x: 250, y: 236, s: 128 }],
+    { bg: 'back', fx: 'ember', tone: 'glowr', flames: [870, 11], cut: true, xfade: true, torch: [1010, 1150], actors: [{ k: 'chaser', x: 1090, y: 236, s: 192, sil: true, flip: true, cls: 'in' }, { k: 'pro_torch', x: 940, y: 236, s: 208, sil: true, flip: true, cls: 'in' }, { k: 'wife_block', who: '아내', x: 560, y: 236, s: 208, flip: true }, { k: 'seo_hold', x: 340, y: 236, s: 208 }, { k: 'kid_haram_fear', x: 250, y: 236, s: 128 }],
       lines: ['아내가 잠든 소율을 서진의 품에 밀어 넣고, 하람을 아버지 쪽으로 보냈다.', ['아내', '하람아, 아버지 소매 놓지 마.']] },
     { bg: 'back', fx: 'ember', tone: 'glowr', flames: [870, 11], cut: true, torch: [1010, 1150], torchIn: 'still', actors: [{ k: 'chaser', x: 1090, y: 236, s: 192, sil: true, flip: true }, { k: 'pro_torch', x: 940, y: 236, s: 208, sil: true, flip: true }, { k: 'wife_block', who: '아내', x: 500, y: 236, s: 208, flip: true, cls: 'shovel' }, { k: 'seo_hold', x: 340, y: 236, s: 208, cls: 'togate' }, { k: 'kid_haram_fear', x: 250, y: 236, s: 128, cls: 'togate2' }],
       lines: ['그리고 서진을 있는 힘껏 밀었다.'] },
@@ -43,12 +43,10 @@ window.STORY = {
     { bg: 'backshut', fx: 'ember', tone: 'slash', flames: [870, 11], cut: true, out: 'slow', actors: [{ k: 'wife_block', x: 170, y: 236, s: 208, sil: true, cls: 'fall' }, { k: 'pro_torch', x: 380, y: 236, s: 208, sil: true, flip: true, cls: 'shovel' }, { k: 'gwak', x: 600, y: 236, s: 256, sil: true, flip: true }, { k: 'chaser', x: 830, y: 236, s: 192, sil: true, flip: true }],
       lines: ['칼이 한 번 번뜩였다.', '아내는 문에 등을 기댄 채, 눈 위로 조용히 스러졌다.'] },
     // 아침
-    { bg: 'dawn', fx: 'snow', tone: 'cold', actors: [{ prop: 'sword', x: 520, y: 244, s: 60 }, { k: 'seo_kneel', x: 620, y: 236, s: 192, flip: true, cls: 'grief' }, { k: 'kid_haram_ash', x: 830, y: 236, s: 136, flip: true, cls: 'grief' }],
-      lines: ['아침. 눈은 재 위에도 똑같이 내렸다.', '남은 것은 그을린 검 한 자루, 그리고 품 안에서 우는 갓난아이.', '하람은 울지 않고, 타다 남은 목검을 주워 들었다.', '서진도 울지 않았다. 울 차례가 오지 않았다.'] },
+    { bg: 'dawn', fx: 'snow', tone: 'cold', actors: [{ prop: 'sword', x: 520, y: 244, s: 60 }, { k: 'seo_kneel', x: 600, y: 236, s: 192, flip: true, cls: 'grief' }, { k: 'baby_lie', x: 800, y: 230, s: 92 }, { k: 'kid_haram_ash', x: 920, y: 236, s: 136, flip: true, cls: 'grief' }],
+      lines: ['아침. 눈은 재 위에도 똑같이 내렸다.', '남은 것은 그을린 검 한 자루, 그리고 울고 있는 갓난아이.', '하람은 울지 않고, 타다 남은 목검을 주워 들었다.', '서진도 울지 않았다. 울 차례가 오지 않았다.'] },
     { bg: 'dawn', fx: 'ember', tone: 'black', actors: [{ k: 'seo_polish', x: 512, y: 190, s: 256, cls: 'glint' }],
-      lines: ['그날부터 서진은 하루도 빠짐없이 검을 닦았다.', '불을 놓은 자들의 붉은 문을, 제 손으로 두드릴 날을 세면서.'] },
-    { bg: 'dawn', fx: 'ember', tone: 'black', actors: [{ prop: 'sword', x: 580, y: 196, s: 120, cls: 'glint' }],
-      lines: ['그리고, 열 해.'] },
+      lines: ['그날부터 서진은 하루도 빠짐없이 검을 닦았다.', '불을 놓은 자들의 붉은 문을, 제 손으로 두드릴 날을 세면서.', '그리고, 열 해.'] },
   ],
   intro: { bg: 'home', lines: [
     ['n', '서진은 흑랑문을 피해 다른 지역에 새로 보금자리를 마련했다.'],
@@ -227,10 +225,10 @@ window.STORY = {
     ['gwak', '문주님은 출타 중이시다. 내 손으로 밟아 꺼 주마.'],
   ] },
   gwakWin: { bg: 'hall', lines: [
-    ['n', '곽창이 쓰러졌다. 그러나 서진의 오른팔도 다시는 검을 쥘 수 없게 되었다.'],
+    ['n', '곽창이 쓰러졌다. 그러나 서진의 왼팔도 다시는 검을 쥘 수 없게 되었다.'],
     ['n', '문주 흑랑은 그 자리에 없었다. 싸움은 끝나지 않았다.'],
     ['n', '다만, 이제 서진의 싸움이 아닐 뿐이다.'],
-    ['n', "서진은 남은 왼손으로 가전검법 '연비'를 적어 남겼다."],
+    ['n', "서진은 남은 오른손으로 가전검법 '연비'를 적어 남겼다."],
   ] },
   fallen: { bg: 'home', lines: [
     ['n', '서진은 돌아오지 못했다.'],
@@ -247,7 +245,7 @@ window.STORY = {
     ['mae', '어르신 어제 문지방에 걸려 넘어지셨잖아요.'],
     ['n', '연가의 검을 이을 사람을 정할 때다.'],
   ] },
-  succSeojin: ['n', '서진은 마루 끝에 앉아 왼손으로 찻잔을 든 채, 말없이 마당을 보고 있다.'],
+  succSeojin: ['n', '서진은 마루 끝에 앉아 오른손으로 찻잔을 든 채, 말없이 마당을 보고 있다.'],
 
   g2Kill: { bg: 'road', lines: [
     ['n', '{H}의 원정길, 첫 고개. 붉은 띠를 맨 사내가 길을 막는다.'],

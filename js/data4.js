@@ -19,7 +19,7 @@
   const C = (id) => "'" + D.CARDS[id].name + "'을 얻는다";
   D.BONDS = {
     // 1대
-    g1_fish:   { name: '구 노인과 냇가 낚시', who: 'gu', text: C('rod') + '. 구 노인과 인연 +1', fx: { card: 'rod', gu: 1 } },
+    g1_fish:   { name: '구 노인과 냇가 낚시', who: 'gu', text: C('rod'), fx: { card: 'rod', gu: 1 } },
     g1_haram:  { name: '하람에게 검 잡는 법 가르치기', who: 'haram', text: '최대 체력 +3', fx: { maxHp: 3, kid: 'haram' } },
     g1_roof:   { name: '소율과 지붕 고치기', who: 'soyul', text: C('rooftop'), fx: { card: 'rooftop', kid: 'soyul' } },
     g1_seok:   { name: '석과 대문 고치기', who: 'seok', text: C('gatekeep'), fx: { card: 'gatekeep', kid: 'seok' } },
@@ -62,18 +62,67 @@
     g6_wall:   { name: '무너진 담장 쌓기', who: 'dalrae', text: C('gatekeep'), fx: { card: 'gatekeep' } },
   };
 
+  // 앞 가주의 짝과 하는 일: 누구와 혼인했느냐에 따라 일도 곳도 다르다 [이름, 배경]
+  D.MATE_ACT = {
+    eunseol: ['{M}에게 맥 짚이기', 'room'], seorae: ['{M:과와} 찻잎 덖기', 'kitchen'], arang: ['{M:과와} 활쏘기 내기', 'home'], soha: ['{M:과와} 먹 갈기', 'room'],
+    dohyeon: ['{M:과와} 짐수레 손보기', 'home'], iseo: ['{M:과와} 비급의 틀린 글자 고치기', 'room'], cheolu: ['{M:과와} 풀무질', 'home'], seonjae: ['{M:과와} 고약 개기', 'kitchen'],
+    eunchae: ['{M:과와} 술 거르기', 'kitchen'], boreum: ['{M:과와} 문지방 대패질', 'door'], hansol: ['{M:과와} 새벽 말 먹이기', 'home'], daesan: ['{M:과와} 디딤돌 놓기', 'door'],
+  };
+  // need: 그 사람이 집에 있을 때만 고를 수 있는 일
+  Object.assign(D.BONDS, {
+    g2_mae:  { name: '매향과 묵은 약첩 싸기', who: 'mae', text: '최대 체력 +3', fx: { maxHp: 3 }, bg: 'kitchen' },
+    g3_s1:   { name: '{S1:과와} 검패 닦기', who: 's1', need: 's1', text: '최대 체력 +3', fx: { maxHp: 3 }, bg: 'shrine' },
+    g3_mate: { name: '', who: 'm', need: 'mate', text: '최대 체력 +3', fx: { maxHp: 3 } },
+    g3_s2:   { name: '{S2:과와} 가을걷이', who: 's2', need: 's2', text: C('promise'), fx: { card: 'promise' }, bg: 'hill' },
+    g3_fam:  { name: '식구들과 복숭아나무 가지치기', who: 's1', need: 's1', text: C('family'), fx: { card: 'family' }, bg: 'home' },
+    g4_s1:   { name: '{S1:과와} 지붕에서 군막 세기', who: 's1', need: 's1', text: C('rooftop'), fx: { card: 'rooftop' }, bg: 'roof' },
+    g4_mate: { name: '', who: 'm', need: 'mate', text: '최대 체력 +3', fx: { maxHp: 3 } },
+    g4_s2:   { name: '{S2}의 봇짐 풀기', who: 's2', need: 's2', text: '최대 체력 +3', fx: { maxHp: 3 }, bg: 'door' },
+    g4_fam:  { name: '식구들과 장 담그기', who: 's1', need: 's1', text: C('family'), fx: { card: 'family' }, bg: 'home' },
+    g5_s1:   { name: '{S1:과와} 사당 문짝 새로 달기', who: 's1', need: 's1', text: C('gatekeep'), fx: { card: 'gatekeep' }, bg: 'shrine' },
+    g5_mate: { name: '', who: 'm', need: 'mate', text: '최대 체력 +3', fx: { maxHp: 3 } },
+    g5_s1b:  { name: '{S1:과와} 아랫마을 문패 깎아 주기', who: 's1', need: 's1', text: '최대 체력 +3', fx: { maxHp: 3 }, bg: 'home' },
+    g5_fam:  { name: '식구들과 물동이 나르기 연습', who: 's1', need: 's1', text: C('family'), fx: { card: 'family' }, bg: 'home' },
+    g6_s1:   { name: '{S1:과와} 새 문패 써서 걸기', who: 's1', need: 's1', text: '최대 체력 +3', fx: { maxHp: 3 }, bg: 'door' },
+    g6_mate: { name: '', who: 'm', need: 'mate', text: '최대 체력 +3', fx: { maxHp: 3 } },
+    g6_s2:   { name: '{S2:과와} 이웃집 이름 받아 적기', who: 's2', need: 's2', text: C('promise'), fx: { card: 'promise' }, bg: 'market' },
+    g6_fam:  { name: '식구들과 장부에 한 줄씩 적기', who: 's1', need: 's1', text: C('family'), fx: { card: 'family' }, bg: 'kitchen' },
+  });
+
   D.SEASONS[0].bonds = ['g1_fish', 'g1_haram', 'g1_roof'];
   D.SEASONS[1].bonds = ['g1_seok', 'g1_night', 'g1_market'];
   D.SEASONS[2].bonds = ['g1_cake', 'g1_seok2', 'g1_mae'];
-  D.SEASON_G2.bonds = ['g2_father', 'g2_gu', 'g2_sib'];
-  D.SEASONS_G3[0].bonds = ['g3_mae', 'g3_seo1', 'g3_parent'];
-  D.SEASONS_G3[1].bonds = ['g3_seo2', 'g3_jang', 'g3_mae2'];
-  D.SEASONS_G4[0].bonds = ['g4_mae', 'g4_parent', 'g4_jang'];
-  D.SEASONS_G4[1].bonds = ['g4_room', 'g4_mae2', 'g4_gate'];
-  D.SEASONS_G5[0].bonds = ['g5_r1', 'g5_gichan', 'g5_parent'];
-  D.SEASONS_G5[1].bonds = ['g5_r2', 'g5_janggu', 'g5_mae'];
-  D.SEASONS_G6[0].bonds = ['g6_r', 'g6_dalrae', 'g6_jangbaek'];
-  D.SEASONS_G6[1].bonds = ['g6_parent', 'g6_chicken', 'g6_wall'];
+  D.SEASON_G2.bonds = ['g2_father', 'g2_gu', 'g2_sib', 'g2_mae'];
+  D.SEASONS_G3[0].bonds = ['g3_mae', 'g3_seo1', 'g3_parent', 'g3_s1', 'g3_mate'];
+  D.SEASONS_G3[1].bonds = ['g3_seo2', 'g3_jang', 'g3_mae2', 'g3_s2', 'g3_fam'];
+  D.SEASONS_G4[0].bonds = ['g4_mae', 'g4_parent', 'g4_jang', 'g4_s1', 'g4_mate'];
+  D.SEASONS_G4[1].bonds = ['g4_room', 'g4_mae2', 'g4_gate', 'g4_s2', 'g4_fam'];
+  D.SEASONS_G5[0].bonds = ['g5_r1', 'g5_gichan', 'g5_parent', 'g5_s1', 'g5_mate'];
+  D.SEASONS_G5[1].bonds = ['g5_r2', 'g5_janggu', 'g5_mae', 'g5_s1b', 'g5_fam'];
+  D.SEASONS_G6[0].bonds = ['g6_r', 'g6_dalrae', 'g6_jangbaek', 'g6_s1', 'g6_mate'];
+  D.SEASONS_G6[1].bonds = ['g6_parent', 'g6_chicken', 'g6_wall', 'g6_s2', 'g6_fam'];
+
+  // 인연: 누구와 보낸 시간인가. 인물마다 쌓이고, 단계(BOND_EV)에 닿으면 그 사람과의 장면이 열린다(대사는 story5.js).
+  D.BOND_WHO = {
+    g1_fish: ['gu'], g1_haram: ['haram'], g1_roof: ['soyul'], g1_seok: ['seok'], g1_night: ['haram'], g1_market: ['soyul'],
+    g1_cake: ['haram', 'soyul', 'seok'], g1_seok2: ['seok'], g1_mae: ['mae'], g2_gu: ['gu'], g2_father: ['par'], g2_sib: ['sibs'],
+    g3_parent: ['par'], g4_parent: ['par'], g5_parent: ['par'], g6_parent: ['par'],
+    g3_mae: ['mae'], g3_seo1: ['seorang'], g3_seo2: ['seorang'], g3_jang: ['jangchil'], g3_mae2: ['mae'],
+    g4_mae: ['mae'], g4_jang: ['jangsun'], g4_room: ['seorang'], g4_mae2: ['mae'], g4_gate: ['jangsun'],
+    g5_r1: ['rival'], g5_gichan: ['gichan'], g5_r2: ['rival'], g5_janggu: ['janggu'], g5_mae: ['jangsun'],
+    g6_r: ['rival'], g6_dalrae: ['dalrae'], g6_jangbaek: ['jangbaek'], g6_chicken: ['jangbaek'], g6_wall: ['dalrae'],
+    g2_mae: ['mae'], g5_s1b: ['s1'],
+  };
+  for (const g of [3, 4, 5, 6]) Object.assign(D.BOND_WHO, { ['g' + g + '_s1']: ['s1'], ['g' + g + '_s2']: ['s2'], ['g' + g + '_mate']: ['mate'], ['g' + g + '_fam']: ['par', 'mate', 'sides'] });
+  D.TRAIN_WHO = { spar: ['gu'], drink: ['gu'], herb: ['mae'], seoSpar: ['seorang'] };
+  D.BOND_NAME = { gu: '구 노인', haram: '하람', soyul: '소율', seok: '석', mae: '매향', seorang: '서랑', jangchil: '장칠', jangsun: '장순', gichan: '기찬', janggu: '장구', dalrae: '달래', jangbaek: '장백' };
+  D.BOND_LABEL = ['정이 듦', '마음이 가는 사이', '속을 터놓는 사이', '깊은 정', '둘도 없는 정', '피보다 진한 정'];
+  // 단계에 닿았을 때 얻는 것
+  D.BOND_EV = {
+    gu: { 2: { maxHp: 2 }, 3: { maxHp: 3 }, 4: { maxHp: 3 } }, haram: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, soyul: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, seok: { 2: { maxHp: 2 }, 3: { maxHp: 3 } },
+    mae: { 2: { maxHp: 2 }, 3: { maxHp: 3 }, 4: { maxHp: 3 }, 5: { maxHp: 4 } }, seorang: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, jangsun: { 2: { maxHp: 2 }, 3: { maxHp: 3 } },
+    rival: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, dalrae: { 2: { maxHp: 2 } }, jangbaek: { 2: { maxHp: 2 } },
+  };
 
   // 장소: 일마다 어울리는 배경(없으면 집 마당). 사정이 달라 장면이 바뀌는 일은 뒤의 것을 쓴다.
   const TBG = { inner: 'falls', chicken: 'market', drink: 'market', herb: 'hill', copy: 'room', cook: 'kitchen', grave: 'grave', shrine: 'shrine', ledger: 'room', pot: 'kitchen' };
