@@ -48,10 +48,10 @@
     if (S.log.length > LOG_MAX) S.log.splice(0, S.log.length - LOG_MAX);
   }
   // 'h'=지금 주인공, 'r'=검을 받지 못한 동기(3장)
-  function whoKey(who) { return who === 'h' ? S.hero.look : who === 'r' ? S.rival.look : who === 'p' ? S.lineage[S.lineage.length - 1].look : who; }
+  function whoKey(who) { return who === 'h' ? S.hero.look : who === 'r' ? S.rival.look : who === 'p' ? S.lineage[S.lineage.length - 1].look : who === 'm' ? mate().look : who === 's1' ? sides()[0] : who === 's2' ? sides()[1] : who; }
   function speaker(who) {
     if (who === 'n') return '';
-    return who === 'h' ? S.hero.name : who === 'r' ? S.rival.name : who === 'p' ? S.lineage[S.lineage.length - 1].name : SP.LOOKS[who].name;
+    return who === 'h' ? S.hero.name : who === 'r' ? S.rival.name : who === 'p' ? S.lineage[S.lineage.length - 1].name : SP.LOOKS[whoKey(who)].name;
   }
   function logModal(list) {
     const w = h('div', 'loglist');
@@ -79,8 +79,9 @@
   function fmt(t) {
     const P = S.hero.pcall || (S.hero.look === 'seok' ? '스승님' : '아버지');
     const PN = S.lineage.length ? S.lineage[S.lineage.length - 1].name : '';
-    const W = { H: S.hero.name, PN, P, R: S.rival ? S.rival.name : '', X: D.HEIRS[xKey()].name, A: S.ancName || '' };
-    return t.replace(/\{(H|PN|P|R|X|A)(?::([^}]+))?\}/g, (m, k, j) => (j ? josa(W[k], j) : W[k]));
+    const sd = sides(), mt = mate();
+    const W = { H: S.hero.name, PN, P, R: S.rival ? S.rival.name : '', X: D.HEIRS[xKey()].name, A: S.ancName || '', M: mt ? mt.name : '', S1: sd[0] ? SP.LOOKS[sd[0]].name : '', S2: sd[1] ? SP.LOOKS[sd[1]].name : '' };
+    return t.replace(/\{(H|PN|P|R|X|A|M|S1|S2)(?::([^}]+))?\}/g, (m, k, j) => (j ? josa(W[k], j) : W[k]));
   }
   // 1대 때 검을 받지 못한 아이(3장에서 이름이 불린다)
   function xKey() { const g2 = S.lineage[1] || (S.gen === 2 ? S.hero : null); return g2 && g2.look === 'seok' ? 'soyul' : 'seok'; }
@@ -373,12 +374,12 @@
   function bondAlt(B) { return (B.alt === 'parent' && parentFell()) || (B.alt === 'father' && !S.bossWin) || (B.alt === 'rec' && !S.rec); }
   function bondView(k) {
     const B = D.BONDS[k];
-    const who = B.who === 'p' ? S.lineage[S.lineage.length - 1].look : B.who === 'r' ? S.rival.look
-      : B.who === 'sib' ? Object.keys(D.HEIRS).find((x) => x !== S.hero.look) : B.who;
-    return { name: fmt(bondAlt(B) && B.nameAlt ? B.nameAlt : B.name), text: B.text, who };
+    const who = B.who === 'sib' ? Object.keys(D.HEIRS).find((x) => x !== S.hero.look) : whoKey(B.who);
+    return { name: fmt(B.need === 'mate' ? D.MATE_ACT[S.spouseKey][0] : bondAlt(B) && B.nameAlt ? B.nameAlt : B.name), text: B.text, who };
   }
   function bondLines(k) {
     if (k === 'g3_seo2' && bv('seorang2')) return ST.bond.g3_seo2b;
+    if (D.BONDS[k].need === 'mate') return ST.mate[S.spouseKey];
     const v = ST.bond[k];
     if (Array.isArray(v)) return v;
     if (v.alive) return parentFell() ? v.fell : v.alive;
@@ -405,7 +406,8 @@
         row.appendChild(b);
       });
       scene.appendChild(row);
-      const me = h('img', 'trainme'); me.alt = ''; me.src = fig(S.hero.look); scene.appendChild(me);
+      // 고를 일이 세 줄이 되면 아래 주인공 그림 자리까지 쓴다
+      if (opts.length <= 6) { const me = h('img', 'trainme'); me.alt = ''; me.src = fig(S.hero.look); scene.appendChild(me); }
     });
   }
   // ---------- 인연: 인물마다 함께 보낸 시간이 쌓이고, 단계에 닿으면 그 사람과의 장면이 열린다 ----------
@@ -416,20 +418,37 @@
   function par() { return S.lineage[S.lineage.length - 1]; }
   function parAlive() { return S.gen === 2 ? !!S.bossWin : S.gen > 2 && !parentFell(); }
   function sibs() { return Object.keys(D.HEIRS).filter((x) => x !== S.hero.look); }
+  // 한 대에만 있는 인연: 앞 가주('par'), 그 짝('mate'), 검을 받지 못한 또래('s1','s2'). 대가 바뀌면 새 사람이므로 따로 센다.
+  const GENK = ['par', 'mate', 's1', 's2'];
+  // 앞 가주의 짝: 앞 가주가 돌아와 혼인했을 때만 집에 있다
+  function mate() { return S.gen > 2 && S.spouseKey && parAlive() && par().deeds.some((d) => /혼인함/.test(d)) ? D.SPOUSES[S.spouseKey] : null; }
+  // 이번 대에 검을 받지 못한 또래(5대의 동기는 따로 센다)
+  function sides() {
+    if (!S || S.gen < 3 || !S.looks) return [];
+    return Object.keys(S.looks).filter((k) => k.indexOf('h' + S.gen + '_') === 0 && k !== S.hero.look && !(S.rival && k === S.rival.look)).sort();
+  }
+  function genHas(k) { return k === 'par' ? parAlive() : k === 'mate' ? !!mate() : k === 's1' ? !!sides()[0] : k === 's2' ? !!sides()[1] : true; }
+  function genCnt(k) { return S.parGen === S.gen ? (bondStore()[k] || 0) : 0; }
+  // 지금 할 수 있는 일인가(함께할 사람이 집에 있는가)
+  function avail(a) { const B = D.BONDS[a]; return !B || !B.need || genHas(B.need); }
   // 그 일을 함께 하는 사람들
-  function whoOf(a) { let ks = D.BOND_WHO[a] || D.TRAIN_WHO[a] || []; if (ks[0] === 'sibs') ks = sibs(); return ks.filter((k) => k !== 'par' || parAlive()); }
+  function whoOf(a) {
+    let ks = [];
+    (D.BOND_WHO[a] || D.TRAIN_WHO[a] || []).forEach((k) => { ks = ks.concat(k === 'sibs' ? sibs() : k === 'sides' ? ['s1', 's2'] : [k]); });
+    return ks.filter(genHas);
+  }
   function bondN(k) {
     if (k === 'gu') return S.bondGu || 0;
     // 2대의 앞 가주는 1대다. 1대가 그 아이와 쌓은 정이 그대로 이어진다.
-    if (k === 'par') return (S.parGen === S.gen ? (bondStore().par || 0) : 0) + (S.gen === 2 ? (bondStore()[S.hero.look] || 0) : 0);
+    if (GENK.includes(k)) return genCnt(k) + (k === 'par' && S.gen === 2 ? (bondStore()[S.hero.look] || 0) : 0);
     return bondStore()[k] || 0;
   }
-  function bondBase(k) { return k === 'par' ? 2 : 0; }   // 낳고 기른 정은 처음부터 있다
-  function bondName(k) { return k === 'par' ? par().name : k === 'rival' ? (S.rival ? S.rival.name : '') : D.BOND_NAME[k]; }
-  function bondLook(k) { return k === 'par' ? par().look : k === 'rival' ? S.rival.look : k === 'mae' && S.gen > 2 ? 'maeOld' : k; }
+  function bondBase(k) { return k === 'par' || k === 'mate' ? 2 : k === 's1' || k === 's2' ? 1 : 0; }   // 낳고 기른 정, 한집에서 자란 정은 처음부터 있다
+  function bondLook(k) { return k === 'par' ? par().look : k === 'mate' ? mate().look : k === 's1' ? sides()[0] : k === 's2' ? sides()[1] : k === 'rival' ? S.rival.look : k === 'mae' && S.gen > 2 ? 'maeOld' : k; }
+  function bondName(k) { return k === 'par' ? par().name : GENK.includes(k) ? SP.LOOKS[bondLook(k)].name : k === 'rival' ? (S.rival ? S.rival.name : '') : D.BOND_NAME[k]; }
   // 하트 칸 수: 그 사람과 열리는 단계가 깊을수록 칸이 많다(적어도 3칸)
-  function bondTop(k) { return Math.max(3, ...Object.keys(D.BOND_EV[k] || {}).map(Number)); }
-  function bondLabel(k, n) { return D.BOND_LABEL[Math.min(n, Math.max(4, bondTop(k)), D.BOND_LABEL.length - 1)]; }
+  function bondTop(k) { return GENK.includes(k) ? bondBase(k) + 2 : Math.max(3, ...Object.keys(D.BOND_EV[k] || {}).map(Number)); }
+  function bondLabel(k, n) { return D.BOND_LABEL[Math.min(n, GENK.includes(k) ? bondTop(k) : Math.max(4, bondTop(k)), D.BOND_LABEL.length - 1)]; }
   function bondPlus(keys) { return !keys || !keys.length ? '' : ' · ' + (keys.length > 1 ? (S.gen === 1 ? '아이들과' : '식구들과') : josa(bondName(keys[0]), '과와')) + ' 인연 +1'; }
   function bondEvOf(k, t) {
     const v = ST.bondEv[k] && ST.bondEv[k][t]; if (!v) return null;
@@ -453,10 +472,12 @@
     bondStore();
     keys.forEach((k) => {
       if (k === 'gu') S.bondGu = (S.bondGu || 0) + 1;
-      else if (k === 'par') { if (S.parGen !== S.gen) { S.parGen = S.gen; S.bond.par = 0; } S.bond.par++; }
+      else if (GENK.includes(k)) { if (S.parGen !== S.gen) { S.parGen = S.gen; GENK.forEach((q) => { S.bond[q] = 0; }); } S.bond[k] = (S.bond[k] || 0) + 1; }
       else S.bond[k] = (S.bond[k] || 0) + 1;
     });
     for (const k of keys) {
+      if (GENK.includes(k)) { await genEv(k); continue; }
+      if (D.HEIRS[k] && S.gen === 2) { await sibEv(k); continue; }
       const n = bondN(k), fx = (D.BOND_EV[k] || {})[n];
       if (!fx || S.bev[k + n] || (D.HEIRS[k] && S.gen !== 1)) continue;   // 아이들과의 장면은 1대의 일이다
       const ev = bondEvOf(k, n); if (!ev) continue;
@@ -466,10 +487,37 @@
       if (n === 3) S.hero.deeds.push(josa(bondName(k), '과와') + ' 깊은 정을 나눔');
     }
   }
+  // 깊어진 정이 여는 장면(story7.js). 한 대에만 있는 사람들과는 두 번 함께하면 열린다.
+  async function deepen(k, tag, ev, label) {
+    if (!ev || S.bev[tag]) return;
+    S.bev[tag] = S.gen;
+    await dialog([['n', '♥ ' + josa(bondName(k), '과와') + '의 인연이 깊어졌다 — ' + label]].concat(ev.lines), ev.bg || 'home');
+    S.hero.maxHp += 2; S.hero.hp += 2;
+    S.hero.deeds.push(josa(bondName(k), '과와') + ' 깊은 정을 나눔');
+  }
+  async function genEv(k) {
+    const two = k === 'par' && S.gen === 2;   // 2대의 앞 가주는 1대: 어릴 때 쌓은 정까지 합쳐서 본다
+    if (two ? bondN('par') < 3 : genCnt(k) < 2) return;
+    const ev = k === 'mate' ? ST.mateEv[S.spouseKey] : (ST.genEv['g' + S.gen] || {})[k];
+    await deepen(k, k + '2g' + S.gen, ev, bondLabel(k, bondN(k) + bondBase(k)));
+  }
+  async function sibEv(k) {
+    if (bondN(k) < 3) return;
+    await deepen(k, k + 'g2', (ST.sibEv[S.hero.look] || {})[k], bondLabel(k, bondN(k)));
+  }
+  // 떠나는 길에 식구들이 보태는 한마디(정이 깊어진 사람만)
+  function sendoff() {
+    const o = ST.sendoff['g' + S.gen]; if (!o) return [];
+    const ls = [];
+    ['par', 's1', 's2'].forEach((k) => { if (bv(k + '2g' + S.gen) && genHas(k) && o[k]) ls.push(o[k]); });
+    if (bv('mate2g' + S.gen) && mate()) ls.push(ST.sendoff.mate);
+    return ls.length ? [o.head].concat(ls) : [];
+  }
+  async function sendoffRun() { const so = sendoff(); if (so.length) await dialog(so, 'door'); }
   function seasonsOf(g) { return g === 1 ? D.SEASONS : g === 2 ? [D.SEASON_G2] : D['SEASONS_G' + g] || []; }
   // 지금 대에 함께 지내는 사람들(뒤에 나올 사람은 미리 보이지 않는다)
   function bondKeysNow() {
-    const out = parAlive() ? ['par'] : [];
+    const out = GENK.filter(genHas);
     seasonsOf(S.gen).forEach((se) => se.picks.concat(se.bonds || []).forEach((a) => whoOf(a).forEach((k) => {
       if (!out.includes(k) && (k !== 'rival' || S.rival)) out.push(k);
     })));
@@ -496,7 +544,7 @@
     const f = D.BONDS[k].fx, H = S.hero;
     const B = D.BONDS[k];
     const bl = k === 'g5_mae' ? bondLines(k).concat(pay('maeRidge', 'mae', bv('mae3')), pay('maeSpoon', 'mae', bv('mae5'))) : bondLines(k);
-    await dialog(bl, (bondAlt(B) && B.bgAlt) || B.bg || 'home');
+    await dialog(bl, B.need === 'mate' ? D.MATE_ACT[S.spouseKey][1] : (bondAlt(B) && B.bgAlt) || B.bg || 'home');
     if (f.maxHp) { H.maxHp += f.maxHp; H.hp += f.maxHp; }
     if (f.card) H.deck.push(f.card);
     if (f.remove) { const i = H.deck.indexOf(f.remove); if (i >= 0) H.deck.splice(i, 1); }
@@ -508,7 +556,7 @@
     const id = S.gen + ':' + season.name;
     if (!S.sea || S.sea.id !== id) S.sea = { id, done: [] };
     while (S.sea.done.length < D.SEASON_SLOTS) {
-      const opts = season.picks.concat(season.bonds || []).filter((k) => !S.sea.done.includes(k));
+      const opts = season.picks.concat(season.bonds || []).filter((k) => !S.sea.done.includes(k) && avail(k));
       const key = await pickActivity(season, opts, S.sea.done.length);
       if (D.BONDS[key]) await doBond(key); else await doTraining(key, season);
       S.sea.done.push(key); save();
@@ -1256,7 +1304,7 @@
     // ----- 2장 -----
     async g3i() { await interlude(3); await dialog(ST.g3Intro.lines, 'home'); return 'g3t0'; },
     async g3t0() { await seasonRun(D.SEASONS_G3[0]); await dialog(ST.g3Eve0.lines, 'home'); return 'g3t1'; },
-    async g3t1() { await seasonRun(D.SEASONS_G3[1]); await dialog(ST.g3Eve1.lines, 'home'); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
+    async g3t1() { await seasonRun(D.SEASONS_G3[1]); await dialog(ST.g3Eve1.lines, 'home'); await sendoffRun(); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
     async exp() { return expStep(); },
     async g3win() {
       S.hero.deeds.push("지부장 설연을 꺾고 걷혀 간 검패를 돌려보냄. '쌍연비'를 남김"); S.hero.deck.push('yeonbi2');
@@ -1265,7 +1313,7 @@
     async g3fall() { S.fell = true; await dialog(ST.g3Fall.lines, 'home'); return 'g4i'; },
     async g4i() { await interlude(4); await dialog(ST.g4Intro.lines, 'home'); return 'g4t0'; },
     async g4t0() { await seasonRun(D.SEASONS_G4[0]); await dialog(ST.g4Eve0.lines, 'home'); return 'g4t1'; },
-    async g4t1() { await seasonRun(D.SEASONS_G4[1]); await dialog(ST.g4Eve1.lines, 'home'); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
+    async g4t1() { await seasonRun(D.SEASONS_G4[1]); await sendoffRun(); await dialog(ST.g4Eve1.lines, 'home'); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
     async g4win() {
       await dialog(ST.g4Win.lines, 'peak');
       const c = await choice('맹주의 자리', [
@@ -1284,7 +1332,7 @@
     // ----- 3장 -----
     async g5i() { await interlude(5); await dialog(ST.g5IntroA.concat(ST.creed[S.ending2] || ST.creed.lose2, ST.g5IntroB), 'home'); return 'g5t0'; },
     async g5t0() { await seasonRun(D.SEASONS_G5[0]); await dialog(ST.g5Eve0.lines, 'home'); return 'g5t1'; },
-    async g5t1() { await seasonRun(D.SEASONS_G5[1]); return 'g5c'; },
+    async g5t1() { await seasonRun(D.SEASONS_G5[1]); await sendoffRun(); return 'g5c'; },
     async g5c() { await company(5); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
     async g5win() {
       S.hero.deeds.push("향주 이호의 화로를 엎고 타다 만 문패를 돌려줌. '삼연비'를 남김"); S.hero.deck.push('yeonbi3'); S.aid = null;
@@ -1302,7 +1350,7 @@
       await dialog(led, 'home');
       return 'g6t1';
     },
-    async g6t1() { await seasonRun(D.SEASONS_G6[1]); return 'g6c'; },
+    async g6t1() { await seasonRun(D.SEASONS_G6[1]); await sendoffRun(); return 'g6c'; },
     async g6c() { await company(6); S.exp = { i: 0, seen: [], opts: null }; return 'exp'; },
     async g6win() {
       await dialog(ST.g6Win.lines, 'vault');
