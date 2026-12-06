@@ -376,6 +376,7 @@
     return { name: fmt(bondAlt(B) && B.nameAlt ? B.nameAlt : B.name), text: B.text, who };
   }
   function bondLines(k) {
+    if (k === 'g3_seo2' && bv('seorang2')) return ST.bond.g3_seo2b;
     const v = ST.bond[k];
     if (Array.isArray(v)) return v;
     if (v.alive) return parentFell() ? v.fell : v.alive;
@@ -417,6 +418,17 @@
     if (k === 'rival') return S.gen === 5 ? v.g5 : (S.gen === 6 && S.rec ? v.g6rec : null);
     return v['g' + S.gen] || v.later || null;
   }
+  // 깊어진 인연이 뒷날 되돌아오는 대목(story6.js). 조건이 맞을 때만 대사를 내주고, 누구와의 일이었는지 적어 둔다.
+  const bv = (q) => (S.bev || {})[q];
+  function pay(id, who, cond) {
+    if (!cond) return [];
+    let v = ST.pay[id]; if (v && !Array.isArray(v)) v = v[xKey()];
+    if (!v) return [];
+    if (!S.paid) S.paid = {};
+    if (who) S.paid[id] = who;
+    return v;
+  }
+  function paidN(k) { return Object.keys(S.paid || {}).filter((q) => S.paid[q] === k).length; }
   async function bondUp(keys) {
     if (!keys || !keys.length) return;
     bondStore();
@@ -425,8 +437,8 @@
       const n = bondN(k), fx = (D.BOND_EV[k] || {})[n];
       if (!fx || S.bev[k + n]) continue;
       const ev = bondEvOf(k, n); if (!ev) continue;
-      S.bev[k + n] = 1;
-      await dialog([['n', '♥ ' + josa(bondName(k), '과와') + '의 인연이 깊어졌다 — ' + D.BOND_LABEL[Math.min(n, 3)]]].concat(ev.lines), ev.bg || 'home');
+      S.bev[k + n] = S.gen;   // 어느 대에 있었던 일인지 적어 둔다
+      await dialog([['n', '♥ ' + josa(bondName(k), '과와') + '의 인연이 깊어졌다 — ' + D.BOND_LABEL[Math.min(n, 4)]]].concat(ev.lines), ev.bg || 'home');
       S.hero.maxHp += fx.maxHp; S.hero.hp += fx.maxHp;
       if (n === 3) S.hero.deeds.push(josa(bondName(k), '과와') + ' 깊은 정을 나눔');
     }
@@ -442,17 +454,24 @@
   }
   function bondModal() {
     if (!S) return;
-    const w = h('div', 'bondlist');
-    bondKeysNow().forEach((k) => {
-      const n = bondN(k), t = Math.min(n, 3);
-      w.appendChild(h('div', 'brow', '<img alt="" src="' + SP.fighter(bondLook(k)) + '"><b>' + bondName(k) + '</b><span class="hearts">' + '♥'.repeat(t) + '<i>' + '♥'.repeat(3 - t) + '</i></span><em>' + D.BOND_LABEL[t] + '</em><u>함께한 일 ' + n + '</u>'));
-    });
-    w.appendChild(h('p', 'bhint', '함께 시간을 보내면 정이 깊어진다. 정이 깊어지면 그 사람과의 일이 하나씩 생긴다.'));
+    bondStore();
+    const w = h('div', 'bondlist'), now = bondKeysNow();
+    const row = (k) => {
+      const n = bondN(k), t = Math.min(n, 3), p = paidN(k);
+      return h('div', 'brow', '<img alt="" src="' + SP.fighter(bondLook(k)) + '"><b>' + bondName(k) + '</b><span class="hearts">' + '♥'.repeat(t) + '<i>' + '♥'.repeat(3 - t) + '</i></span><em>' + D.BOND_LABEL[Math.min(n, 4)] + '</em><u>함께한 일 ' + n + (p ? ' · 이어진 일 ' + p : '') + '</u>');
+    };
+    now.forEach((k) => w.appendChild(row(k)));
+    // 지난 대에 정을 붙였던 사람들: 그 인연이 뒷날 되돌아온 적이 있을 때만 보인다
+    const past = Object.keys(D.BOND_NAME).filter((k) => !now.includes(k) && paidN(k));
+    if (past.length) { w.appendChild(h('p', 'bsub', '대를 건너 이어진 인연')); past.forEach((k) => w.appendChild(row(k))); }
+    w.appendChild(h('p', 'bhint', '함께 시간을 보내면 정이 깊어진다. 깊어진 정은 그 사람과의 일을 만들고, 어떤 일은 먼 뒷날 다시 돌아온다.'));
     openModal('인연', w);
   }
   async function doBond(k) {
     const f = D.BONDS[k].fx, H = S.hero;
-    const B = D.BONDS[k]; await dialog(bondLines(k), (bondAlt(B) && B.bgAlt) || B.bg || 'home');
+    const B = D.BONDS[k];
+    const bl = k === 'g5_mae' ? bondLines(k).concat(pay('maeRidge', 'mae', bv('mae3')), pay('maeSpoon', 'mae', bv('mae5'))) : bondLines(k);
+    await dialog(bl, (bondAlt(B) && B.bgAlt) || B.bg || 'home');
     if (f.maxHp) { H.maxHp += f.maxHp; H.hp += f.maxHp; }
     if (f.card) H.deck.push(f.card);
     if (f.remove) { const i = H.deck.indexOf(f.remove); if (i >= 0) H.deck.splice(i, 1); }
@@ -495,6 +514,7 @@
     if (key === 'cook') H.deck.push('lid');
     if (key === 'seoSpar') { const got = await cardPick('서랑에게서 건진 한 수', pickN(D.RARE_POOL, 3), 1, false); H.deck.push(got[0]); }
     if (key === 'grave') { H.deck.push('ally'); H.maxHp += 3; H.hp += 3; }
+    if (key === 'grave') { const gl = pay('guHalf', 'gu', bv('gu4') && !(S.paid || {}).guHalf).concat(pay('guShare', 'gu', bv('gu3') === 1 && !(S.paid || {}).guShare)); if (gl.length) await dialog(gl, tbg); }
     if (key === 'teach') { H.deck.push('read'); H.maxHp += 5; H.hp += 5; }
     if (key === 'sword') { const got = await cardPick('익힐 초식을 고른다', pickN(D.ATTACK_POOL, 3), 1, false); H.deck.push(got[0]); }
     if (key === 'inner') { H.maxHp += 8; H.hp += 8; }
@@ -811,7 +831,7 @@
   async function succession() {
     const old = S.hero;
     const sl = ST.succession.lines.slice();
-    if (S.bossWin) sl.splice(2, 0, ST.succSeojin); // 1대가 살아 돌아왔으면 그 자리에 있다
+    if (S.bossWin) sl.splice(2, 0, ST.succSeojin, ...pay('yeot', 'soyul', true), ...pay('retSoyul', 'soyul', bv('soyul3')), ...pay('retSeok', 'seok', bv('seok3'))); // 1대가 살아 돌아왔으면 그 자리에 있다
     await dialog(sl, 'home');
     const k = await heirPick();
     const HR = D.HEIRS[k];
@@ -908,7 +928,7 @@
   async function interlude(ng) {
     const old = S.hero, fell = heroFell();
     // 순서: 혼담 → 혼인 → 세월 → 아이들이 자람. (세월이 먼저 흐른 뒤에 혼담이 오면 어색하다)
-    const years = ng === 3 ? ST[{ spared: 'seoSpared', killed: 'seoKilled', lose: 'seoLose' }[arc1Group()]].concat(ST.yearsG3, ST.seoName) : ng === 4 ? ST.yearsG4
+    const years = ng === 3 ? ST[{ spared: 'seoSpared', killed: 'seoKilled', lose: 'seoLose' }[arc1Group()]].concat(ST.yearsG3, bv('gu3') === 2 ? pay(S.ending === 'endLose' ? 'guBottleLost' : 'guBottle', 'gu', true) : [], ST.seoName) : ng === 4 ? ST.yearsG4
       : ng === 5 ? ST.yearsG5.concat(ST.yearsG5End[S.ending2] || ST.yearsG5End.lose2, seo5()) : ST.yearsG6.concat(S.rec ? ST.yearsG6Rec : ST.yearsG6NoRec);
     let sp = null;
     if (!fell) {
@@ -1012,11 +1032,11 @@
     },
     async g4seo() {
       const seo = seoState();
-      if (seo === 'ally') { await dialog(S.seoCut === false ? ST.g4SeoAlly.lines : ST.g4SeoAllyUnmet, 'peak'); S.hero.deck.push('backsword'); S.hero.deeds.push('돌아온 서랑에게서 검보를 돌려받음'); return true; }
+      if (seo === 'ally') { { const sl = (S.seoCut === false ? ST.g4SeoAlly.lines : ST.g4SeoAllyUnmet).slice(); sl.splice(sl.length - 1, 0, ...pay('seoNailAlly', 'seorang', bv('seorang2'))); await dialog(sl, 'peak'); } S.hero.deck.push('backsword'); S.hero.deeds.push('돌아온 서랑에게서 검보를 돌려받음'); return true; }
       await dialog(ST[seo === 'torn' ? 'g4SeoTorn' : 'g4SeoFoe'].lines, 'peak');
       if (!(await battle(seo === 'torn' ? 'seorangTorn' : 'seorang'))) { S.hero.deeds.push('서랑에게 쓰러짐'); return false; }
-      if (seo === 'torn') { S.hero.deck.push('backsword'); S.hero.deeds.push('망설이는 서랑을 꺾고 검보를 돌려받음'); await dialog(ST.g4SeoTornWin.lines, 'peak'); }
-      else { S.hero.deeds.push('호법이 된 서랑을 벰'); await dialog(ST.g4SeoFoeWin.lines, 'peak'); }
+      if (seo === 'torn') { S.hero.deck.push('backsword'); S.hero.deeds.push('망설이는 서랑을 꺾고 검보를 돌려받음'); { const sl = ST.g4SeoTornWin.lines.slice(); sl.splice(sl.length - 1, 0, ...pay('seoNailTorn', 'seorang', bv('seorang2'))); await dialog(sl, 'peak'); } }
+      else { S.hero.deeds.push('호법이 된 서랑을 벰'); await dialog(ST.g4SeoFoeWin.lines.concat(pay('seoNailFoe', 'seorang', bv('seorang2'))), 'peak'); }
       const H = S.hero; H.hp = Math.min(H.maxHp, H.hp + Math.round(H.maxHp * (S.mae ? D.FIGHT_HEAL_MAE : D.FIGHT_HEAL)));
       return true;
     },
@@ -1027,7 +1047,7 @@
         { label: '적지 않는다', sub: "족보는 검을 이은 사람의 것이다. 선대가 지켜 온 법도다.<br>지금 '가문의 법도'를 얻는다." },
       ], 'ash');
       S.rec = c === 0;
-      if (S.rec) { S.hero.deeds.push(fmt('{R}의 이름을 족보에 적음')); await dialog(ST.g5Rec, 'ash'); }
+      if (S.rec) { S.hero.deeds.push(fmt('{R}의 이름을 족보에 적음')); { const rl = ST.g5Rec.slice(); rl.splice(3, 0, ...pay('rivalRead', 'rival', bv('rival2'))); await dialog(rl, 'ash'); } }
       else { S.hero.deck.push('houselaw'); S.hero.deeds.push(fmt('법도를 지켜 {R}의 이름을 적지 않음')); await dialog(ST.g5NoRec, 'ash'); }
       return true;
     },
@@ -1060,7 +1080,7 @@
     const X = S.exp, P = D.PLANS[S.gen], st = P.stages[X.i], fall = 'g' + S.gen + 'fall';
     if (st.story) { if (!(await BEAT[st.story]())) return fall; X.i++; return 'exp'; }
     if (st.boss) {
-      const intro = st.boss === 'mumyeong' ? ST.mumyeong.lines.concat(ST.xLine[xKey()], ST.mumyeongB, S.rec ? ST.mumyeongRec : [], ST.mumyeongC) : ST[st.boss].lines;
+      const intro = st.boss === 'mumyeong' ? ST.mumyeong.lines.concat(ST.xLine[xKey()], ST.mumyeongB, pay('xMark', xKey(), bv(xKey() + '2')), S.rec ? ST.mumyeongRec : [], ST.mumyeongC) : ST[st.boss].lines;
       await dialog(intro, D.ENEMIES[st.boss].bg);
       if (await battle(st.boss)) return 'g' + S.gen + 'win';
       S.hero.deeds.push(D.ENEMIES[st.boss].name + '에게 쓰러짐'); return fall;
@@ -1162,7 +1182,7 @@
       return lose1('부문주 곽창');
     },
     async gwakWin() { await dialog(ST.gwakWin.lines, 'hall'); return 'succ'; },
-    async fallen() { await dialog(ST.fallen.lines, 'home'); return 'succ'; },
+    async fallen() { await dialog(ST.fallen.lines.concat(pay('fallSoyul', 'soyul', bv('soyul3')), pay('fallSeok', 'seok', bv('seok3')), pay('fallHaram', 'haram', bv('haram3'))), 'home'); return 'succ'; },
     async succ() { await succession(); return 'g2t'; },
     async g2t() { await seasonRun(D.SEASON_G2); return 'g2e'; },
     async g2e() { await dialog(ST.g2Eve.lines, 'home'); return 'g2a'; },
@@ -1230,7 +1250,7 @@
       const sit = c === 0, seo = seoState();
       S.ending2 = sit ? 'sit' : 'scatter';
       S.hero.deeds.push(sit ? '맹주 백무극을 꺾고 그 자리에 앉음' : '맹주 백무극을 꺾고 검패를 주인들에게 돌려보냄');
-      const tail = ST[{ ally: 'endSeoAlly', torn: 'endSeoTorn', foe: 'endSeoFoe' }[seo]];
+      const tail = ST[{ ally: 'endSeoAlly', torn: 'endSeoTorn', foe: 'endSeoFoe' }[seo]].concat(seo === 'ally' ? pay('seoFish', 'seorang', bv('seorang3')) : []);
       await dialog((sit ? ST.endSit : ST.endScatter).concat(tail, sit ? ST.endSitTail : ST.endScatterTail), sit ? 'peak' : 'home');
       return 'lineage';
     },
@@ -1250,7 +1270,11 @@
     async g6t0() {
       const did = await seasonRun(D.SEASONS_G6[0]);
       // 방금 장부를 읽었으면 다시 펴지 않고 이어서 간다.
-      await dialog(did.includes('ledger') ? [ST.g6Eve0Open].concat(ST.g6Eve0.lines.slice(1)) : ST.g6Eve0.lines, 'home');
+      const led = (did.includes('ledger') ? [ST.g6Eve0Open].concat(ST.g6Eve0.lines.slice(1)) : ST.g6Eve0.lines).slice();
+      const old = Object.keys(ST.ledOld).filter((q) => (q === 'mae2' ? bv(q) === 1 : bv(q)));
+      old.forEach((q) => { if (!S.paid) S.paid = {}; S.paid['led_' + q] = q.replace(/\d/, ''); });
+      led.splice(led.length - 1, 0, ...pay('ledHead', null, true), ...(old.length ? [['n', old.map((q) => ST.ledOld[q]).join(' ')]] : []), ...pay('ledGone', null, true), ...pay(S.bossWin ? 'ledBack' : 'ledNever', null, true));
+      await dialog(led, 'home');
       return 'g6t1';
     },
     async g6t1() { await seasonRun(D.SEASONS_G6[1]); return 'g6c'; },
@@ -1265,10 +1289,10 @@
       S.ending3 = ['keep', 'rewrite', 'burn'][c]; S.aid = null;
       S.hero.deeds.push('회주 무명을 꺾고 ' + ['족보를 그대로 지킴', '족보를 다시 씀', '연가의 족보를 태움'][c]);
       await dialog(ST[['endKeep', 'endRewrite', 'endBurn'][c]], 'vault');
-      await dialog(ST.end3Tail, 'home');
+      await dialog(pay('xVisit', xKey(), bv(xKey() + '2')).concat(pay('xShare', 'gu', bv('gu3') === 1), pay('dalBack', 'dalrae', bv('dalrae2')), pay('baekBack', 'jangbaek', bv('jangbaek2')), ST.end3Tail), 'home');
       return 'lineage';
     },
-    async g6fall() { S.fell = true; S.aid = null; S.ending3 = 'lose3'; await dialog(ST.g6Fall, 'home'); return 'lineage'; },
+    async g6fall() { S.fell = true; S.aid = null; S.ending3 = 'lose3'; await dialog(ST.g6Fall.concat(pay('dalWait', 'dalrae', bv('dalrae2'))), 'home'); return 'lineage'; },
   };
   const END3_NAME = { keep: '한 대에 한 줄', rewrite: '곁에 있던 이름들', burn: '이름 없는 검', lose3: '찬장 속의 장부' };
   const END2_NAME = { sit: '검 위의 자리', scatter: '대문 안의 검', lose2: '검은 또 돌아왔다' };
