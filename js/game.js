@@ -411,6 +411,9 @@
   function bondN(k) { return k === 'gu' ? (S.bondGu || 0) : (bondStore()[k] || 0); }
   function bondName(k) { return k === 'rival' ? (S.rival ? S.rival.name : '') : D.BOND_NAME[k]; }
   function bondLook(k) { return k === 'rival' ? S.rival.look : k === 'mae' && S.gen > 2 ? 'maeOld' : k; }
+  // 하트 칸 수: 그 사람과 열리는 단계가 깊을수록 칸이 많다(적어도 3칸)
+  function bondTop(k) { return Math.max(3, ...Object.keys(D.BOND_EV[k] || {}).map(Number)); }
+  function bondLabel(k, n) { return D.BOND_LABEL[Math.min(n, Math.max(4, bondTop(k)), D.BOND_LABEL.length - 1)]; }
   function bondPlus(keys) { return !keys || !keys.length ? '' : ' · ' + (keys.length > 1 ? '아이들과' : josa(bondName(keys[0]), '과와')) + ' 인연 +1'; }
   function bondEvOf(k, t) {
     const v = ST.bondEv[k] && ST.bondEv[k][t]; if (!v) return null;
@@ -438,7 +441,7 @@
       if (!fx || S.bev[k + n]) continue;
       const ev = bondEvOf(k, n); if (!ev) continue;
       S.bev[k + n] = S.gen;   // 어느 대에 있었던 일인지 적어 둔다
-      await dialog([['n', '♥ ' + josa(bondName(k), '과와') + '의 인연이 깊어졌다 — ' + D.BOND_LABEL[Math.min(n, 4)]]].concat(ev.lines), ev.bg || 'home');
+      await dialog([['n', '♥ ' + josa(bondName(k), '과와') + '의 인연이 깊어졌다 — ' + bondLabel(k, n)]].concat(ev.lines), ev.bg || 'home');
       S.hero.maxHp += fx.maxHp; S.hero.hp += fx.maxHp;
       if (n === 3) S.hero.deeds.push(josa(bondName(k), '과와') + ' 깊은 정을 나눔');
     }
@@ -457,8 +460,8 @@
     bondStore();
     const w = h('div', 'bondlist'), now = bondKeysNow();
     const row = (k) => {
-      const n = bondN(k), t = Math.min(n, 3), p = paidN(k);
-      return h('div', 'brow', '<img alt="" src="' + SP.fighter(bondLook(k)) + '"><b>' + bondName(k) + '</b><span class="hearts">' + '♥'.repeat(t) + '<i>' + '♥'.repeat(3 - t) + '</i></span><em>' + D.BOND_LABEL[Math.min(n, 4)] + '</em><u>함께한 일 ' + n + (p ? ' · 이어진 일 ' + p : '') + '</u>');
+      const n = bondN(k), top = bondTop(k), t = Math.min(n, top), p = paidN(k);
+      return h('div', 'brow', '<img alt="" src="' + SP.fighter(bondLook(k)) + '"><b>' + bondName(k) + '</b><span class="hearts">' + '♥'.repeat(t) + '<i>' + '♥'.repeat(top - t) + '</i></span><em>' + bondLabel(k, n) + '</em><u>함께한 일 ' + n + (p ? ' · 이어진 일 ' + p : '') + '</u>');
     };
     now.forEach((k) => w.appendChild(row(k)));
     // 지난 대에 정을 붙였던 사람들: 그 인연이 뒷날 되돌아온 적이 있을 때만 보인다
