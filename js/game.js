@@ -107,10 +107,17 @@
     if (cls !== 'battle') BGM.play(cls === 'title' || cls === 'lineage' || cls === 'cine' ? 'title' : 'road');
     if (bg) { const b = h('div', 'bg'); b.style.backgroundImage = 'url(' + SP.bg(bg) + ')'; scene.appendChild(b); }
   }
+  // 주인공이 타고난 능력(기질). from: 'parent'=부모에게서, 'spouse'=혼인으로 받은 능력
+  const FROM = { parent: '부모에게서 받은 능력', spouse: '혼인으로 받은 능력', both: '부모와 혼인 양쪽에서 받은 능력' };
+  function traitOf(hero) { return hero && hero.trait && D.TRAITS && D.TRAITS[hero.trait] ? D.TRAITS[hero.trait] : null; }
+  function traitLine(hero) {
+    const T = traitOf(hero);
+    return T ? T.name + ' · ' + T.text + (FROM[hero.from] ? ' (' + FROM[hero.from] + ')' : '') : '';
+  }
   function refreshTop() {
     if (!S || scene.classList.contains('title')) { topbar.hidden = true; return; }
     topbar.hidden = false;
-    $('#topInfo').textContent = S.gen + '대 · ' + S.hero.name + ' · 체력 ' + S.hero.hp + '/' + S.hero.maxHp + (S.aid ? ' · 동행 ' + aidName() : '');
+    $('#topInfo').textContent = S.gen + '대 · ' + S.hero.name + ' · 체력 ' + S.hero.hp + '/' + S.hero.maxHp + (traitOf(S.hero) ? ' · ' + traitOf(S.hero).name : '') + (S.aid ? ' · 동행 ' + aidName() : '');
   }
 
   function openModal(title, body, buttons) {
@@ -149,6 +156,7 @@
       });
       wrap.appendChild(g);
     };
+    if (traitOf(S.hero)) wrap.appendChild(h('div', 'dtrait', '타고난 능력: ' + traitLine(S.hero)));
     if (B) { sect('뽑을 더미', B.b.draw); sect('버린 더미', B.b.discard); if (B.b.exhaust.length) sect('소멸', B.b.exhaust); }
     else sect('덱', S.hero.deck);
     openModal(S.hero.name + '의 덱', wrap);
@@ -768,8 +776,15 @@
       if (b.over === 'win') { SFX.win(); await banner('승리', 1200); } else { SFX.lose(); await banner(D.ENEMIES[b.enemyId].spar ? '졌다…' : '쓰러졌다…', 1500); }
       const done = B.done, win = b.over === 'win';
       S.hero.hp = Math.max(0, b.p.hp);
-      if (win && S.hero.trait === 'mend') S.hero.hp = Math.min(S.hero.maxHp, S.hero.hp + 6);
-      if (win && S.aid === 'cook') S.hero.hp = Math.min(S.hero.maxHp, S.hero.hp + D.COOK_HEAL);
+      // 싸움 뒤 회복은 눈에 보이게 알린다.
+      const mend = async (n, label) => {
+        const got = Math.min(S.hero.maxHp, S.hero.hp + n) - S.hero.hp;
+        if (got <= 0) return;
+        S.hero.hp += got; B.view.p.hp = S.hero.hp; renderUnits(); refreshTop();
+        floater('p', label + ' 체력 +' + got, 'heal'); SFX.play('page'); await sleep(900);
+      };
+      if (win && S.hero.trait === 'mend') await mend(6, '약손');
+      if (win && S.aid === 'cook') await mend(D.COOK_HEAL, '동행');
       B = null; done(win);
       return;
     }
@@ -893,7 +908,7 @@
       const row = h('div', 'crow');
       list.forEach((H) => {
         const k = H.key;
-        const b = h('button', 'opt heir', '<img alt="" src="' + fig(H.look) + '"><b>' + H.name + '</b><em>' + H.role + '</em><span>' + H.desc + '</span><i>' + H.traitName + ' · ' + H.traitText + '</i>');
+        const b = h('button', 'opt heir', '<img alt="" src="' + fig(H.look) + '"><b>' + H.name + '</b><em>' + H.role + '</em><span>' + H.desc + '</span><i>' + H.traitName + ' · ' + H.traitText + (FROM[H.from] ? '<small>' + FROM[H.from] + '</small>' : '') + '</i>');
         b.onclick = () => done(k);
         row.appendChild(b);
       });
@@ -915,7 +930,7 @@
     const nh = mkHero(HR.look, HR.name, HR.trait);
     nh.maxHp += bonus + (HR.trait === 'sturdy' ? 12 : 0); nh.hp = nh.maxHp;
     nh.deck.push(...inherit);
-    const lines = [['n', HR.name + ' — ' + HR.traitName + '. ' + josa(HR.name, '이가') + ' 물려받은 것:']];
+    const lines = [['n', HR.name + ' — 타고난 능력: ' + HR.traitName + ' · ' + HR.traitText + '.'], ['n', josa(HR.name, '이가') + ' 물려받은 것:']];
     if (inherit.length) lines.push(['n', '비전: ' + inherit.map((id) => "'" + D.CARDS[id].name + "'").join(', ')]);
     if (bonus) lines.push(['n', '어깨너머로 배운 내공: 최대 체력 +' + bonus]);
     if (S.bossWin) { nh.deck.push('yeonbi'); lines.push(['n', "가전검법: '연비' (" + E.describe('yeonbi') + ')']); }
@@ -974,6 +989,8 @@
     const names = pickN(D.NAMES.filter((n) => !used.includes('연' + n)), 3);
     const all = Object.keys(D.TRAITS);
     const traits = spouse ? [old.trait || 'sturdy', spouse.trait] : pickN(all, 2);
+    // 혼인했으면 첫째는 부모의 능력, 둘째는 배우자 집안의 능력을 받는다. 둘이 같으면 첫째가 양쪽에서 받는다.
+    const from = spouse ? (traits[0] === traits[1] ? ['both', null, null] : ['parent', 'spouse', null]) : [null, null, null];
     if (traits[0] === traits[1]) traits[1] = pickN(all.filter((t) => t !== traits[0]), 1)[0];
     traits.push(pickN(all.filter((t) => !traits.includes(t)), 1)[0]);
     const roles = spouse ? ['첫째', '둘째', '제자'] : ['조카', '조카', '제자'];
@@ -992,7 +1009,7 @@
       const look = { name, robe: robes[i][0], robe2: robes[i][1], belt: '#e9dba6', hair: i === 1 ? '#3a2416' : '#20242e', style: styles[i], band: '#b33a3a', weapon: 'sword', ally: true, img: art[i] };
       S.looks[key] = look; SP.LOOKS[key] = look;
       const T = D.TRAITS[traits[i]];
-      return { key, name, role: roles[i], desc: blurbs[i], trait: traits[i], traitName: T.name, traitText: T.text, look: key,
+      return { key, name, role: roles[i], desc: blurbs[i], trait: traits[i], from: from[i], traitName: T.name, traitText: T.text, look: key,
         g: genders[i], pcall: i === 2 ? '스승님' : !spouse ? '선대' : gender(old) === 'f' ? '어머니' : '아버지' };
     });
   }
@@ -1012,7 +1029,8 @@
       const keys = pickN(pool, Math.min(3, pool.length));
       const c = await choice('누구와 혼인할 것인가', keys.map((k) => {
         const p = D.SPOUSES[k], T = D.TRAITS[p.trait];
-        return { label: p.name, sub: p.house + '<br>아이가 물려받는 것:<br>' + T.name + ' · ' + T.text, img: p.look };
+        const same = p.trait === (old.trait || 'sturdy');
+        return { label: p.name, sub: p.house + '<br>혼인으로 아이에게 가는 능력:<br>' + T.name + ' · ' + T.text + '<br>' + (same ? '(나와 같은 능력 · 첫째가 받는다)' : '(둘째가 받는다)'), img: p.look };
       }), 'home');
       S.spouseKey = keys[c]; S.spouses = wed.concat([keys[c]]); sp = D.SPOUSES[keys[c]];
       old.deeds.push(sp.house + ' ' + josa(sp.name, '과와') + ' 혼인함');
@@ -1030,11 +1048,11 @@
     if (elig.length > 3) inh = await cardPick(old.name + '의 검에서 물려줄 비전 3장을 고른다', elig, 3, false);
     const bonus = Math.floor((old.maxHp - D.HERO_HP) / 2);
     const nh = mkHero(pick.look, pick.name, pick.trait);
-    nh.g = pick.g; nh.pcall = pick.pcall;
+    nh.g = pick.g; nh.pcall = pick.pcall; nh.from = pick.from || null;
     nh.maxHp += bonus + (pick.trait === 'sturdy' ? 12 : 0); nh.hp = nh.maxHp;
     const fam = old.deck.filter((id) => D.CARDS[id].kind === '가전');
     nh.deck.push(...inh, ...fam);
-    const sum = [['n', pick.name + ' — ' + pick.traitName + '. ' + josa(pick.name, '이가') + ' 물려받은 것:']];
+    const sum = [['n', pick.name + ' — 타고난 능력: ' + pick.traitName + ' · ' + pick.traitText + (FROM[pick.from] ? ' (' + FROM[pick.from] + ')' : '') + '.'], ['n', josa(pick.name, '이가') + ' 물려받은 것:']];
     if (inh.length) sum.push(['n', '비전: ' + inh.map((id) => "'" + D.CARDS[id].name + "'").join(', ')]);
     if (fam.length) sum.push(['n', '가전검법: ' + fam.map((id) => "'" + D.CARDS[id].name.replace('가전검법 · ', '') + "'").join(', ')]);
     if (bonus) sum.push(['n', '어깨너머로 배운 내공: 최대 체력 +' + bonus]);
