@@ -315,3 +315,4 @@ body.lowfx .ctone.glowr { animation: none; }
 .cdesc em { font-style: normal; font-weight: bold; }
 .cdesc em.up { color: #1f8a3a; } .cdesc em.down { color: #b8322a; }
 .tnote { color: #8fe08a; font-size: 17px; }
+.lend.ltrue { color: #b8860b; font-size: 30px; }
