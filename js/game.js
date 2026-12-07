@@ -279,6 +279,18 @@
   }
 
   // ---------- 도입 장면(시네마틱): 위아래 검은 띠, 그림 몇 장, 한 줄씩 넘기는 글 ----------
+  // 영상 대본의 'H'(지금 당주)·'R'(동기)과 {H}·{R}·{X}를 이번 판의 사람으로 채운다. pick 컷은 검을 받지 못한 아이에 따라 고른다.
+  function castShots(shots) {
+    const nm = (w) => (w === 'H' ? S.hero.name : w === 'R' ? S.rival.name : w);
+    const lk = (k) => (k === 'H' ? S.hero.look : k === 'R' ? S.rival.look : k);
+    return shots.map((sh) => {
+      sh = sh.pick ? sh.pick[xKey()] : sh;
+      return Object.assign({}, sh, {
+        actors: (sh.actors || []).map((a) => Object.assign({}, a, a.k ? { k: lk(a.k) } : {}, a.who ? { who: nm(a.who) } : {})),
+        lines: sh.lines.map((l) => (Array.isArray(l) ? [nm(l[0]), fmt(l[1])].concat(l.slice(2)) : fmt(l))),
+      });
+    });
+  }
   function cine(shots) {
     return new Promise((done) => {
       const seen = []; // 이 영상에서 지나온 대사(처음 이야기 보기에서는 게임 기록이 없어서 따로 모은다)
@@ -1408,8 +1420,7 @@
       await dialog(pay('xVisit', xKey(), bv(xKey() + '2')).concat(pay('xShare', 'gu', bv('gu3') === 1), pay('dalBack', 'dalrae', bv('dalrae2')), pay('baekBack', 'jangbaek', bv('jangbaek2')), ST.end3Tail), 'home');
       if (trueEnd()) {
         S.trueEnd = true; S.hero.deeds.push('백 년 만에 돌아온 사람과 저녁상에 앉음');
-        await dialog(ST.trueEnd.open.concat(ST.trueEnd.mark[xKey()]), 'door');
-        await dialog(ST.trueEnd.close, 'home');
+        await cine(castShots(ST.epilogue));
       }
       return 'lineage';
     },
