@@ -456,7 +456,21 @@
   }
   // ---------- 인연: 인물마다 함께 보낸 시간이 쌓이고, 단계에 닿으면 그 사람과의 장면이 열린다 ----------
   // 1대가 싸움에서 돌아온 뒤로는 다친 모습의 그림을 쓴다
-  function fig(k) { return SP.fighter(k === 'hero' && S && S.bossWin ? 'hero_hurt' : k); }
+  // 세월이 흐른 사람은 나이 든 그림으로: 대를 물린 앞 가주와 그 짝(3대부터), 그리고 6대 때의 5대 동기. 족보 화면은 young=true로 그때 모습을 쓴다.
+  function aged(k) {
+    if (!S || !S.hero || S.gen < 3 || !S.lineage || !S.lineage.length) return false;
+    const p = par();
+    if (k === p.look) return parAlive();
+    if (D.HEIRS[k]) return true;   // 1대의 아이들은 3대부터는 윗세대다
+    const sp = S.spouseKey && D.SPOUSES[S.spouseKey];
+    if (sp && k === sp.look && p.deeds.some((d) => /혼인함/.test(d) && d.indexOf(sp.name) >= 0)) return true;
+    return S.gen === 6 && !!S.rival && k === S.rival.look;
+  }
+  function fig(k, young) {
+    if (k === 'hero' && S && S.bossWin) return SP.fighter('hero_hurt');
+    if (!young && aged(k)) return SP.fighter(((SP.LOOKS[k] || {}).img || k) + '_old');
+    return SP.fighter(k);
+  }
   function bondStore() { if (!S.bond) S.bond = Object.assign({}, S.kid || {}); if (!S.bev) S.bev = {}; return S.bond; }
   // 앞 가주('par'): 살아서 집에 있을 때만 인연이 쌓인다. 대가 바뀌면 새 사람이므로 따로 센다.
   function par() { return S.lineage[S.lineage.length - 1]; }
@@ -1459,7 +1473,7 @@
       sc.appendChild(h('h1', '', burn ? '이름 없는 검' : '연가 족보'));
       all.forEach((g) => {
         const row = h('div', 'lrow');
-        row.innerHTML = '<img alt="" src="' + fig(g.look) + '"><div><b>' + g.gen + '대 ' + (burn ? '―' : g.name) + '</b><ul>' + (g.deeds.length ? g.deeds : ['조용히 검을 닦음']).map((d) => '<li>' + d + '</li>').join('') + '</ul></div>';
+        row.innerHTML = '<img alt="" src="' + fig(g.look, true) + '"><div><b>' + g.gen + '대 ' + (burn ? '―' : g.name) + '</b><ul>' + (g.deeds.length ? g.deeds : ['조용히 검을 닦음']).map((d) => '<li>' + d + '</li>').join('') + '</ul></div>';
         sc.appendChild(row);
       });
       sc.appendChild(h('div', 'lend', '1장 결말 · ' + END_NAME[S.ending]));
