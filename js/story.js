@@ -41,7 +41,7 @@ window.STORY = {
     { bg: 'backshut', fx: 'ember', tone: 'glowr', flames: [870, 11], torch: [640, 820], actors: [{ k: 'wife_block', who: '아내', x: 170, y: 236, s: 208 }, { k: 'pro_torch', who: '흑랑문', x: 470, y: 236, s: 208, flip: true, cls: 'in' }, { k: 'gwak', x: 600, y: 236, s: 256, sil: true, flip: true, cls: 'in' }, { k: 'chaser', x: 830, y: 236, s: 192, sil: true, flip: true, cls: 'in' }],
       lines: ['문 안쪽. 아내는 빗장을 등지고 섰다.', ['흑랑문', '비켜라. 사내와 아이들은 어디로 갔느냐.'], ['아내', '이 문은 안 열려요.'], ['흑랑문', '계집 하나가 문 하나를 얼마나 지키겠느냐.'], ['아내', '아이들이 고개 하나 넘을 만큼은요.']] },
     { bg: 'backshut', fx: 'ember', tone: 'slash', flames: [870, 11], cut: true, out: 'slow', actors: [{ k: 'wife_block', x: 170, y: 236, s: 208, sil: true, cls: 'fall' }, { k: 'pro_torch', x: 380, y: 236, s: 208, sil: true, flip: true, cls: 'shovel' }, { k: 'gwak', x: 600, y: 236, s: 256, sil: true, flip: true }, { k: 'chaser', x: 830, y: 236, s: 192, sil: true, flip: true }],
-      lines: ['칼이 한 번 번뜩였다.', '아내는 문에 등을 기댄 채, 눈 위로 조용히 스러졌다.'] },
+      lines: ['칼이 한 번 번뜩였다.', '아내는 문에 등을 기댄 채, 눈 위로 조용히 쓰러졌다.'] },
     // 아침
     { bg: 'dawn', fx: 'snow', tone: 'cold', actors: [{ prop: 'sword', x: 520, y: 244, s: 60 }, { k: 'seo_kneel', x: 600, y: 236, s: 192, flip: true, cls: 'grief' }, { k: 'baby_lie', x: 800, y: 230, s: 92 }, { k: 'kid_haram_ash', x: 920, y: 236, s: 136, flip: true, cls: 'grief' }],
       lines: ['아침. 눈은 재 위에도 똑같이 내렸다.', '남은 것은 그을린 검 한 자루, 그리고 울고 있는 갓난아이.', '하람은 울지 않고, 타다 남은 목검을 주워 들었다.', '서진도 울지 않았다. 울 차례가 오지 않았다.'] },
