@@ -282,11 +282,12 @@
   // 영상 대본의 'H'(지금 당주)·'R'(동기)과 {H}·{R}·{X}를 이번 판의 사람으로 채운다. pick 컷은 검을 받지 못한 아이에 따라 고른다.
   function castShots(shots) {
     const nm = (w) => (w === 'H' ? S.hero.name : w === 'R' ? S.rival.name : w);
-    const lk = (k) => (k === 'H' ? S.hero.look : k === 'R' ? S.rival.look : k);
+    const sd = sides();
+    const lk = (k) => (k === 'H' ? S.hero.look : k === 'R' ? S.rival.look : k === 'P' ? (parAlive() ? par().look : null) : k === 'M' ? (mate() ? mate().look : null) : k === 'S1' ? sd[0] || null : k === 'S2' ? sd[1] || null : k);
     return shots.map((sh) => {
       sh = sh.pick ? sh.pick[xKey()] : sh;
       return Object.assign({}, sh, {
-        actors: (sh.actors || []).map((a) => Object.assign({}, a, a.k ? { k: lk(a.k) } : {}, a.who ? { who: nm(a.who) } : {})),
+        actors: (sh.actors || []).filter((a) => !a.k || lk(a.k)).map((a) => Object.assign({}, a, a.k ? { k: lk(a.k) } : {}, a.who ? { who: nm(a.who) } : {})),
         lines: sh.lines.map((l) => (Array.isArray(l) ? [nm(l[0]), fmt(l[1])].concat(l.slice(2)) : fmt(l))),
       });
     });

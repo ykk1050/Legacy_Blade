@@ -479,7 +479,7 @@
   }
 
   // 인물 그림: img/chars/ (PixelLab). 그림이 없는 인물만 코드로 그린다.
-  const ART = ('seo_kneel seo_carry seo_still pro_father pro_wife seo_polish pro_torch seo_hold kid_haram_fear baby_lie hero_hurt kid_haram kid_haram_run kid_haram_ash wife_baby wife_block seo_draw hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
+  const ART = ('epi_mum epi_mum_sit epi_back_m epi_back_f epi_back_y epi_table epi_jokbo epi_ledger epi_hen seo_kneel seo_carry seo_still pro_father pro_wife seo_polish pro_torch seo_hold kid_haram_fear baby_lie hero_hurt kid_haram kid_haram_run kid_haram_ash wife_baby wife_block seo_draw hero haram soyul seok gu mae maeOld jangchil jangsun seorang eunseol dohyeon iseo cheolu seorae arang soha seonjae n_torch n_scribe n_mask n_bell n_three n_two n_guard n_sickle n_drum n_old n_one mumyeong janggu jangbaek gichan dalrae seoha mantong eunchae boreum hansol daesan jumo yeom bandit doyun doyunOld dojin chaser ' +
     'hobeop gwak heukrang patrol lancer hunter monk yeomun seolyeon swordsman sisters guard dart danmok baek').split(' ');
   const POOL = { m: [0, 1, 2, 3, 4, 5].map((i) => 'heir_m' + i), f: [0, 1, 2, 3, 4, 5].map((i) => 'heir_f' + i) };
   // 같은 이름으로 그림을 바꾸면 옛 그림이 남을 수 있어 버전을 붙인다
@@ -508,37 +508,6 @@
       for (const x of [8, 20, 32, 44, 56]) { p('#f3efe2', x, 6, 8, 4); p('#c9c2ae', x, 9, 8, 1); p('#ffffff', x + 1, 4, 6, 2); }
       p('#6f9a5a', 15, 8, 4, 2); p('#b84a3a', 27, 8, 4, 2); p('#6f9a5a', 39, 8, 4, 2); p('#e9dba6', 51, 8, 4, 2);
       for (const x of [11, 35, 59]) { p('#ffffffaa', x, 1, 1, 2); p('#ffffff77', x + 1, 0, 1, 1); }
-    } else if (name === 'dinner') {
-      // 저녁상: 네 사람 몫의 밥과 국, 가운데 구운 무, 등잔
-      cv = mk(72, 30); const g = cv.getContext('2d'), p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
-      p('#8a6238', 2, 18, 68, 4); p('#a87a48', 2, 18, 68, 1); p('#5a3e24', 2, 22, 68, 1);
-      for (const x of [6, 62]) { p('#5a3e24', x, 23, 4, 7); p('#7a5a36', x, 23, 1, 7); }
-      for (const x of [5, 17, 47, 59]) { p('#f3efe2', x, 14, 8, 4); p('#c9c2ae', x, 17, 8, 1); p('#ffffff', x + 1, 12, 6, 2); p('#d9d2c0', x + 8, 16, 3, 1); p('#ffffffaa', x + 3, 8, 1, 3); p('#ffffff66', x + 4, 6, 1, 2); }
-      p('#4a3a30', 28, 15, 16, 3); p('#6a5444', 28, 15, 16, 1); for (const x of [30, 35, 40]) { p('#f0e2c0', x, 13, 3, 2); p('#b8804a', x, 13, 3, 1); }
-      p('#3a2a22', 35, 4, 2, 9); p('#5a4636', 33, 12, 6, 1); p('#ffd08a', 35, 1, 2, 3); p('#fff6d8', 35, 2, 1, 1); p('#ff9a4a', 36, 0, 1, 1);
-    } else if (name === 'jokbo') {
-      // 펴 놓은 족보: 낮은 서안, 붓과 벼루, 촛불. 마지막 칸은 비어 있다
-      cv = mk(56, 30); const g = cv.getContext('2d'), p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
-      p('#6a4a2c', 0, 20, 56, 3); p('#8a6238', 0, 20, 56, 1); for (const x of [3, 49]) { p('#4a3220', x, 23, 4, 7); p('#6a4a2c', x, 23, 1, 7); }
-      p('#2e3a5a', 7, 18, 34, 2); p('#f3ecd8', 8, 11, 16, 8); p('#f3ecd8', 24, 11, 16, 8); p('#c9c2ae', 23, 11, 2, 8); p('#e2d8bc', 8, 18, 32, 1);
-      for (const x of [10, 13, 16, 19]) p('#3a2a22', x, 12, 1, 6); for (const x of [27, 30]) p('#3a2a22', x, 12, 1, 6); p('#8a8a8a', 33, 12, 1, 4);
-      p('#b84a3a', 36, 13, 2, 4); p('#f3ecd8', 36, 14, 2, 2);
-      p('#1e1a1c', 43, 17, 8, 3); p('#3a3438', 44, 17, 6, 1); p('#5a3e24', 44, 9, 1, 8); p('#1e1a1c', 44, 16, 1, 2);
-      p('#e9dcc0', 2, 12, 3, 8); p('#ffd08a', 2, 8, 3, 4); p('#fff6d8', 3, 9, 1, 2); p('#ff9a4a', 3, 7, 1, 1);
-    } else if (name === 'ledger') {
-      // 찬장 위 외상 장부: 맨 아래 한 줄만 다른 먹빛
-      cv = mk(48, 30); const g = cv.getContext('2d'), p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
-      p('#5a3a2a', 0, 26, 48, 3); p('#7a5a36', 0, 26, 48, 1); p('#3a2a22', 4, 29, 3, 1); p('#3a2a22', 41, 29, 3, 1);
-      p('#4a3024', 6, 3, 36, 23); p('#f3ecd8', 8, 4, 16, 21); p('#f3ecd8', 25, 4, 15, 21); p('#c9c2ae', 24, 4, 1, 21); p('#e2d8bc', 8, 24, 32, 1);
-      for (let i = 0; i < 6; i++) { p('#4a4038', 10, 6 + i * 3, 8 + (i * 3) % 5, 1); p('#4a4038', 20, 6 + i * 3, 2, 1); }
-      for (let i = 0; i < 4; i++) { p('#4a4038', 27, 6 + i * 3, 7 + (i * 2) % 4, 1); p('#4a4038', 36, 6 + i * 3, 2, 1); }
-      p('#1a2a5a', 27, 20, 2, 1); p('#1a2a5a', 30, 20, 1, 1); p('#1a2a5a', 32, 20, 6, 1); p('#1a2a5a', 28, 21, 1, 1);
-      p('#b84a3a', 4, 2, 1, 8); p('#b84a3a', 3, 9, 3, 2);
-    } else if (name === 'hen') {
-      cv = mk(14, 12); const g = cv.getContext('2d'), p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
-      p('#f3efe2', 2, 4, 9, 5); p('#f3efe2', 1, 3, 3, 3); p('#f3efe2', 9, 1, 3, 5); p('#d9d2c0', 3, 7, 7, 2); p('#c9c2ae', 0, 2, 2, 2);
-      p('#c8401a', 10, 0, 2, 1); p('#c8401a', 11, 4, 1, 2); p('#d9a441', 12, 2, 2, 1); p('#15121d', 10, 2, 1, 1);
-      p('#d9a441', 5, 9, 1, 3); p('#d9a441', 8, 9, 1, 3); p('#d9a441', 4, 11, 1, 1); p('#d9a441', 9, 11, 1, 1);
     } else {
       cv = mk(10, 26); const g = cv.getContext('2d'), p = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
       p('#3a2a22', 4, 0, 2, 5); p('#15121d', 4, 1, 2, 1); p('#15121d', 4, 3, 2, 1); p('#5a5048', 1, 5, 8, 2);

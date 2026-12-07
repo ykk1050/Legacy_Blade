@@ -101,25 +101,30 @@ window.STORY.bond.g3_seo2b = [
 ];
 
 // ----- 진결말의 에필로그 영상: 조건(game.js의 trueEnd())이 다 맞았을 때만, 3장 결말 뒤에 이어진다 -----
-// 도입 장면(prologue)과 같은 꼴. 다만 사람이 판마다 다르므로 k·who의 'H'=지금 당주, 'R'=족보에 적힌 동기로 바꿔 넣고,
-// 글의 {H}·{R}·{X}도 채운다(game.js의 castShots). pick이 있는 컷은 1대 때 검을 받지 못한 아이에 따라 고른다.
+// 도입 장면(prologue)과 같은 꼴. 다만 사람이 판마다 다르므로 k·who의 'H'=지금 당주, 'R'=족보에 적힌 동기,
+// 'P'=앞 가주, 'M'=그 짝, 'S1'·'S2'=검을 받지 못한 또래로 바꿔 넣고(없는 사람은 빠진다), 글의 {H}·{R}·{X}도 채운다(game.js의 castShots).
+// pick이 있는 컷은 1대 때 검을 받지 못한 아이에 따라 고른다. epi_* 그림은 이 영상에만 쓰는 그림이다(검을 내려놓고 탈을 손에 든 무명 등).
 window.STORY.epilogue = [
-  { bg: 'doorsnow', fx: 'snow', tone: 'cold', actors: [{ k: 'mumyeong', x: 900, y: 236, s: 216, flip: true, sil: true, cls: 'in' }],
+  { bg: 'doorsnow', fx: 'snow', tone: 'cold', actors: [{ k: 'epi_mum', x: 900, y: 236, s: 216, flip: true, sil: true, cls: 'in' }],
     lines: ['그해 겨울. 첫눈이 온 저녁이었다.', '연가의 대문이 삐걱거렸다. 닭이 돌아올 시간은 아니었다.'] },
-  { bg: 'doorsnow', fx: 'snow', tone: 'cold', cut: true, actors: [{ k: 'H', who: 'H', x: 150, y: 236, s: 208, cls: 'inl' }, { k: 'jangbaek', who: '장백', x: 350, y: 236, s: 200, cls: 'inl' }, { k: 'mumyeong', who: '무명', x: 900, y: 236, s: 216, flip: true, cls: 'sway' }],
+  { bg: 'doorsnow', fx: 'snow', tone: 'cold', cut: true, actors: [{ k: 'H', who: 'H', x: 150, y: 236, s: 208, cls: 'inl' }, { k: 'jangbaek', who: '장백', x: 350, y: 236, s: 200, cls: 'inl' }, { k: 'epi_mum', who: '무명', x: 900, y: 236, s: 216, flip: true, cls: 'sway' }],
     lines: [['장백', '당주님! 큰일… 은 아니고요. 손님입니다. 탈을 손에 들고 서 계세요.'], '대문 밖에 무명이 서 있었다. 문지방 앞에서 한 발을 들었다 놓았다 하고 있었다.', ['무명', '…백 년 만이라, 어느 발부터 들이는지 잊었다.'], ['H', '이 집에는 그런 법도가 없습니다. 지붕이 새고 대문이 삐걱거릴 뿐입니다.']] },
   { pick: {
-    seok: { bg: 'doorsnow', fx: 'snow', tone: 'cold', actors: [{ k: 'H', x: 150, y: 236, s: 208 }, { k: 'mumyeong', who: '무명', x: 600, y: 236, s: 216, flip: true, cls: 'walk' }],
+    seok: { bg: 'doorsnow', fx: 'snow', tone: 'cold', actors: [{ k: 'H', x: 150, y: 236, s: 208 }, { k: 'epi_mum', who: '무명', x: 600, y: 236, s: 216, flip: true, cls: 'walk' }],
       lines: ['무명은 문설주 앞에 오래 서 있었다. 금 두 줄, 그리고 지난가을에 누가 긋고 간 금 하나.', '맨 아래 금은 무명의 허리께에 있었다.', ['무명', '…이만할 때부터 이 집 밥을 먹은 게로구나. 윗대는.']] },
-    soyul: { bg: 'roofsnow', fx: 'snow', tone: 'cold', actors: [{ k: 'H', x: 240, y: 236, s: 208 }, { k: 'mumyeong', who: '무명', x: 620, y: 236, s: 216, flip: true, cls: 'walk' }],
+    soyul: { bg: 'roofsnow', fx: 'snow', tone: 'cold', actors: [{ k: 'H', x: 240, y: 236, s: 208 }, { k: 'epi_mum', who: '무명', x: 620, y: 236, s: 216, flip: true, cls: 'walk' }],
       lines: ['무명은 당주를 따라 지붕에 올랐다. 눈 덮인 기와 가운데 한 장만 누가 쓸어 놓았다.', '숯으로 그린 사람들이 보였다. 지난가을에 하나가 늘어난 그림이다.', ['무명', '…기와 한 장에 사람이 많기도 하구나.']] },
   } },
-  { bg: 'study', tone: 'warm', actors: [{ k: 'R', who: 'R', x: 250, y: 236, s: 208, cls: 'sway' }, { prop: 'jokbo', x: 500, y: 236, s: 224 }, { k: 'mumyeong', who: '무명', x: 700, y: 236, s: 216, flip: true }, { k: 'H', who: 'H', x: 930, y: 236, s: 208, flip: true }],
+  { bg: 'study', tone: 'warm', actors: [{ k: 'R', who: 'R', x: 230, y: 236, s: 208, cls: 'sway' }, { k: 'epi_jokbo', x: 460, y: 236, s: 256 }, { k: 'epi_mum', who: '무명', x: 720, y: 236, s: 216, flip: true }, { k: 'H', who: 'H', x: 940, y: 236, s: 208, flip: true }],
     lines: [['R', '붓은 제가 갈아 두었습니다. 작게 쓰는 법도 일러 드리지요. 다음 사람 자리가 있어야 하니.'], '족보가 펴졌다. {X}의 이름 다음 칸. 재를 개어 쓴 글씨 옆에, 비워 둔 자리가 그대로 있었다.', ['무명', '이름은… 아직 못 지었다.'], ['H', '그럼 지을 때까지 계십시오. 밥은 이름 없이도 먹습니다.']] },
-  { bg: 'kitchen', tone: 'warm', actors: [{ k: 'jangbaek', who: '장백', x: 140, y: 236, s: 200, cls: 'hop' }, { k: 'H', x: 330, y: 236, s: 208 }, { prop: 'dinner', x: 496, y: 236, s: 288 }, { k: 'mumyeong', x: 760, y: 236, s: 216, flip: true }, { k: 'R', x: 950, y: 236, s: 208, flip: true }],
+  // 저녁상: 식구들은 뒷모습으로 둘러앉고(누가 당주가 되었든 맞도록), 무명이 그 사이에 앉아 밥을 먹는다
+  { bg: 'kitchen', tone: 'warm', actors: [{ k: 'jangbaek', who: '장백', x: 110, y: 236, s: 200, cls: 'hop' }, { k: 'epi_mum_sit', x: 830, y: 214, s: 208, flip: true },
+    { k: 'epi_table', x: 480, y: 184, s: 340 }, { k: 'epi_back_m', x: 370, y: 180, s: 176 }, { k: 'epi_back_y', x: 540, y: 176, s: 168 }, { k: 'epi_back_f', x: 700, y: 180, s: 176 }],
     lines: [['장백', '숟가락은 하나 더 놨어요. 솥에 새길 자리는 없습니다. 거긴 제 칸이라.'], '그날 저녁상에는 한 사람이 더 앉았다. 구운 무가 올랐다. 닭은 오르지 않았다. 닭은 식구다.'] },
-  { bg: 'kitchen', tone: 'hush', actors: [{ prop: 'ledger', x: 448, y: 250, s: 384 }],
+  { bg: 'kitchen', tone: 'hush', actors: [{ k: 'epi_ledger', x: 448, y: 236, s: 384 }],
     lines: ['며칠 뒤, 부엌 찬장의 외상 장부에 낯선 글씨로 한 줄이 늘어 있었다.', "'옴. 백 년 걸렸음.'"] },
-  { bg: 'home', out: 'slow', actors: [{ k: 'jangbaek', x: 170, y: 236, s: 200, cls: 'hop' }, { k: 'R', x: 370, y: 236, s: 208, cls: 'sway' }, { k: 'H', x: 580, y: 236, s: 208, flip: true, cls: 'sway' }, { k: 'mumyeong', x: 800, y: 236, s: 216, flip: true, cls: 'sway' }, { prop: 'hen', x: 1060, y: 236, s: 56, flip: true, cls: 'hop' }],
+  // 이듬해 봄, 마당: 한집 식구가 다 나와 선다
+  { bg: 'home', out: 'slow', actors: [{ k: 'P', x: 150, y: 244, s: 168 }, { k: 'M', x: 330, y: 244, s: 168 }, { k: 'S1', x: 690, y: 244, s: 168, flip: true }, { k: 'S2', x: 870, y: 244, s: 168, flip: true }, { k: 'dalrae', x: 1010, y: 244, s: 160, flip: true },
+    { k: 'jangbaek', x: 30, y: 216, s: 192, cls: 'hop' }, { k: 'R', x: 240, y: 216, s: 196, cls: 'sway' }, { k: 'H', x: 420, y: 216, s: 200, cls: 'sway' }, { k: 'epi_mum', x: 590, y: 216, s: 204, flip: true, cls: 'sway' }, { k: 'epi_hen', x: 1130, y: 216, s: 88, flip: true, cls: 'hop' }],
     lines: ['족보의 그 칸은 이듬해 봄에 채워졌다. 무슨 이름인지는 이 집 식구들만 안다.', '연가의 검은 여섯 대를 이었다. 대문은 그보다 오래 열려 있었다.'] },
 ];
