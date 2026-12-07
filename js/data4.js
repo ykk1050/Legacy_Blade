@@ -11,6 +11,7 @@
     rooftop:  { name: '지붕 타는 발', cost: 1, type: 'def', fx: [{ block: 6 }, { draw: 1 }], kind: '인연' },
     gatekeep: { name: '대문 지키기', cost: 1, type: 'def', fx: [{ block: 9 }], kind: '인연' },
     promise:  { name: '약속', cost: 0, type: 'skill', fx: [{ heal: 4 }], exhaust: true, kind: '인연' },
+    henegg:   { name: '봇짐 속 달걀', cost: 0, type: 'skill', fx: [{ heal: 7 }], exhaust: true, kind: '인연' },
     family:   { name: '식구들 생각', cost: 0, type: 'def', fx: [{ block: 4 }, { heal: 2 }], kind: '인연' },
   });
 
@@ -42,7 +43,7 @@
     // 4대
     g4_mae:    { name: '매향의 아흔아홉 번째 생일', who: 'maeOld', text: '최대 체력 +4', fx: { maxHp: 4 } },
     g4_parent: { name: '{PN:과와} 대문 앞에서', nameAlt: '사당에서 {PN}의 검 닦기', alt: 'parent', who: 'p', text: '최대 체력 +3', fx: { maxHp: 3 } },
-    g4_jang:   { name: '장순과 닭장 고치기', who: 'jangsun', text: "'닭 쫓던 발놀림'을 얻는다", fx: { card: 'chicken' } },
+    g4_jang:   { name: '장순과 닭장 고치기', who: 'jangsun', text: "'닭 쫓던 발놀림' 또는 최대 체력 +3", fx: { card: 'chicken' }, hen: true },
     g4_room:   { name: '서랑의 빈 방 치우기', who: 'seorang', text: '최대 체력 +3', fx: { maxHp: 3 } },
     g4_mae2:   { name: '매향의 처방전 받아 적기', who: 'maeOld', text: C('promise'), fx: { card: 'promise' } },
     g4_gate:   { name: '삐걱거리는 대문 손보기', who: 'jangsun', text: C('gatekeep'), fx: { card: 'gatekeep' } },
@@ -58,7 +59,7 @@
     g6_dalrae: { name: '달래와 목검 대련', who: 'dalrae', text: C('family'), fx: { card: 'family' } },
     g6_jangbaek: { name: '장백과 솥 없는 부엌', who: 'jangbaek', text: C('promise'), fx: { card: 'promise' } },
     g6_parent: { name: '{PN:과와} 사당 앞에서', nameAlt: '사당에서 {PN}의 검 닦기', alt: 'parent', who: 'p', text: '최대 체력 +3', fx: { maxHp: 3 } },
-    g6_chicken: { name: "달아난 닭 '대장군' 쫓기", who: 'jangbaek', text: "'닭 쫓던 발놀림'을 얻는다", fx: { card: 'chicken' } },
+    g6_chicken: { name: "달아난 닭 '대장군'", who: 'jangbaek', text: "'닭 쫓던 발놀림' 또는 최대 체력 +3", fx: { card: 'chicken' }, hen: true },
     g6_wall:   { name: '무너진 담장 쌓기', who: 'dalrae', text: C('gatekeep'), fx: { card: 'gatekeep' } },
   };
 
@@ -88,17 +89,24 @@
     g6_s2:   { name: '{S2:과와} 이웃집 이름 받아 적기', who: 's2', need: 's2', text: C('promise'), fx: { card: 'promise' }, bg: 'market' },
     g6_fam:  { name: '식구들과 장부에 한 줄씩 적기', who: 's1', need: 's1', text: C('family'), fx: { card: 'family' }, bg: 'kitchen' },
   });
+  // 씨암탉 '대장군'과의 일(hen: true). 장면과 고르기는 story8.js, 얻는 것은 game.js의 henEvent(). fx는 tools/sim.js가 쓰는 대푯값이다.
+  Object.assign(D.BONDS, {
+    g2_hen: { name: "대문 앞에 선 닭 '대장군'", who: 'epi_hen', text: "'닭 쫓던 발놀림' 또는 최대 체력 +3", fx: { card: 'chicken' }, hen: true, bg: 'door' },
+    g3_hen: { name: "돌아오지 않는 '대장군' 찾기", who: 'epi_hen', text: "'닭 쫓던 발놀림' 또는 최대 체력 +3", fx: { card: 'chicken' }, hen: true, bg: 'hill' },
+    g5_hen: { name: "사당 지붕에 올라간 '대장군'", who: 'epi_hen', text: "'닭 쫓던 발놀림' 또는 최대 체력 +3", fx: { card: 'chicken' }, hen: true, bg: 'shrine' },
+  });
+  D.TRAININGS.chicken.text = "'닭 쫓던 발놀림' 또는 최대 체력 +3";
 
   D.SEASONS[0].bonds = ['g1_fish', 'g1_haram', 'g1_roof'];
   D.SEASONS[1].bonds = ['g1_seok', 'g1_night', 'g1_market'];
   D.SEASONS[2].bonds = ['g1_cake', 'g1_seok2', 'g1_mae'];
-  D.SEASON_G2.bonds = ['g2_father', 'g2_gu', 'g2_sib', 'g2_mae'];
-  D.SEASONS_G3[0].bonds = ['g3_mae', 'g3_seo1', 'g3_parent', 'g3_s1', 'g3_mate'];
+  D.SEASON_G2.bonds = ['g2_father', 'g2_gu', 'g2_sib', 'g2_mae', 'g2_hen'];
+  D.SEASONS_G3[0].bonds = ['g3_mae', 'g3_seo1', 'g3_parent', 'g3_hen', 'g3_s1', 'g3_mate'];
   D.SEASONS_G3[1].bonds = ['g3_seo2', 'g3_jang', 'g3_mae2', 'g3_s2', 'g3_fam'];
   D.SEASONS_G4[0].bonds = ['g4_mae', 'g4_parent', 'g4_jang', 'g4_s1', 'g4_mate'];
   D.SEASONS_G4[1].bonds = ['g4_room', 'g4_mae2', 'g4_gate', 'g4_s2', 'g4_fam'];
   D.SEASONS_G5[0].bonds = ['g5_r1', 'g5_gichan', 'g5_parent', 'g5_s1', 'g5_mate'];
-  D.SEASONS_G5[1].bonds = ['g5_r2', 'g5_janggu', 'g5_mae', 'g5_s1b', 'g5_fam'];
+  D.SEASONS_G5[1].bonds = ['g5_r2', 'g5_janggu', 'g5_mae', 'g5_hen', 'g5_s1b', 'g5_fam'];
   D.SEASONS_G6[0].bonds = ['g6_r', 'g6_dalrae', 'g6_jangbaek', 'g6_s1', 'g6_mate'];
   D.SEASONS_G6[1].bonds = ['g6_parent', 'g6_chicken', 'g6_wall', 'g6_s2', 'g6_fam'];
 
@@ -108,20 +116,21 @@
     g1_cake: ['haram', 'soyul', 'seok'], g1_seok2: ['seok'], g1_mae: ['mae'], g2_gu: ['gu'], g2_father: ['par'], g2_sib: ['sibs'],
     g3_parent: ['par'], g4_parent: ['par'], g5_parent: ['par'], g6_parent: ['par'],
     g3_mae: ['mae'], g3_seo1: ['seorang'], g3_seo2: ['seorang'], g3_jang: ['jangchil'], g3_mae2: ['mae'],
-    g4_mae: ['mae'], g4_jang: ['jangsun'], g4_room: ['seorang'], g4_mae2: ['mae'], g4_gate: ['jangsun'],
+    g4_mae: ['mae'], g4_jang: ['jangsun', 'hen'], g4_room: ['seorang'], g4_mae2: ['mae'], g4_gate: ['jangsun'],
     g5_r1: ['rival'], g5_gichan: ['gichan'], g5_r2: ['rival'], g5_janggu: ['janggu'], g5_mae: ['jangsun'],
-    g6_r: ['rival'], g6_dalrae: ['dalrae'], g6_jangbaek: ['jangbaek'], g6_chicken: ['jangbaek'], g6_wall: ['dalrae'],
+    g6_r: ['rival'], g6_dalrae: ['dalrae'], g6_jangbaek: ['jangbaek'], g6_chicken: ['jangbaek', 'hen'], g2_hen: ['hen'], g3_hen: ['hen'], g5_hen: ['hen'], g6_wall: ['dalrae'],
     g2_mae: ['mae'], g5_s1b: ['s1'],
   };
   for (const g of [3, 4, 5, 6]) Object.assign(D.BOND_WHO, { ['g' + g + '_s1']: ['s1'], ['g' + g + '_s2']: ['s2'], ['g' + g + '_mate']: ['mate'], ['g' + g + '_fam']: ['par', 'mate', 'sides'] });
-  D.TRAIN_WHO = { spar: ['gu'], drink: ['gu'], herb: ['mae'], seoSpar: ['seorang'] };
-  D.BOND_NAME = { gu: '구 노인', haram: '하람', soyul: '소율', seok: '석', mae: '매향', seorang: '서랑', jangchil: '장칠', jangsun: '장순', gichan: '기찬', janggu: '장구', dalrae: '달래', jangbaek: '장백' };
+  D.TRAIN_WHO = { chicken: ['hen'], spar: ['gu'], drink: ['gu'], herb: ['mae'], seoSpar: ['seorang'] };
+  D.BOND_NAME = { gu: '구 노인', haram: '하람', soyul: '소율', seok: '석', mae: '매향', seorang: '서랑', jangchil: '장칠', jangsun: '장순', gichan: '기찬', janggu: '장구', dalrae: '달래', jangbaek: '장백', hen: '대장군' };
   D.BOND_LABEL = ['정이 듦', '마음이 가는 사이', '속을 터놓는 사이', '깊은 정', '둘도 없는 정', '피보다 진한 정'];
   // 단계에 닿았을 때 얻는 것
   D.BOND_EV = {
     gu: { 2: { maxHp: 2 }, 3: { maxHp: 3 }, 4: { maxHp: 3 } }, haram: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, soyul: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, seok: { 2: { maxHp: 2 }, 3: { maxHp: 3 } },
     mae: { 2: { maxHp: 2 }, 3: { maxHp: 3 }, 4: { maxHp: 3 }, 5: { maxHp: 4 } }, seorang: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, jangsun: { 2: { maxHp: 2 }, 3: { maxHp: 3 } },
     rival: { 2: { maxHp: 2 }, 3: { maxHp: 3 } }, dalrae: { 2: { maxHp: 2 } }, jangbaek: { 2: { maxHp: 2 } },
+    hen: { 2: { maxHp: 2 }, 3: { maxHp: 3 }, 4: { maxHp: 3 }, 5: { maxHp: 4 } },
   };
 
   // 장소: 일마다 어울리는 배경(없으면 집 마당). 사정이 달라 장면이 바뀌는 일은 뒤의 것을 쓴다.

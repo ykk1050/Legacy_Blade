@@ -121,10 +121,10 @@ window.STORY.epilogue = [
   { bg: 'kitchen', tone: 'warm', actors: [{ k: 'jangbaek', who: '장백', x: 110, y: 236, s: 200, cls: 'hop' }, { k: 'epi_mum_sit', x: 830, y: 214, s: 208, flip: true },
     { k: 'epi_table', x: 480, y: 184, s: 340 }, { k: 'epi_back_m', x: 370, y: 180, s: 176 }, { k: 'epi_back_y', x: 540, y: 176, s: 168 }, { k: 'epi_back_f', x: 700, y: 180, s: 176 }],
     lines: [['장백', '숟가락은 하나 더 놨어요. 솥에 새길 자리는 없습니다. 거긴 제 칸이라.'], '그날 저녁상에는 한 사람이 더 앉았다. 구운 무가 올랐다. 닭은 오르지 않았다. 닭은 식구다.'] },
-  { bg: 'kitchen', tone: 'hush', actors: [{ k: 'epi_ledger', x: 448, y: 236, s: 384 }],
+  { bg: 'kitchen', tone: 'hush', hen: true, actors: [{ k: 'epi_ledger', x: 448, y: 236, s: 384 }],
     lines: ['며칠 뒤, 부엌 찬장의 외상 장부에 낯선 글씨로 한 줄이 늘어 있었다.', "'옴. 백 년 걸렸음.'"] },
   // 이듬해 봄, 마당: 한집 식구가 다 나와 선다
   { bg: 'home', out: 'slow', actors: [{ k: 'P', x: 150, y: 244, s: 168 }, { k: 'M', x: 330, y: 244, s: 168 }, { k: 'S1', x: 690, y: 244, s: 168, flip: true }, { k: 'S2', x: 870, y: 244, s: 168, flip: true }, { k: 'dalrae', x: 1010, y: 244, s: 160, flip: true },
-    { k: 'jangbaek', x: 30, y: 216, s: 192, cls: 'hop' }, { k: 'R', x: 240, y: 216, s: 196, cls: 'sway' }, { k: 'H', x: 420, y: 216, s: 200, cls: 'sway' }, { k: 'epi_mum', x: 590, y: 216, s: 204, flip: true, cls: 'sway' }, { k: 'epi_hen', x: 1130, y: 216, s: 88, flip: true, cls: 'hop' }],
+    { k: 'jangbaek', x: 30, y: 216, s: 192, cls: 'hop' }, { k: 'R', x: 240, y: 216, s: 196, cls: 'sway' }, { k: 'H', x: 420, y: 216, s: 200, cls: 'sway' }, { k: 'epi_mum', x: 590, y: 216, s: 204, flip: true, cls: 'sway' }, { k: 'HEN', x: 1130, y: 216, s: 88, flip: true, cls: 'hop' }],
     lines: ['족보의 그 칸은 이듬해 봄에 채워졌다. 무슨 이름인지는 이 집 식구들만 안다.', '연가의 검은 여섯 대를 이었다. 대문은 그보다 오래 열려 있었다.'] },
 ];

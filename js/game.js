@@ -224,7 +224,7 @@
   function dialog(lines, bg, prop) {
     return new Promise((done) => {
       setScene('dialog', bg || 'home'); refreshTop();
-      if (prop) { const t = h('img', 'dprop'); t.alt = ''; t.src = SP.prop(prop); scene.appendChild(t); }
+      if (prop) { const art = prop.indexOf('art:') === 0; const t = h('img', 'dprop' + (art ? ' critter' : '')); t.alt = ''; t.src = art ? fig(prop.slice(4)) : SP.prop(prop); scene.appendChild(t); }
       // 이 장면에 나오는 모두를 처음부터 좌우에 세워 두고, 말하는 쪽만 밝히고 나머지는 그림자로 가라앉힌다.
       const keyOf = whoKey;
       const cast = [];
@@ -283,12 +283,12 @@
   function castShots(shots) {
     const nm = (w) => (w === 'H' ? S.hero.name : w === 'R' ? S.rival.name : w);
     const sd = sides();
-    const lk = (k) => (k === 'H' ? S.hero.look : k === 'R' ? S.rival.look : k === 'P' ? (parAlive() ? par().look : null) : k === 'M' ? (mate() ? mate().look : null) : k === 'S1' ? sd[0] || null : k === 'S2' ? sd[1] || null : k);
+    const lk = (k) => (k === 'H' ? S.hero.look : k === 'R' ? S.rival.look : k === 'P' ? (parAlive() ? par().look : null) : k === 'M' ? (mate() ? mate().look : null) : k === 'S1' ? sd[0] || null : k === 'S2' ? sd[1] || null : k === 'HEN' ? (bv('hen3') ? 'hen_chicks' : 'epi_hen') : k);
     return shots.map((sh) => {
       sh = sh.pick ? sh.pick[xKey()] : sh;
       return Object.assign({}, sh, {
         actors: (sh.actors || []).filter((a) => !a.k || lk(a.k)).map((a) => Object.assign({}, a, a.k ? { k: lk(a.k) } : {}, a.who ? { who: nm(a.who) } : {})),
-        lines: sh.lines.map((l) => (Array.isArray(l) ? [nm(l[0]), fmt(l[1])].concat(l.slice(2)) : fmt(l))),
+        lines: sh.lines.concat(sh.hen && bv('hen3') ? ST.epiHen : []).map((l) => (Array.isArray(l) ? [nm(l[0]), fmt(l[1])].concat(l.slice(2)) : fmt(l))),
       });
     });
   }
@@ -502,7 +502,7 @@
     return bondStore()[k] || 0;
   }
   function bondBase(k) { return k === 'par' || k === 'mate' ? 2 : k === 's1' || k === 's2' ? 1 : 0; }   // 낳고 기른 정, 한집에서 자란 정은 처음부터 있다
-  function bondLook(k) { return k === 'par' ? par().look : k === 'mate' ? mate().look : k === 's1' ? sides()[0] : k === 's2' ? sides()[1] : k === 'rival' ? S.rival.look : k === 'mae' && S.gen > 2 ? 'maeOld' : k; }
+  function bondLook(k) { return k === 'par' ? par().look : k === 'mate' ? mate().look : k === 's1' ? sides()[0] : k === 's2' ? sides()[1] : k === 'rival' ? S.rival.look : k === 'mae' && S.gen > 2 ? 'maeOld' : k === 'hen' ? 'epi_hen' : k; }
   function bondName(k) { return k === 'par' ? par().name : GENK.includes(k) ? SP.LOOKS[bondLook(k)].name : k === 'rival' ? (S.rival ? S.rival.name : '') : D.BOND_NAME[k]; }
   // 하트 칸 수: 그 사람과 열리는 단계가 깊을수록 칸이 많다(적어도 3칸)
   function bondTop(k) { return GENK.includes(k) ? bondBase(k) + 2 : Math.max(3, ...Object.keys(D.BOND_EV[k] || {}).map(Number)); }
@@ -540,7 +540,7 @@
       if (!fx || S.bev[k + n] || (D.HEIRS[k] && S.gen !== 1)) continue;   // 아이들과의 장면은 1대의 일이다
       const ev = bondEvOf(k, n); if (!ev) continue;
       S.bev[k + n] = S.gen;   // 어느 대에 있었던 일인지 적어 둔다
-      await dialog([['n', '♥ ' + josa(bondName(k), '과와') + '의 인연이 깊어졌다 — ' + bondLabel(k, n)]].concat(ev.lines), ev.bg || 'home');
+      await dialog([['n', '♥ ' + josa(bondName(k), '과와') + '의 인연이 깊어졌다 — ' + bondLabel(k, n)]].concat(ev.lines), ev.bg || 'home', ev.art ? 'art:' + ev.art : null);
       S.hero.maxHp += fx.maxHp; S.hero.hp += fx.maxHp;
       if (n === 3) S.hero.deeds.push(josa(bondName(k), '과와') + ' 깊은 정을 나눔');
     }
@@ -571,7 +571,14 @@
     if (bv('mate2g' + S.gen) && mate()) ls.push(ST.sendoff.mate);
     return ls.length ? [o.head].concat(ls) : [];
   }
-  async function sendoffRun() { const so = sendoff(); if (so.length) await dialog(so, 'door'); }
+  async function sendoffRun() {
+    let so = sendoff();
+    const head = (ST.sendoff['g' + S.gen] || {}).head;
+    const egg = bondN('hen') >= 4, hen = pay('henSend', 'hen', !!bv('hen3')).concat(pay('henEgg', 'hen', egg));
+    if (hen.length) so = (so.length ? so : head ? [head] : []).concat(hen);
+    if (so.length) await dialog(so, 'door', hen.length ? 'art:epi_hen' : null);
+    if (egg) S.hero.deck.push('henegg');
+  }
   function seasonsOf(g) { return g === 1 ? D.SEASONS : g === 2 ? [D.SEASON_G2] : D['SEASONS_G' + g] || []; }
   // 지금 대에 함께 지내는 사람들(뒤에 나올 사람은 미리 보이지 않는다)
   function bondKeysNow() {
@@ -598,9 +605,20 @@
     w.appendChild(h('p', 'bhint', '함께 시간을 보내면 정이 깊어진다. 깊어진 정은 그 사람과의 일을 만들고, 어떤 일은 먼 뒷날 다시 돌아온다.'));
     openModal('인연', w);
   }
+  // 씨암탉 '대장군'과의 소동(story8.js): 쫓느냐 기다리느냐를 고르고, 고른 대로 바로 이어진다. 무엇을 골랐는지는 대마다 적어 둔다.
+  async function henEvent() {
+    const g = 'g' + S.gen, EV = ST.hen[g], H = S.hero;
+    await dialog(((EV.known && bv('hen3')) ? EV.known : EV.lines).concat(EV.tail || []), EV.bg, 'art:' + EV.art);
+    const c = await choice('대장군을 어찌할 것인가', EV.opts.map((o) => ({ label: o[0], sub: o[1] })), EV.bg);
+    S.henWay = S.henWay || {}; S.henWay[g] = c;
+    await dialog(EV.res[c], EV.bg, 'art:' + EV.art2[c]);
+    if (c === 0) H.deck.push('chicken'); else { H.maxHp += 3; H.hp += 3; }
+    H.deeds.push(EV.deed[c]);
+  }
   async function doBond(k) {
     const f = D.BONDS[k].fx, H = S.hero;
     const B = D.BONDS[k];
+    if (B.hen) { await henEvent(); await bondUp(whoOf(k)); return; }
     const bl = k === 'g5_mae' ? bondLines(k).concat(pay('maeRidge', 'mae', bv('mae3')), pay('maeSpoon', 'mae', bv('mae5'))) : bondLines(k);
     await dialog(bl, B.need === 'mate' ? D.MATE_ACT[S.spouseKey][1] : (bondAlt(B) && B.bgAlt) || B.bg || 'home');
     if (f.maxHp) { H.maxHp += f.maxHp; H.hp += f.maxHp; }
@@ -631,6 +649,7 @@
       await bondUp(whoOf(key));
       return key;
     }
+    if (key === 'chicken') { await henEvent(); await bondUp(whoOf(key)); return key; }
     const tbg = D.TRAININGS[key].bg || 'home';
     await dialog(ST.train[ST.train[key + S.gen] ? key + S.gen : key], tbg);
     if (key === 'shrine') {
@@ -650,7 +669,6 @@
     if (key === 'sword') { const got = await cardPick('익힐 초식을 고른다', pickN(D.ATTACK_POOL, 3), 1, false); H.deck.push(got[0]); }
     if (key === 'inner') { H.maxHp += 8; H.hp += 8; }
     if (key === 'spar') H.deck.push('counter');
-    if (key === 'chicken') { H.deck.push('chicken'); H.deeds.push("씨암탉 '대장군'을 반나절 쫓음"); }
     if (key === 'drink') { H.deck.push('drunk'); H.deeds.push('주막 지붕 위에서 깨어남'); }
     if (key === 'herb') { S.mae = true; H.maxHp += 4; H.hp += 4; }
     if (key === 'copy') ['slash', 'guard'].forEach((id) => { const i = H.deck.indexOf(id); if (i >= 0) H.deck.splice(i, 1); });
@@ -1159,6 +1177,7 @@
     if (o.card) H.deck.push(o.card);
     if (o.remove) { const i = H.deck.indexOf(o.remove); if (i >= 0) H.deck.splice(i, 1); }
     if (o.rare) { const got = await cardPick('귀한 초식 하나를 익힌다', pickN(rares(), 3), 1, false, bg); H.deck.push(got[0]); }
+    if (id === 'rooster' && bondN('hen') >= 2) { await dialog(pay('henRoad', 'hen', true), bg, 'art:hen_mad'); H.hp = Math.min(H.maxHp, H.hp + 6); SFX.heal(); }
   }
   // 정해진 장면. 쓰러지면 false
   const BEAT = {
@@ -1446,7 +1465,7 @@
     const deeds = (g) => ((S.lineage[g - 1] || {}).deeds || []);
     const choices = arc1Group() === 'spared' && seoState() === 'ally' && S.ending2 === 'scatter' && S.rec === true && S.ending3 === 'rewrite';
     const fights = !!S.bossWin && deeds(5).some((d) => d.indexOf('화로를 엎') >= 0);
-    const others = ['gu3', 'rival2', 'mae3', 'seorang2', 'jangsun2', 'dalrae2', 'jangbaek2'].filter((q) => bv(q)).length;
+    const others = ['gu3', 'rival2', 'mae3', 'seorang2', 'jangsun2', 'dalrae2', 'jangbaek2', 'hen3'].filter((q) => bv(q)).length;
     const bonds = !!bv(xKey() + '2') && others >= 3;
     return choices && fights && bonds;
   }
@@ -1487,6 +1506,11 @@
           '<p>검을 받지 않은 아이들 · ' + kids.join(', ') + '</p>' +
           (wed.length ? '<p>혼인으로 온 사람들 · ' + wed.join(', ') + '</p>' : '') +
           '<p>식객과 벗 · 구 노인, 매향, 서랑</p><p>부엌 · 장삼, 장칠, 장순, 장구, 장백</p><p>그리고 대대로 달아났다가 돌아온 닭들</p>'));
+      }
+      if (bv('hen3')) {
+        const ways = Object.values(S.henWay || {}), open = ways.filter((c) => c === 1).length;
+        sc.appendChild(h('div', 'lside', '<b>닭 족보</b><p>대장군 · 몇 대째인지 모름 · 당주 ' + ways.length + '명과 정을 붙임</p><p>' +
+          (open * 2 >= ways.length ? '열어 둔 문으로 나갔다가, 열어 둔 문으로 돌아옴' : '쫓으면 달아나고, 지치면 제 발로 돌아옴') + '</p>'));
       }
       const nextAt = S.gen === 2 ? 'g3i' : S.gen === 4 ? 'g5i' : null, more = !!nextAt;
       sc.appendChild(h('div', 'lnote', more ? '연가의 이야기는 아직 끝나지 않았다.' : '7대의 이야기는 아직 쓰이지 않았다. (지금은 여기까지)<br>다른 수련, 다른 갈림길, 다른 후계자를 고르면 다른 족보가 남는다.'));

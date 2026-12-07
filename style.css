@@ -172,6 +172,7 @@ body.lowfx .ue .spr { transform: scaleX(-1); }
 .cname.long { font-size: 12px; letter-spacing: -1px; padding-left: 28px; }
 
 /* 도입 장면(시네마틱) */
+.dprop.critter { width: 150px; }
 .dprop { position: absolute; left: 50%; bottom: 180px; width: 288px; transform: translateX(-50%); z-index: 3; }
 .cine .lbar { position: absolute; left: 0; right: 0; background: #000; z-index: 4; }
 .cine .lbar.t { top: 0; height: 84px; } .cine .lbar.b { bottom: 0; height: 176px; }
